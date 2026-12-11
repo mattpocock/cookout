@@ -1,13 +1,13 @@
 import { Array as Arr, Effect, FiberSet, Schema } from "effect";
-import type { Option, Scope } from "effect";
 import { createConnection, createServer } from "node:net";
+import type { Scope } from "effect";
 
 interface LocalSocketFailure {
   readonly message: string;
 }
 
 interface Answering<Request, Answer> {
-  readonly answer: (request: Option.Option<Request>) => Effect.Effect<Answer>;
+  readonly answer: (request: Request) => Effect.Effect<Answer>;
   readonly answers: Schema.ConstraintCodec<Answer, unknown>;
   readonly path: string;
   readonly requests: Schema.ConstraintCodec<Request, unknown>;
@@ -21,7 +21,6 @@ interface Asking<Request, Answer> {
 }
 
 interface Connection {
-  readonly destroy: () => unknown;
   readonly end: (text: string) => unknown;
   readonly setEncoding: (encoding: "utf8") => unknown;
   readonly on: (event: "data", listener: (chunk: unknown) => void) => unknown;
@@ -67,7 +66,7 @@ function answerOne<Request, Answer>({ answer, answers, requests }: Omit<Answerin
   return (connection: Connection): Effect.Effect<void> =>
     Effect.gen(function* answerConnection() {
       const text = yield* textUntilEnd(connection);
-      const request = yield* Effect.option(decodeRequest(text));
+      const request = yield* decodeRequest(text);
       const answered = yield* Effect.flatMap(answer(request), encodeAnswer);
       yield* Effect.sync(() => connection.end(answered));
     }).pipe(Effect.ignore);
@@ -123,7 +122,6 @@ function askOnLocalSocket<Request, Answer>({
       connection.once("connect", () => {
         connection.end(text);
       });
-      return Effect.sync(() => connection.destroy());
     });
     return yield* Effect.mapError(decodeAnswer(answered), failedWith);
   });

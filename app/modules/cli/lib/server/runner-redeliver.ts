@@ -6,7 +6,6 @@ import { printErrorLine } from "./output.ts";
 import { stateFolderPath } from "./state-folder.ts";
 
 const RUNNER_SOCKET = "runner.sock";
-const ANSWER_WITHIN = "30 seconds";
 
 const RequestSchema = Schema.Struct({ agent: Schema.optionalKey(Schema.String) });
 
@@ -16,7 +15,7 @@ const RedeliveredSchema = Schema.Struct({ agent: Schema.String, redelivered: Sch
 
 type Redelivered = typeof RedeliveredSchema.Type;
 
-const RefusalSchema = Schema.Struct({ code: Schema.Literals(["not_registered", "usage"]), message: Schema.String });
+const RefusalSchema = Schema.Struct({ code: Schema.Literal("not_registered"), message: Schema.String });
 
 type Refusal = typeof RefusalSchema.Type;
 
@@ -39,8 +38,6 @@ interface Redeliverers {
 
 const byAgent = Order.mapInput(Order.String, ({ agent }: Redeliverer) => agent);
 
-const notARequest: Refusal = { code: "usage", message: "Not a redeliver request." };
-
 function notWaking(agent: string): Refusal {
   return {
     code: "not_registered",
@@ -54,8 +51,6 @@ const runnerNotRunning: CallFailure = {
     "No runner is running for this COOKOUT_STATE_DIR. Start it with `cookout runner start`, or `cookout runner " +
     "install` to start it at boot: a runner that starts gives every agent's unread mentions a wake run.",
 };
-
-const noAnswer: CallFailure = { code: "timeout", message: "The runner didn't answer within 30 seconds." };
 
 function countOf({ agent, redeliver }: Redeliverer): Effect.Effect<Redelivered> {
   return Effect.map(redeliver, (redelivered) => ({ agent, redelivered }));
@@ -90,11 +85,7 @@ const makeRedeliverers: Effect.Effect<Redeliverers> = Effect.gen(function* holdR
 });
 
 function answerTo(redeliverers: Redeliverers) {
-  return (request: Option.Option<Request>): Effect.Effect<Answer> =>
-    Option.match(request, {
-      onNone: () => Effect.succeed<Answer>({ error: notARequest }),
-      onSome: ({ agent }) => redeliverers.redeliver(Option.fromUndefinedOr(agent)),
-    });
+  return ({ agent }: Request): Effect.Effect<Answer> => redeliverers.redeliver(Option.fromUndefinedOr(agent));
 }
 
 function socketIn(stateFolder: string): Effect.Effect<string, never, Path.Path> {
@@ -130,21 +121,22 @@ function requestFor(agent: Option.Option<string>): Request {
   return Option.match(agent, { onNone: () => ({}), onSome: (name) => ({ agent: name }) });
 }
 
-function redeliverVia(agent: Option.Option<string>): Effect.Effect<readonly Redelivered[], CallFailure, Path.Path> {
-  return Effect.gen(function* askToRedeliver() {
-    const folder = yield* stateFolderPath;
-    if (Option.isNone(folder)) {
-      return yield* Effect.fail(runnerNotRunning);
-    }
-    const path = yield* socketIn(folder.value);
-    const asking = askOnLocalSocket({
+function askedVia(agent: Option.Option<string>): Effect.Effect<Answer, CallFailure, Path.Path> {
+  return Effect.gen(function* askRunner() {
+    const folder = yield* Effect.flatMap(stateFolderPath, Effect.fromOption);
+    const path = yield* socketIn(folder);
+    return yield* askOnLocalSocket({
       answers: AnswerSchema,
       path,
       request: requestFor(agent),
       requests: RequestSchema,
     });
-    const asked = Effect.mapError(asking, () => runnerNotRunning);
-    const answer = yield* Effect.timeoutOrElse(asked, { duration: ANSWER_WITHIN, orElse: () => Effect.fail(noAnswer) });
+  }).pipe(Effect.mapError(() => runnerNotRunning));
+}
+
+function redeliverVia(agent: Option.Option<string>): Effect.Effect<readonly Redelivered[], CallFailure, Path.Path> {
+  return Effect.gen(function* askToRedeliver() {
+    const answer = yield* askedVia(agent);
     if ("error" in answer) {
       return yield* Effect.fail(answer.error);
     }

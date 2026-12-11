@@ -125,3 +125,37 @@ it.effect("runner redeliver with no runner running is refused with runner_not_ru
     });
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
+
+it.effect(
+  "runner redeliver --agent naming an agent the running runner isn't waking is refused with not_registered",
+  () =>
+    Effect.gen(function* notWaking() {
+      const on = yield* wakeBoard;
+      yield* failingUntilFixed(on, BRIGID);
+      yield* startRunner({ COOKOUT_STATE_DIR: on.folder });
+      const result = yield* redeliverOn({ args: ["--agent", CIAN], on });
+
+      expect(result).toMatchObject({
+        exitCode: EXIT_FAILED,
+        lines: [],
+        stderrJson: { error: { code: "not_registered" } },
+      });
+    }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("a runner that can't listen on runner.sock says so on stderr, and runner redeliver finds no runner", () =>
+  Effect.gen(function* cantListen() {
+    const on = yield* wakeBoard;
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    yield* Effect.orDie(fs.makeDirectory(path.join(on.folder, "runner.sock", "taken"), { recursive: true }));
+    const runner = yield* startRunner({ COOKOUT_STATE_DIR: on.folder });
+    const [said] = yield* runner.stderrLines(ONE);
+    const result = yield* redeliverOn({ on });
+
+    expect({ code: result.stderrJson, said }).toMatchObject({
+      code: { error: { code: "runner_not_running" } },
+      said: { error: { code: "cli_error" } },
+    });
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);

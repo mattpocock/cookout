@@ -150,13 +150,8 @@ function undeliveredAmong(items: readonly InboxItem[]) {
 function withRedelivered(mentions: readonly InboxItem[]) {
   return (waiting: Waiting): readonly [number, Waiting] => {
     const undelivered = Arr.dedupeWith(Arr.filter(mentions, isUndelivered(waiting)), sameMessage);
-    const runs = forgetting(waiting, undelivered);
-    if (waiting.held) {
-      return [undelivered.length, { ...waiting, runs }];
-    }
-    const queuedIds = new Set(idsOf(waiting.queued));
-    const added = Arr.filter(undelivered, ({ message }) => !queuedIds.has(message.id));
-    return [undelivered.length, { ...waiting, queued: [...waiting.queued, ...added], runs }];
+    const forgotten = { ...waiting, runs: forgetting(waiting, undelivered) };
+    return [undelivered.length, withRetried(undelivered)(forgotten)];
   };
 }
 
