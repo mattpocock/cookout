@@ -14,7 +14,11 @@ type Spawner = ChildProcessSpawner.ChildProcessSpawner | LiveDeliveryNeeds;
 interface During {
   readonly started: Effect.Effect<void>;
   readonly ended: Effect.Effect<void>;
-  readonly failed: (failure: WakeRunFailure, given: readonly InboxItem[]) => Effect.Effect<void>;
+  readonly failed: (
+    failure: WakeRunFailure,
+    given: readonly InboxItem[],
+    undelivered: ReadonlySet<MessageId>,
+  ) => Effect.Effect<void>;
 }
 
 interface Waiting {
@@ -132,6 +136,30 @@ function waitsToo(waiting: Waiting, given: ReadonlySet<MessageId>) {
     runsOf(waiting, message.id) < RUNS_PER_MENTION;
 }
 
+function isUndelivered(waiting: Waiting) {
+  return ({ message }: InboxItem): boolean => runsOf(waiting, message.id) >= RUNS_PER_MENTION;
+}
+
+function undeliveredAmong(items: readonly InboxItem[]) {
+  return (waiting: Waiting): ReadonlySet<MessageId> => {
+    const undelivered = Arr.filter(items, isUndelivered(waiting));
+    return new Set(idsOf(undelivered));
+  };
+}
+
+function withRedelivered(mentions: readonly InboxItem[]) {
+  return (waiting: Waiting): readonly [number, Waiting] => {
+    const undelivered = Arr.dedupeWith(Arr.filter(mentions, isUndelivered(waiting)), sameMessage);
+    const runs = forgetting(waiting, undelivered);
+    if (waiting.held) {
+      return [undelivered.length, { ...waiting, runs }];
+    }
+    const queuedIds = new Set(idsOf(waiting.queued));
+    const added = Arr.filter(undelivered, ({ message }) => !queuedIds.has(message.id));
+    return [undelivered.length, { ...waiting, queued: [...waiting.queued, ...added], runs }];
+  };
+}
+
 interface Taken {
   readonly inbox: readonly InboxItem[];
   readonly taken: readonly InboxItem[];
@@ -159,10 +187,12 @@ export {
   isMention,
   nothingWaiting,
   takeQueued,
+  undeliveredAmong,
   unreadAmong,
   withHeard,
   withHeld,
   withLeft,
+  withRedelivered,
   withReleased,
   withRetried,
   withRun,
