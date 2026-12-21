@@ -66,7 +66,11 @@ function boardService(settings: BoardSettings, key: Redacted.Redacted): ServiceK
         args: startArgs(settings, path.join(data, DATABASE)),
         cookout,
         description: "cookout board: the board's server",
-        environment: { COOKOUT_RELEASE_TRACK: settings.track, COOKOUT_SECRETS_KEY: Redacted.value(key) },
+        environment: {
+          COOKOUT_BOARD_INSTALLED: "true",
+          COOKOUT_RELEASE_TRACK: settings.track,
+          COOKOUT_SECRETS_KEY: Redacted.value(key),
+        },
         folders: [stateFolder, data],
         log: path.join(stateFolder, LOG),
       });
@@ -131,4 +135,13 @@ const boardUninstall: Effect.Effect<BoardUninstalled, CallFailure, Needs> = Effe
   return { ...removed, kept: Option.getOrElse(data, Fn.constant("")) };
 });
 
-export { boardInstall, boardUninstall };
+const installedBoard: ServiceKind = boardService(UNINSTALL_SETTINGS, NO_KEY);
+
+const installedDatabase: Effect.Effect<Option.Option<string>, never, Path.Path> = Effect.flatMap(Path.Path, (path) =>
+  Effect.map(
+    dataFolder,
+    Option.map((folder) => path.join(folder, DATABASE)),
+  ),
+);
+
+export { boardInstall, boardUninstall, dataFolder, installedBoard, installedDatabase };

@@ -24,4 +24,4 @@ const BoardUpdates = Context.Reference<BoardUpdatesService>(
   { defaultValue: () => notInstalled },
 );
 
-export { BoardUpdates, type BoardUpdatesService, type FailedUpdate };
+export { BoardUpdates, type FailedUpdate };

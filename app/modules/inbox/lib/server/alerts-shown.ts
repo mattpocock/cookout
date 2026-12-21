@@ -59,4 +59,4 @@ function isReachedUpdate(reached: (version: string) => boolean): (alert: StoredI
     isUpdateAlert(alert) && !alert.read && Predicate.isUndefined(alert.update.failed) && reached(alert.update.version);
 }
 
-export { type Board, boardOf, databaseOf, isReachedUpdate, shownWith };
+export { type Board, boardOf, isReachedUpdate, shownWith };

@@ -21,5 +21,5 @@ export { updateCheckLayer } from "./lib/server/update-check.ts";
  * the version it tried and how it failed. `BoardUpdates` starts the updater and hands the board the failure the last update left; its default, for a board not installed
  * with `cookout board install`, starts nothing.
  */
-export { BoardUpdates, type BoardUpdatesService, type FailedUpdate } from "./lib/server/board-updates.ts";
+export { BoardUpdates, type FailedUpdate } from "./lib/server/board-updates.ts";
 export { boardUpdateRoutes } from "./lib/server/update-route.ts";

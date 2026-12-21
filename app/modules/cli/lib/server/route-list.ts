@@ -136,3 +136,4 @@ export const domainLayers = Layer.mergeAll(
 );
 
 export { BoardUrl, boardUrlLayer, releaseRegistryLive, triggerCallerLive } from "./live-routes.ts";
+export { installedBoardUpdates } from "./board-updates-live.ts";
