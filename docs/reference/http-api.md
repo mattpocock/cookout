@@ -45,7 +45,7 @@ Whether the board is up, for a platform's health probe.
 
 Who may: anyone, with no token and any `Host`: it needs no [Session](../learn.md#session).
 
-Answer: `{ status: "ok", time }`, `time` being the board's clock.
+Answer: `{ status: "ok", time, version }`, `time` being the board's clock and `version` the version of cookout it runs.
 
 ## Identities
 

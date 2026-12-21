@@ -4,11 +4,8 @@
  * failing with a reason when the registry can't be reached or names no version. The board's update check reads it.
  * Tests swap in their own. `RunningVersion` is the version the board runs, its package's unless a test sets another.
  */
-export {
-  ReleaseRegistry,
-  RunningVersion,
-  releaseRegistryLive,
-} from "./lib/server/registry.ts";
+export { ReleaseRegistry, releaseRegistryLive } from "./lib/server/registry.ts";
+export { RunningVersion } from "../http/server.ts";
 
 /**
  * The update check (mattpocock/cookout#1263, ADR 0202): from when the board starts, and once a day, it reads its Release

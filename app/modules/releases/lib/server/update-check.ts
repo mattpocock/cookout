@@ -1,10 +1,11 @@
 import { Array as Arr, Effect, Layer } from "effect";
-import { ReleaseRegistry, RunningVersion } from "./registry.ts";
 import { releaseTrack, updateCheck } from "../../../config/server.ts";
 import type { Config } from "effect";
 import type { Identity } from "../../../identities/index.ts";
 import { OfflineAlerts } from "../../../inbox/server.ts";
+import { ReleaseRegistry } from "./registry.ts";
 import type { ReleaseTrack } from "../../../presence/index.ts";
+import { RunningVersion } from "../../../http/server.ts";
 import { Storage } from "../../../storage/server.ts";
 import { isNewerVersion } from "../../index.ts";
 
