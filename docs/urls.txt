@@ -1020,6 +1020,7 @@ docs/verification.md#reproduce-a-web-tests-missing-wait
 docs/verification.md#resize-or-close-a-thread-by-its-edge
 docs/verification.md#resize-the-sidebar-by-its-edge
 docs/verification.md#run-it-in-docker
+docs/verification.md#run-it-on-a-vps
 docs/verification.md#run-the-asset-store-tests-on-s3
 docs/verification.md#run-the-end-to-end-suite
 docs/verification.md#run-the-storage-tests-on-postgres
