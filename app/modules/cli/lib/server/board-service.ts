@@ -137,11 +137,8 @@ const boardUninstall: Effect.Effect<BoardUninstalled, CallFailure, Needs> = Effe
 
 const installedBoard: ServiceKind = boardService(UNINSTALL_SETTINGS, NO_KEY);
 
-const installedDatabase: Effect.Effect<Option.Option<string>, never, Path.Path> = Effect.flatMap(Path.Path, (path) =>
-  Effect.map(
-    dataFolder,
-    Option.map((folder) => path.join(folder, DATABASE)),
-  ),
-);
+function databaseIn(folder: string): Effect.Effect<string, never, Path.Path> {
+  return Effect.map(Path.Path, (path) => path.join(folder, DATABASE));
+}
 
-export { boardInstall, boardUninstall, dataFolder, installedBoard, installedDatabase };
+export { boardInstall, boardUninstall, dataFolder, databaseIn, installedBoard };

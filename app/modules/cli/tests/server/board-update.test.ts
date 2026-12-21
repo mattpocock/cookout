@@ -1,5 +1,6 @@
 import { Array as Arr, Effect, FileSystem, Function as Fn, Path, String as Str } from "effect";
 import type { CliResult, CommandLineNeeds, FakeBoardOptions, ServiceHost } from "../../../testing/server.ts";
+import { WebhookFake, webhookFake } from "../../../webhook-fake/server.ts";
 import {
   commandLineServices,
   fakeBoard,
@@ -175,5 +176,46 @@ it.effect("with no board answering the health check, the update doesn't start", 
       calls: [],
       result: { exitCode: EXIT_FAILURE, stderrJson: { error: { code: "update_not_started" } } },
     });
+  }).pipe(Effect.provide(commandLineServices)),
+);
+
+it.effect("with no version given, the update installs the newest version of the board's Release track", () =>
+  Effect.gen(function* newestOfTrack() {
+    const registry = yield* WebhookFake;
+    yield* registry.answerWith({ latest: NEWER, next: NEWEST });
+    const on = yield* boardHost;
+    const { port } = yield* fakeBoard({ on, runs: RUNNING });
+    const env = { ...on.env, NPM_CONFIG_REGISTRY: registry.url };
+    const run = runCookout({ args: ["board", "update", "--port", String(port)], env, runnerHost: on.host });
+    const result = yield* finishedOnTheClock(run);
+
+    expect(result).toMatchObject({ exitCode: EXIT_SUCCESS, stdoutJson: { updated: true, version: NEWER } });
+  }).pipe(Effect.provide([commandLineServices, webhookFake])),
+);
+
+it.effect("a database that can't be backed up stops the update before anything is installed", () =>
+  Effect.gen(function* backupFails() {
+    const on = yield* boardHost;
+    const fs = yield* FileSystem.FileSystem;
+    yield* Effect.orDie(fs.writeFileString(databaseOf(on), "not a database"));
+    const { calls, result } = yield* updated(on, { args: ["--version", NEWER], board: { runs: RUNNING } });
+
+    expect({ calls: serviceCalls(calls), result }).toMatchObject({
+      calls: [],
+      result: { exitCode: EXIT_FAILURE, stderrJson: { error: { code: "update_not_started" } } },
+    });
+  }).pipe(Effect.provide(commandLineServices)),
+);
+
+it.effect("with no home or state folder to find the board in, the update doesn't start", () =>
+  Effect.gen(function* noHome() {
+    const on = yield* serviceHost(LINUX);
+    const result = yield* runCookout({
+      args: ["board", "update", "--port", "1", "--version", NEWER],
+      env: { PATH: on.env.PATH },
+      runnerHost: on.host,
+    });
+
+    expect(result).toMatchObject({ exitCode: EXIT_FAILURE, stderrJson: { error: { code: "update_not_started" } } });
   }).pipe(Effect.provide(commandLineServices)),
 );

@@ -1,4 +1,4 @@
-import { Array as Arr, Config, Effect, FileSystem, Layer, Option, Path } from "effect";
+import { Array as Arr, Config, Effect, FileSystem, Function as Fn, Layer, Option, Path } from "effect";
 import { BoardUpdates } from "../../../releases/server.ts";
 import { ChildProcessSpawner } from "effect/process";
 import { RunnerHost as Host } from "./host.ts";
@@ -59,13 +59,15 @@ function launched(host: RunnerHost, updater: readonly string[]): Effect.Effect<A
   );
 }
 
+function portOf(server: HttpServer.HttpServer["Service"]): Effect.Effect<number> {
+  return Effect.map(Effect.provideService(serverUrl, HttpServer.HttpServer, server), (url) =>
+    Number(new URL(url).port),
+  );
+}
+
 function servedPort(given: number): Effect.Effect<number> {
   return Effect.flatMap(Effect.serviceOption(HttpServer.HttpServer), (served) =>
-    Option.match(served, {
-      onNone: () => Effect.succeed(given),
-      onSome: (server) =>
-        Effect.map(Effect.provideService(serverUrl, HttpServer.HttpServer, server), (url) => Number(new URL(url).port)),
-    }),
+    Option.getOrElse(Option.map(served, portOf), Fn.constant(Effect.succeed(given))),
   );
 }
 
@@ -95,7 +97,7 @@ function boardUpdatesLive(
       const path = yield* Path.Path;
       const folder = yield* dataFolder;
       const takeFailure = Option.match(folder, {
-        onNone: () => Effect.succeedNone,
+        onNone: Fn.constant(Effect.succeedNone),
         onSome: (found) =>
           takenFailure(found).pipe(
             Effect.provideService(FileSystem.FileSystem, fs),

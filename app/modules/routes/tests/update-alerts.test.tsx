@@ -154,20 +154,33 @@ it("pressing an update alert's Update button asks the board to update itself", {
   await close();
 });
 
-it("a failed update's alert names the version that failed and how, with no Update button", {
-  timeout: 5000,
-}, async () => {
-  expect.hasAssertions();
+const failures = [
+  {
+    failed: "rolled back",
+    line: "cookout 0.24.0 didn't come up, so the board went back to 0.23.5 and its data from before the update",
+  },
+  {
+    failed: "migrated",
+    line:
+      "cookout 0.24.0 didn't come up after changing the database, so the board stays on it: restore the database " +
+      "from your own backup",
+  },
+] as const;
 
-  const owner = await newIdentity({ kind: "human", name: "web-update-failed" });
-  const alert = updateAlert("sqlite", { failed: "rolled back", inPlace: true });
-  const close = await openedInbox(withUpdate(owner.client, alert), owner.client);
-  const alerts = within(await shownAlerts());
-  const line = await alerts.findByText(
-    "cookout 0.24.0 didn't come up, so the board went back to 0.23.5 and its data from before the update",
-  );
-  const shown = { button: alerts.queryByRole("button", { name: "Update" }), shown: line.isConnected };
-  await close();
+it.each(failures)(
+  "a failed update's alert says it $failed, with no Update button",
+  { timeout: 5000 },
+  async ({ failed, line }) => {
+    expect.hasAssertions();
 
-  expect(shown).toStrictEqual({ button: null, shown: true });
-});
+    const owner = await newIdentity({ kind: "human", name: `web-update-${failed.replace(" ", "-")}` });
+    const alert = updateAlert("sqlite", { failed, inPlace: true });
+    const close = await openedInbox(withUpdate(owner.client, alert), owner.client);
+    const alerts = within(await shownAlerts());
+    const text = await alerts.findByText(line);
+    const shown = { button: alerts.queryByRole("button", { name: "Update" }), shown: text.isConnected };
+    await close();
+
+    expect(shown).toStrictEqual({ button: null, shown: true });
+  },
+);

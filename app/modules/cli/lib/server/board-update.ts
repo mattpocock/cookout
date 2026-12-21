@@ -1,7 +1,7 @@
 import { Effect, Option } from "effect";
 import type { FileSystem, Path } from "effect";
 import { answersWith, databaseAt, forgotFailure, healthVersion, kept, targetOf } from "./board-update-steps.ts";
-import { dataFolder, installedBoard, installedDatabase } from "./board-service.ts";
+import { dataFolder, databaseIn, installedBoard } from "./board-service.ts";
 import { failedUpdate, restarted } from "./board-rollback.ts";
 import type { CallFailure } from "./adapters/sdk.ts";
 import type { ChildProcessSpawner } from "effect/process";
@@ -67,12 +67,7 @@ function updateBoard({ db, port, version }: UpdateSettings): Effect.Effect<Board
   return Effect.gen(function* updateInPlace() {
     const url = `http://127.0.0.1:${String(port)}`;
     const folder = yield* boardFolder;
-    const file = yield* Effect.map(installedDatabase, (found) =>
-      Option.getOrElse(
-        Option.orElse(db, () => found),
-        () => "",
-      ),
-    );
+    const file = yield* Option.match(db, { onNone: () => databaseIn(folder), onSome: Effect.succeed });
     const running = yield* runningAt(url);
     const target = yield* targetOf(version);
     if (!isNewerVersion({ candidate: target, current: running })) {

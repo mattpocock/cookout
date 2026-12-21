@@ -1,4 +1,4 @@
-import { Clock, Effect, Option, Schema } from "effect";
+import { Clock, Effect, Function as Fn, Option, Schema } from "effect";
 import type { Redacted } from "effect";
 import type { StorageUnavailable } from "./errors.ts";
 import { openPostgres } from "./adapters/postgres.ts";
@@ -28,7 +28,7 @@ function postgresSchemaVersion({
       const db = yield* openPostgres(url);
       const row = yield* db.get("SELECT version FROM schema_version");
       return Option.match(Schema.decodeUnknownOption(VersionRow)(row), {
-        onNone: () => NO_VERSION,
+        onNone: Fn.constant(NO_VERSION),
         onSome: ({ version }) => version,
       });
     }),

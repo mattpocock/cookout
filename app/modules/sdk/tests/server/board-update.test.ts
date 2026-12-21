@@ -140,3 +140,14 @@ it.effect("a failed update becomes each admin's update alert naming the version 
     });
   }).pipe(Effect.provide(installed)),
 );
+
+it.effect("an Update press when the npm registry can't be read is refused and starts nothing", () =>
+  Effect.gen(function* registryDown() {
+    const cookout = yield* TestCookout;
+    yield* cookout.registry.fail;
+    const refused = yield* refusal(() => cookout.client.updateBoard());
+    const updates = yield* cookout.registry.updatesStarted;
+
+    expect({ refused, updates }).toMatchObject({ refused: { code: "update_not_started", status: 503 }, updates: [] });
+  }).pipe(Effect.provide(installed)),
+);

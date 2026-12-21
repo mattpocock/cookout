@@ -1,4 +1,4 @@
-import { Context, Effect } from "effect";
+import { Context, Effect, Function as Fn } from "effect";
 import type { Option } from "effect";
 import type { UpdateFailure } from "../../../presence/index.ts";
 
@@ -15,7 +15,7 @@ interface BoardUpdatesService {
 const NOT_INSTALLED = "this board wasn't installed with cookout board install";
 
 const notInstalled: BoardUpdatesService = {
-  start: () => Effect.fail(NOT_INSTALLED),
+  start: Fn.constant(Effect.fail(NOT_INSTALLED)),
   takeFailure: Effect.succeedNone,
 };
 
