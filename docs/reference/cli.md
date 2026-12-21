@@ -129,6 +129,26 @@ Refusals: [`npm_folder_unwritable`](refusals.md#npm_folder_unwritable) when your
 
 Concept: [Admin](../learn/1-start-a-board.md#admin).
 
+### `cookout board update`
+
+Update a board installed with cookout board install in place, as its update alert's Update button does: back up its SQLite file to one backup beside it, install the new version with npm, restart the service and wait up to 60 s for /v1/health to answer with the new version. If it doesn't, put the old version and the backup back and restart again (update_rolled_back). On Postgres it takes no backup, and rolls back only when no migration ran (update_kept_after_migration otherwise). Either failure shows in the admins' Inboxes once the board is back.
+
+```sh
+cookout board update [flags]
+```
+
+Flags:
+
+- `--db` <string>: The SQLite file, when DATABASE_URL is unset: board install's, in the board folder, unless given.
+- `--port` <integer>: The port the board listens on (PORT).
+- `--version` <string>: The version to install: the newest of the board's Release track (COOKOUT_RELEASE_TRACK) unless given.
+
+Output: prints `{ updated, version, from, backup }`: `updated` true with the `version` it installed, the version it ran (`from`) and, on SQLite, the `backup` it took (`cookout.db.backup` beside the database, the only one kept: each update replaces it); or `updated` false, with the `version` the board runs, when that is the version asked for or newer. It reads the version the board runs from its health check, so the board must be up. It runs where the board's service runs, as the user who installed it, and the Update button starts it there in a process of its own (a `systemd-run --user` unit on Linux, a detached process on macOS), so the board's restart can't cut it off. A failed update also leaves `update-failed` in the board folder, which the board reads as it starts, turning it into each admin's update alert for that version: `rolled back`, or on Postgres after a migration, `migrated`, saying to restore the database from your own backup. A healthy update clears the update alert as the board starts on the new version.
+
+Refusals: [`update_not_started`](refusals.md#update_not_started) when no board answers the health check on the port, the backup or the database can't be read, or HOME and COOKOUT_STATE_DIR are both unset; [`update_rolled_back`](refusals.md#update_rolled_back) when the new version didn't come up and the board went back; [`update_kept_after_migration`](refusals.md#update_kept_after_migration) when on Postgres the new version changed the database before failing; `service_command_failed` when npm or a service command fails.
+
+Concept: [Admin](../learn/1-start-a-board.md#admin).
+
 ### `cookout board uninstall`
 
 Stop and remove the service board install made, keeping the board's data. With none there, it does nothing.

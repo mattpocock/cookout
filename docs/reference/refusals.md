@@ -1262,6 +1262,22 @@ Update it the way you installed it, or run the `npm i -g @ai-hero/cookout@<versi
 
 Concept: [Runner](../learn.md#runner).
 
+### `update_rolled_back`
+
+No status: the CLI refuses without the server, and exits 1.
+
+[`cookout board update`](cli.md#cookout-board-update), or an update alert's Update button, installed the new version, but the board didn't answer its health check with it within 60 s, so the updater put the old version and the backup of the SQLite file from just before the update back, and restarted the board. The admins' Inboxes say so once the board is back, naming the version that failed.
+
+Read the board's log, board.log in the state folder, for why the new version didn't start, and update again once a newer version fixes it.
+
+### `update_kept_after_migration`
+
+No status: the CLI refuses without the server, and exits 1.
+
+[`cookout board update`](cli.md#cookout-board-update) on a board on Postgres installed the new version, which changed the database and then didn't answer its health check within 60 s. The old version can't run on the changed database, so the board stays on the new version (Matt, 2026-12-15, board msg 14179). The admins' Inboxes say so once the board is back.
+
+Restore the database from your own backup, taken before the update, then install the version you ran with `npm i -g @ai-hero/cookout@<version>` and restart the board's service.
+
 ### `update_check_failed`
 
 No status: the CLI refuses before or without the server, and exits 1.
