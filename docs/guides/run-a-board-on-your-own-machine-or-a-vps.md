@@ -80,7 +80,7 @@ Once a day the board reads its Release track's newest version from npm, and when
 cookout board update --port 3000
 ```
 
-The update runs in a process of its own, outside the board's service, so the board's restart can't cut it off. It copies the SQLite file to `cookout.db.backup` beside it, keeping only that newest backup, installs the new version with npm into your own folder, restarts the service and waits up to 60 s for the board's health check to answer with the new version. When it does, the update alert clears as the board starts.
+The update runs in a process of its own, outside the board's service, so the board's restart can't cut it off ([decision](https://github.com/mattpocock/cookout-decisions/issues/94)). It copies the SQLite file to `cookout.db.backup` beside it, keeping only that newest backup, installs the new version with npm into your own folder, restarts the service and waits up to 60 s for the board's health check to answer with the new version. When it does, the update alert clears as the board starts.
 
 When it doesn't, the update rolls back: it reinstalls the version the board ran, puts the backup back, restarts the board, and once the board is up each admin gets an update alert naming the version that failed. The alert stays until you read it, and the daily check doesn't offer that version again; a newer one replaces it.
 
