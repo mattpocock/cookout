@@ -27,4 +27,4 @@ export {
   TRIGGER_SKIPPED_MIGRATION,
   TRIGGERS_MIGRATION,
 } from "./triggers.ts";
-export { UPDATE_ALERTS_MIGRATION } from "./alert-migrations.ts";
+export { UPDATE_ALERTS_MIGRATION, UPDATE_FAILED_MIGRATION } from "./alert-migrations.ts";

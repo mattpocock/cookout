@@ -12,7 +12,7 @@ import {
 } from "./feature-migrations.ts";
 import { POSTGRES_ATTACHMENTS_MIGRATION, POSTGRES_ATTACHMENT_SIZES_MIGRATION } from "./attachments.ts";
 import { POSTGRES_LOGIN_ALERTS_MIGRATION, POSTGRES_LOGIN_ALERT_VIA_MIGRATION } from "./login-alerts-migrations.ts";
-import { POSTGRES_LOGIN_ALERT_AGENT_MIGRATION, POSTGRES_UPDATE_ALERTS_MIGRATION } from "./alert-migrations.ts";
+import { POSTGRES_LOGIN_ALERT_AGENT_MIGRATION, POSTGRES_UPDATE_MIGRATIONS } from "./alert-migrations.ts";
 import { POSTGRES_LOGIN_EXPIRY_MIGRATION, POSTGRES_LOGIN_LINKS_MIGRATION } from "./login-migrations.ts";
 import { POSTGRES_MOVING_OVER_MIGRATION, POSTGRES_SETUP_LINKS_MIGRATION } from "./section-migrations.ts";
 import { POSTGRES_ROLES_MIGRATION, POSTGRES_ROLE_MENTIONS_MIGRATION } from "./roles.ts";
@@ -296,5 +296,5 @@ export const postgresMigrations: readonly (readonly string[])[] = [
   ["ALTER TABLE identities RENAME COLUMN feeder TO no_reply"],
   POSTGRES_ROLES_MIGRATION,
   POSTGRES_ROLE_MENTIONS_MIGRATION,
-  POSTGRES_UPDATE_ALERTS_MIGRATION,
+  ...POSTGRES_UPDATE_MIGRATIONS,
 ];

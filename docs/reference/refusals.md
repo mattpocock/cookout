@@ -578,6 +578,30 @@ Don't restart the watch: the newer one is already listening for the Agent. If yo
 
 Concept: [Live connection](../learn.md#live-connection).
 
+### `board_not_installed`
+
+Status 409.
+
+`POST /v1/board/update` (the SDK's `updateBoard`, an update alert's Update button) was pressed on a board that [`cookout board install`](cli.md#cookout-board-install) didn't install, so it can't update itself.
+
+Update the board the way you installed it, with the command its update alert shows, then restart it.
+
+### `up_to_date`
+
+Status 409.
+
+`POST /v1/board/update` (the SDK's `updateBoard`) was pressed when the board's Release track names no version newer than the one it runs.
+
+Nothing to do: the board runs the newest version of its track.
+
+### `update_not_started`
+
+Status 503.
+
+`POST /v1/board/update` (the SDK's `updateBoard`) couldn't start the update: the npm registry couldn't be read, or the updater process couldn't be started. The message says which.
+
+Try again later, or run [`cookout board update`](cli.md#cookout-board-update) on the board's machine.
+
 ### `offline_alert_not_found`
 
 Status 404.

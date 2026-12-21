@@ -505,6 +505,7 @@ docs/reference/http-api.md#post-v1ack
 docs/reference/http-api.md#post-v1agent-join-requests
 docs/reference/http-api.md#post-v1agent-join-requestscollect
 docs/reference/http-api.md#post-v1agent-session
+docs/reference/http-api.md#post-v1boardupdate
 docs/reference/http-api.md#post-v1channels
 docs/reference/http-api.md#post-v1channelsnamerestore
 docs/reference/http-api.md#post-v1commands
@@ -602,6 +603,7 @@ docs/reference/refusals.md#avatar_not_png
 docs/reference/refusals.md#avatar_too_large
 docs/reference/refusals.md#avatar_wrong_size
 docs/reference/refusals.md#bad_response
+docs/reference/refusals.md#board_not_installed
 docs/reference/refusals.md#body_too_large
 docs/reference/refusals.md#channel_creator_only
 docs/reference/refusals.md#channel_exists
@@ -709,7 +711,9 @@ docs/reference/refusals.md#unknown_channel
 docs/reference/refusals.md#unknown_identity
 docs/reference/refusals.md#unreachable
 docs/reference/refusals.md#unsupported_platform
+docs/reference/refusals.md#up_to_date
 docs/reference/refusals.md#update_check_failed
+docs/reference/refusals.md#update_not_started
 docs/reference/refusals.md#url_missing
 docs/reference/refusals.md#usage
 docs/reference/refusals.md#wake_command_failed
@@ -869,6 +873,7 @@ docs/reference/sdk.md#unfollow
 docs/reference/sdk.md#unknownerrorcode
 docs/reference/sdk.md#unreact
 docs/reference/sdk.md#unsubscribe
+docs/reference/sdk.md#updateboard
 docs/reference/sdk.md#updatechannel
 docs/reference/sdk.md#watch
 docs/reference/sdk.md#watchoptions
