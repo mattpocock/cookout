@@ -249,7 +249,6 @@ export {
   memoryReactions,
   reactionHistoryFor,
   shownItem,
-  threadKeyEndOf,
   threadKeyOf,
   withoutIdentity,
 };
