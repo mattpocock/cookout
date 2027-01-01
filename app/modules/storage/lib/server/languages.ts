@@ -16,8 +16,6 @@ interface MemoryLanguages extends LanguagesSection {
   readonly forgetLanguage: (person: IdentityName) => Effect.Effect<void>;
 }
 
-const POSTGRES_LANGUAGE_MIGRATION: readonly string[] = ['ALTER TABLE identities ADD COLUMN language text COLLATE "C"'];
-
 const LanguageColumn = Schema.String.pipe(Schema.refine(isLanguageTag));
 
 const LanguageRow = Schema.Struct({ language: Schema.NullOr(LanguageColumn) });
@@ -60,4 +58,4 @@ function sqlLanguages(db: SqlDatabase): LanguagesSection {
   };
 }
 
-export { POSTGRES_LANGUAGE_MIGRATION, type LanguagesSection, memoryLanguages, sqlLanguages };
+export { type LanguagesSection, memoryLanguages, sqlLanguages };

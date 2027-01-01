@@ -7,11 +7,10 @@
 
 declare const brand: unique symbol;
 
-/** A language as its BCP 47 tag, such as `en` or `zh-CN`. */
-export type LanguageTag = string & { readonly [brand]: "LanguageTag" };
+const languageTagPattern = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/u;
 
-/** The rule every `LanguageTag` follows, for the backend's Schemas: a language, then any script, region or variant. */
-export const languageTagPattern = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/u;
+/** A language as its BCP 47 tag, such as `en` or `zh-CN`: a language, then any script, region or variant. */
+export type LanguageTag = string & { readonly [brand]: "LanguageTag" };
 
 /**
  * Whether `value` is written as a language tag; if so, it is a `LanguageTag`.
@@ -25,11 +24,6 @@ export function isLanguageTag(value: string): value is LanguageTag {
 /** The answer to both language routes: the caller's chosen language, or `null` to follow their browser. */
 export interface LanguageResponse {
   readonly language: LanguageTag | null;
-}
-
-/** The body of `PUT /v1/language`: a language tag, or `null` to follow the browser. */
-export interface ChooseLanguageRequest {
-  readonly language: string | null;
 }
 
 /** `GET /v1/language`: the caller's chosen language. `PUT /v1/language` chooses it. Humans only. */

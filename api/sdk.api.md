@@ -2089,7 +2089,7 @@ interface SetupLinkCalls {
  * server takes any well-formed tag, since only the web app knows which languages it has.
  */
 declare const brand$2: unique symbol;
-/** A language as its BCP 47 tag, such as `en` or `zh-CN`. */
+/** A language as its BCP 47 tag, such as `en` or `zh-CN`: a language, then any script, region or variant. */
 type LanguageTag = string & {
   readonly [brand$2]: "LanguageTag";
 };
