@@ -2,7 +2,7 @@
  * The web app's text: the one owner of every string it shows or speaks to a person, in English, the source that other
  * languages translate (mattpocock/cookout-decisions#137). Each string has a key, named for the file that shows it and
  * what it is there, such as `threadClosingBar.close`, so a missing or misspelled key fails the type check. The
- * `web-rules/no-bare-text` lint rule keeps strings out of the views.
+ * no-bare-text lint rule keeps strings out of the views.
  * A string takes its values in `{slots}`, so a translation can put them in any order: `textOf(key, values)` fills them,
  * and the type check asks for exactly the slots the string has. `countedText({ count, key })` picks a string's `.one` or
  * `.other` form by the count. `textWith(key, slots)` fills them with elements, such as a link inside a sentence.

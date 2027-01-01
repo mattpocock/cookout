@@ -43,7 +43,7 @@ What each rule asks, and how this meets it:
 
 ## Text comes from the text module
 
-Every string a person sees or hears lives in `app/modules/text`, under a typed key named for the file that shows it ([text/index.ts](../app/modules/text/index.ts)). The `web-rules/no-bare-text` lint rule ([lint/rules/no-bare-text.js](../lint/rules/no-bare-text.js)) fails a bare one in a view. To add a string, add its key to the right file in `app/modules/text/lib/english/`, then show it:
+Every string a person sees or hears lives in `app/modules/text`, under a typed key named for the file that shows it ([text/index.ts](../app/modules/text/index.ts)). The no-bare-text lint rule ([lint/rules/no-bare-text.js](../lint/rules/no-bare-text.js)) fails a bare one in a view. To add a string, add its key to the right file in `app/modules/text/lib/english/`, then show it:
 
 - `textOf("threadClosingBar.close")`, or with values, `textOf("channelTop.welcomeTo", { channel })` for `Welcome to #{channel}`. Write a whole sentence as one string with slots, never joined from pieces, so a translation can reorder its words.
 - `countedText({ count, key: "replies.replies" })` for a string with a `.one` and an `.other` form.

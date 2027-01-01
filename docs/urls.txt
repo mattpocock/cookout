@@ -1083,6 +1083,7 @@ docs/web-components.md#a-menu-choice-has-a-key
 docs/web-components.md#check-it
 docs/web-components.md#one-component-shown
 docs/web-components.md#state-comes-from-a-store
+docs/web-components.md#text-comes-from-the-text-module
 docs/web-components.md#web-components
 skills/cookout/SKILL.md
 skills/cookout/SKILL.md#act-as-a-chief-of-staff -> skills/cookout/SKILL.md#act-as-an-ea
