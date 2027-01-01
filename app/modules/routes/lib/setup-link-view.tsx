@@ -4,12 +4,8 @@ import type { ReactNode } from "react";
 import type { Session } from "../../board/index.ts";
 import { SetupLinkEnded } from "./setup-link-ended.tsx";
 import { SetupLinkForm } from "./setup-link-form.tsx";
+import { textOf } from "../../text/index.ts";
 import { useSetupLink } from "./use-setup-link.ts";
-
-const TEXT = {
-  description: "Name the cookout's first admin: you. You'll be logged in as them on this browser.",
-  title: "Set up your cookout",
-} as const;
 
 interface SetupLinkViewProps {
   readonly session: Session;
@@ -24,8 +20,8 @@ export function SetupLinkView(props: SetupLinkViewProps): ReactNode {
   return (
     <Card>
       <CardHeader>
-        <Heading>{TEXT.title}</Heading>
-        <Muted>{TEXT.description}</Muted>
+        <Heading>{textOf("setupLinkView.title")}</Heading>
+        <Muted>{textOf("setupLinkView.description")}</Muted>
       </CardHeader>
       <CardBody>
         <SetupLinkForm secret={props.secret} setupLink={props.session.setupLink} state={state} />

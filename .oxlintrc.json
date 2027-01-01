@@ -586,6 +586,23 @@
       }
     },
     {
+      "files": [
+        "app/web.tsx",
+        "app/modules/board/**",
+        "app/modules/composer/**",
+        "app/modules/design-system/**",
+        "app/modules/format/**",
+        "app/modules/layout/**",
+        "app/modules/page-title/**",
+        "app/modules/routes/**",
+        "app/modules/views/**"
+      ],
+      "excludeFiles": ["app/modules/*/tests/**"],
+      "rules": {
+        "web-rules/no-bare-text": "error"
+      }
+    },
+    {
       "files": ["app/web.tsx", "app/modules/**/*.ts", "app/modules/**/*.tsx"],
       "excludeFiles": ["app/modules/*/server.ts", "app/modules/*/lib/server/**", "app/modules/*/tests/server/**"],
       "rules": {
