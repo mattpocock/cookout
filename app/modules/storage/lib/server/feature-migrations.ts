@@ -20,7 +20,8 @@ export { LOGIN_EXPIRY_MIGRATION, LOGIN_LINKS_MIGRATION } from "./login-migration
 export { REQUEST_ORIGINS_MIGRATION } from "./request-origins.ts";
 export { LOGIN_REQUEST_KINDS_MIGRATION } from "./login-requests.ts";
 export { SECRETS_KEY_MIGRATION } from "./sealed-secrets.ts";
-export { POSTGRES_SCHEDULED_MESSAGES_MIGRATION } from "./message-migrations.ts";
+export { POSTGRES_LANGUAGE_MIGRATION } from "./languages.ts";
+export { POSTGRES_SCHEDULED_MESSAGES_MIGRATION, POSTGRES_THREAD_TITLES_MIGRATION } from "./message-migrations.ts";
 export { SECTIONS_MIGRATION } from "./sidebar-sections.ts";
 export { SEARCH_MIGRATION } from "./search-sqlite.ts";
 export {
