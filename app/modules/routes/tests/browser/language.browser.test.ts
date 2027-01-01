@@ -11,6 +11,7 @@ const test = base.extend(probeFixtures);
 const NONE = 0;
 const SETTINGS = "/#/settings/appearance";
 const TIMES = {
+  chinese: /^\d{1,2}月\d{1,2}日 \d\d:\d\d$/u,
   english: /^\d{1,2} [A-Z][a-z]{2,3}, \d\d:\d\d$/u,
   german: /^\d{1,2}\. [A-Z][a-zä]{2,3}\.?,? \d\d:\d\d$/u,
 } as const;
@@ -56,8 +57,8 @@ test("a change of language keeps the keyboard on the choice, and says the page's
 
   await page.keyboard.press("ArrowLeft");
 
-  await expect(title(page)).toHaveText("Settings");
-  await expect(radio(page, "English")).toBeFocused();
+  await expect(title(page)).toHaveText("设置");
+  await expect(radio(page, "简体中文")).toBeFocused();
 });
 
 test("a reload opens in the chosen language", async ({ page }) => {
@@ -81,6 +82,19 @@ test("a language chosen in another browser shows after logging in, with focus on
   await expect(title(page)).toHaveText("Séttíngs");
   await expect(radio(page, "Pseudo")).toBeChecked();
   await expect(inPane(page).getByRole("heading", { exact: true, level: 2, name: "Áppéáráncé" })).toBeFocused();
+});
+
+test.describe("in a Chinese browser", () => {
+  test.use({ locale: "zh-CN" });
+
+  test("the app is in Simplified Chinese, dates included", async ({ page }) => {
+    const { token } = await newIdentity({ kind: "human", name: unique("browser-language-chinese") });
+    await logIn({ page, token, url: SETTINGS });
+
+    await expect(title(page)).toHaveText("设置");
+    await expect(radio(page, "浏览器的语言")).toBeChecked();
+    await expect(madeAt(page, "chinese")).toBeVisible();
+  });
 });
 
 test.describe("in a German browser", () => {

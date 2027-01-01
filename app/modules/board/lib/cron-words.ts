@@ -1,5 +1,5 @@
+import { listText, textOf } from "../../text/index.ts";
 import type { PlainTextKey } from "../../text/index.ts";
-import { textOf } from "../../text/index.ts";
 
 const DAYS = [
   "cronWords.sun",
@@ -12,9 +12,6 @@ const DAYS = [
 ] as const;
 const WEEK = 7;
 const TWO = 2;
-const LAST = -1;
-const FIRST = 0;
-const NONE = 0;
 const FIELDS = 5;
 const MINUTE = 0;
 const HOUR = 1;
@@ -70,25 +67,17 @@ function dayName(part: string): string | null {
   return day && textOf(day);
 }
 
-function listed(names: readonly (string | null)[]): string {
-  const first = names.slice(FIRST, LAST);
-  const last = names.at(LAST) ?? "";
-  if (first.length === NONE) {
-    return last;
-  }
-  return textOf("cronWords.days", { first: first.join(", "), last });
-}
-
 function weekdaysOf(weekday: string): string | null {
   const named = NAMED_DAYS[weekday] ?? null;
   if (named !== null) {
     return textOf(named);
   }
-  const names = weekday.split(",").map((part) => dayName(part));
-  if (names.includes(null)) {
+  const parts = weekday.split(",");
+  const names = parts.map((part) => dayName(part)).filter((name) => name !== null);
+  if (names.length < parts.length) {
     return null;
   }
-  return listed(names);
+  return listText(names);
 }
 
 function daysOf({ day, month, weekday }: Fields): string | null {

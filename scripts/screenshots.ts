@@ -77,8 +77,16 @@ async function sized(page: Page, shot: Shot): Promise<void> {
   await withSections({ page, sections: shot.screen.sections ?? null });
 }
 
-async function render(page: Page, shot: Shot): Promise<void> {
-  await sized(page, shot);
+async function speakChosen(page: Page, shot: Shot): Promise<void> {
+  if (typeof shot.screen.language === "string") {
+    const language = JSON.stringify({ language: shot.screen.language });
+    await page.route("**/v1/language", async (route) => {
+      await route.fulfill({ body: language, contentType: "application/json" });
+    });
+  }
+}
+
+async function answerFor(page: Page, shot: Shot): Promise<void> {
   if (typeof shot.screen.history === "string") {
     await withOlderHistory({ history: shot.screen.history, page });
   }
@@ -87,11 +95,17 @@ async function render(page: Page, shot: Shot): Promise<void> {
       await route.abort();
     });
   }
+  await speakChosen(page, shot);
   if (shot.screen.liveDown === true) {
     await page.route("**/v1/events?*", async (route) => {
       await route.abort();
     });
   }
+}
+
+async function render(page: Page, shot: Shot): Promise<void> {
+  await sized(page, shot);
+  await answerFor(page, shot);
   await page.goto(`/${shot.screen.hash}`);
   await interact(page, shot);
   await page.getByText(shot.screen.text).first().waitFor({ timeout: RENDER_MS });

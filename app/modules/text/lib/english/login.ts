@@ -129,7 +129,6 @@ export const loginText = {
   "sessionsWords.joinCodes.one": "{count} join code",
   "sessionsWords.joinCodes.other": "{count} join codes",
   "sessionsWords.lastUsed": "last used {time}",
-  "sessionsWords.list": "{first} and {last}",
   "sessionsWords.made": "made {time}",
   "sessionsWords.nothingElse": "Nothing else is logged in. This browser stays logged in.",
   "sessionsWords.revoke": "Revoke",

@@ -47,7 +47,6 @@ export const channelsText = {
   "closedPill.closed": "Closed",
   "cronWords.at": "{days} · {clock}",
   "cronWords.dayOfMonth": "Day {day} of each month",
-  "cronWords.days": "{first} and {last}",
   "cronWords.everyDay": "Every day",
   "cronWords.everyHour": "Every hour at :{minute}",
   "cronWords.everyMinutes": "Every {minutes} minutes",
