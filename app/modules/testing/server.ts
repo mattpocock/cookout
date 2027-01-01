@@ -6,7 +6,8 @@
  * `adminLogsInAgain` for a fresh one after the clock has moved past its expiry), and identities seeded through `Storage`, both storage
  * Layers on fresh stores, a store that is unusable). `assetStoreLayers` are the asset store Layers on fresh stores, S3 on
  * a fresh bucket in the `s3` project's throwaway container, and `s3ServeSettings` puts `cookout board start` on one. `freshSqliteQueryPlans` and `freshPostgresQueryPlans` run work on a fresh
- * SQLite or Postgres store and return the query plan of each statement it ran. It runs `cookout`
+ * SQLite or Postgres store and return the query plan of each statement it ran. `downgradePostgres` takes a closed store's database back
+ * to the schema of the shipped migrations, keeping its rows, then runs the statements that undo the last of those. It runs `cookout`
  * command lines in the test's own process, `board start` included, with their
  * output captured, and runs the `cookout` binary as a process only where a
  * test is about the process itself, since each spawn costs a cold start. That process, and the fake wake command's,
@@ -208,6 +209,7 @@ export {
 } from "./lib/server/secrets-key.ts";
 export { type NewMessageOptions, appendTo, messageId, newMessageFixture } from "./lib/server/messages.ts";
 export {
+  downgradePostgres,
   freshDatabasePath,
   freshPostgresQueryPlans,
   freshSqliteQueryPlans,

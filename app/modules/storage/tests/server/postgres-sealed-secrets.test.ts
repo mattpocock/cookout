@@ -1,9 +1,9 @@
 import { Array as Arr, Effect, Schema, String as Str } from "effect";
 import {
+  downgradePostgres,
   emptyPostgresDatabase,
   handlerFixture,
   identityFixture,
-  onPostgresDatabase,
   openStore,
   plaintextCipher,
   postgresRows,
@@ -61,7 +61,7 @@ const secretsStoredBeforeEncryption = Effect.gen(function* storePlaintextSecrets
   yield* storage.setTrigger(triage.name, { headers: HEADERS, token: TRIGGER_TOKEN, url: "https://routines.test/fire" });
   yield* storage.addWebhookCommand(deploy, handlerFixture("deploy"));
   yield* close;
-  yield* onPostgresDatabase({ statements: BEFORE_SECRETS_KEY, url });
+  yield* downgradePostgres({ statements: BEFORE_SECRETS_KEY, url });
   return url;
 });
 

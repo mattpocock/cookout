@@ -3,6 +3,7 @@ import { defineConfig } from "vitest/config";
 const postgresFiles = [
   "app/modules/storage/tests/server/*.contract.test.ts",
   "app/modules/storage/tests/server/postgres.test.ts",
+  "app/modules/storage/tests/server/postgres-migrations.test.ts",
   "app/modules/storage/tests/server/postgres-query-plans.test.ts",
   "app/modules/storage/tests/server/postgres-sealed-secrets.test.ts",
   "app/modules/storage/tests/server/postgres-request-origins.test.ts",

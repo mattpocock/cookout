@@ -3,7 +3,7 @@ import type { FileSystem, Scope } from "effect";
 import type { SqliteDatabase } from "./adapters/sqlite.ts";
 import { StorageUnavailable } from "./errors.ts";
 import { createOwnerOnly } from "./owner-only-file.ts";
-import { migrations } from "./migrations.ts";
+import { everyMigration } from "./migration-list.ts";
 import { openSqlite } from "./adapters/sqlite.ts";
 
 const NO_VERSION = 0;
@@ -17,9 +17,9 @@ function decodeUserVersion(row: unknown): Effect.Effect<typeof UserVersionRow.Ty
   );
 }
 
-function tooNew(current: number): StorageUnavailable {
+function tooNew({ current, latest }: { readonly current: number; readonly latest: number }): StorageUnavailable {
   return StorageUnavailable.make({
-    message: `The database is at schema version ${String(current)}, newer than this cookout (${String(migrations.length)}). Upgrade cookout.`,
+    message: `The database is at schema version ${String(current)}, newer than this cookout (${String(latest)}). Upgrade cookout.`,
   });
 }
 
@@ -35,8 +35,9 @@ function applied(db: SqliteDatabase, { sql, version }: Step): Effect.Effect<void
 function migrate(db: SqliteDatabase): Effect.Effect<void, StorageUnavailable> {
   return Effect.gen(function* migrateSqlite() {
     const { user_version: current } = yield* Effect.flatMap(db.get("PRAGMA user_version"), decodeUserVersion);
+    const { sqlite: migrations } = yield* everyMigration;
     if (current > migrations.length) {
-      return yield* tooNew(current);
+      return yield* tooNew({ current, latest: migrations.length });
     }
     const pending = migrations.slice(current);
     return yield* Effect.forEach(pending, (sql, index) => applied(db, { sql, version: current + index + NEXT }), {

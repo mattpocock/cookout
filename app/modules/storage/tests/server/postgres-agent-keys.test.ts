@@ -1,9 +1,9 @@
 import { Array as Arr, Effect, String as Str } from "effect";
 import {
+  downgradePostgres,
   emptyPostgresDatabase,
   identityFixture,
   isoTime,
-  onPostgresDatabase,
   openStore,
   testSecretsCipher,
 } from "../../../testing/server.ts";
@@ -36,7 +36,7 @@ it.effect(
         yield* first.storage.createIdentity(ada, adaToken);
         yield* first.storage.createIdentity(triage, triageToken);
         yield* first.close;
-        yield* onPostgresDatabase({ statements: BEFORE_AGENT_KEYS, url });
+        yield* downgradePostgres({ statements: BEFORE_AGENT_KEYS, url });
         const second = yield* openStore(postgresStorage({ cipher: testSecretsCipher, url }));
         const seen = yield* Effect.all(
           {

@@ -1,8 +1,8 @@
 import { DateTime, Effect, String as Str } from "effect";
 import {
+  downgradePostgres,
   emptyPostgresDatabase,
   identityFixture,
-  onPostgresDatabase,
   openStore,
   testSecretsCipher,
 } from "../../../testing/server.ts";
@@ -37,7 +37,7 @@ it.effect(
           [first.storage.createIdentity(ada, hashA), first.storage.createIdentity(github, hashB), first.close],
           { concurrency: 1 },
         );
-        yield* onPostgresDatabase({ statements: BEFORE_NO_REPLIES, url });
+        yield* downgradePostgres({ statements: BEFORE_NO_REPLIES, url });
         const second = yield* openStore(postgresStorage({ cipher: testSecretsCipher, url }));
         const found = yield* second.storage.findIdentityByName(github.name);
         const made = yield* second.storage.setNoReply(github.name, true);
@@ -78,7 +78,7 @@ it.effect("an agent that was a feeder on Postgres before the rename is no-reply 
         ],
         { concurrency: 1 },
       );
-      yield* onPostgresDatabase({ statements: BEFORE_RENAME, url });
+      yield* downgradePostgres({ statements: BEFORE_RENAME, url });
       const second = yield* openStore(postgresStorage({ cipher: testSecretsCipher, url }));
       const found = yield* Effect.all(
         [second.storage.findIdentityByName(github.name), second.storage.findIdentityByName(ada.name)],
@@ -130,7 +130,7 @@ it.effect(
           [first.storage.createIdentity(ada, hashA), first.storage.createIdentity(github, hashB), first.close],
           { concurrency: 1 },
         );
-        yield* onPostgresDatabase({ statements: BEFORE_SETUP_LINKS, url });
+        yield* downgradePostgres({ statements: BEFORE_SETUP_LINKS, url });
         const second = yield* openStore(postgresStorage({ cipher: testSecretsCipher, url }));
         const redeemed = yield* setUpWith(second.storage);
         const found = yield* second.storage.findIdentityByName(github.name);
