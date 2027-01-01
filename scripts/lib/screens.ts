@@ -1,4 +1,5 @@
-import { PERSON_SCREENS } from "./person-screens.ts";
+import { DIRECTORY_SCREENS, PERSON_SCREENS } from "./person-screens.ts";
+import { CHINESE_SCREENS } from "./chinese-screens.ts";
 import { SECTION_SCREENS } from "./section-screens.ts";
 
 type Lesson = "lesson-0" | "lesson-1" | "lesson-2";
@@ -21,6 +22,7 @@ interface Screen {
   readonly text: string;
   readonly narrow?: boolean;
   readonly admin?: boolean;
+  readonly language?: string;
   readonly liveDown?: boolean;
   readonly noPresence?: boolean;
   readonly linkFor?: string;
@@ -147,11 +149,7 @@ const SCREENS: readonly Screen[] = [
     noPresence: true,
     text: "View profile",
   },
-  { hash: "#/people", name: "people", text: "ada" },
-  { hash: "#/agents", name: "agents", text: "release-bot" },
-  { hash: "#/roles", name: "roles", text: "Automatic" },
-  { hash: "#/roles/my-agents", name: "role", text: "triage-agent" },
-  { admin: true, hash: "#/roles/reviewers", name: "admin-role", text: "Rename" },
+  ...DIRECTORY_SCREENS,
   { hash: "#/people/release-bot", name: "profile", text: "Agent · owned by ada" },
   { hash: "#/people/triage-agent", name: "warning", text: "Went offline unexpectedly" },
   { hash: "#/people/release-bot", name: "wakes-on-mention", text: "Wakes on mention" },
@@ -217,6 +215,7 @@ const SCREENS: readonly Screen[] = [
     send: "Moved to #general/1, now #deploys/8 is closed. #deploys/999 is gone.",
     text: "/rollback",
   },
+  ...CHINESE_SCREENS,
   { hash: "#/channels/general", liveDown: true, name: "reconnecting", text: "Reconnecting…" },
 ];
 

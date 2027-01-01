@@ -123,6 +123,12 @@ const STANDARD_SCREENS = [
   "thread-mention-suggestions",
   "jump-box",
   "shortlinks",
+  "chinese-inbox",
+  "chinese-channel",
+  "chinese-thread",
+  "chinese-agents",
+  "chinese-profile",
+  "chinese-settings",
   "reconnecting",
 ];
 

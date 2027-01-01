@@ -90,7 +90,21 @@ it.each([
 );
 
 it.each([
+  ["zh-CN", "web-language-chinese"],
+  ["zh-SG", "web-language-singapore"],
+  ["zh-Hans-HK", "web-language-hans"],
+])("a browser in %s, which is Simplified Chinese, gets it", { timeout: 5000 }, async (asked, name) => {
+  expect.hasAssertions();
+
+  await settingsFor({ browser: [asked, "en"], name });
+  await screen.findByRole("heading", { level: 1, name: "设置" });
+
+  expect(pageLanguage()).toBe("zh-CN");
+});
+
+it.each([
   ["fr-FR", "web-language-french"],
+  ["zh-TW", "web-language-taiwan"],
   ["not a tag", "web-language-malformed"],
   ["sr-Latn", "web-language-serbian"],
 ])("a browser in %s, which the app lacks, gets English", { timeout: 5000 }, async (asked, name) => {
@@ -122,6 +136,7 @@ it("settings offers the browser's language, the default, and each language the a
   expect(shown).toStrictEqual([
     ["browser", true],
     ["en", false],
+    ["zh-CN", false],
   ]);
 });
 

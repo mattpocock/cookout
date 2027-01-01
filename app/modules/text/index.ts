@@ -9,6 +9,8 @@
  * and the type check asks for exactly the slots the string has. `countedText({ count, key })` picks a string's `.one` or
  * `.other` form by the count. A number in a slot named `{count}` is written as the language writes numbers, as
  * `numberText(value)` and `decimalText(value)` write one that stands alone. `textWith(key, slots)` fills them with elements, such as a link inside a sentence.
+ * `listText(parts)` joins parts as the language lists them. The one Chinese word
+ * each glossary term has is in `lib/chinese/terms.json`, and the Simplified Chinese uses it everywhere.
  * `labelled(key)` is the CSS selector for what that string names, for finding a part of the page by its `aria-label`.
  * Call them while drawing or handling an event, never at a module's top level, so the text follows the language.
  */
@@ -50,6 +52,7 @@ function speakingIn(language: Language): Speaking {
 }
 
 const [ENGLISH] = languages;
+const ENGLISH_LISTS = "en-GB";
 const inEnglish = speakingIn(ENGLISH);
 let speaking = inEnglish;
 
@@ -71,6 +74,13 @@ function filled<Value>({ given: [values = {}], key }: Filling<Value>): readonly 
 function digitsOf(value: number, decimals: number): string {
   const digits = { maximumFractionDigits: decimals, minimumFractionDigits: decimals };
   return new Intl.NumberFormat(speaking.language.tag, digits).format(value);
+}
+
+function listsTag(): string {
+  if (speaking.language === ENGLISH) {
+    return ENGLISH_LISTS;
+  }
+  return speaking.language.tag;
 }
 
 function slotText(slot: string, value: string | number): string {
@@ -121,6 +131,15 @@ export function numberText(value: number): string {
  */
 export function decimalText(value: number): string {
   return digitsOf(value, ONE_DECIMAL);
+}
+
+/**
+ * Several things in one phrase, as the language lists them.
+ * @param parts The things, in order.
+ * @returns The phrase, such as `Mon, Wed and Fri`.
+ */
+export function listText(parts: readonly string[]): string {
+  return new Intl.ListFormat(listsTag(), { type: "conjunction" }).format(parts);
 }
 
 /** The key of a string with no slots, as a table of labels holds them until they are drawn. */

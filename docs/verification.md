@@ -607,13 +607,13 @@ Settings' `Appearance` section has a `Language` choice under `Theme` (#1369). `B
 env $(cat /tmp/cookout-dev.env) sh -c 'curl -s -H "Authorization: Bearer $COOKOUT_TOKEN" "$COOKOUT_URL/v1/language"'
 ```
 
-English is the only language that ships so far, so to see a change run the browser tests, whose build of the web UI adds a pseudo-language (`app/modules/testing/pseudo-language.ts`): English with its vowels accented (`Séttíngs`) and German dates (`1. Jan., 09:06`).
+It ships in English and Simplified Chinese (`简体中文`, `zh-CN`, #1370): pick `简体中文` and the whole app, its dates, counts and lists included, turns Chinese. `pnpm screenshots --only chinese-inbox --only chinese-channel --only chinese-thread --only chinese-settings` takes it in both themes. Text the server sends (an error's message, a nudge, a deactivation offer) stays English. The browser tests' build of the web UI adds a pseudo-language (`app/modules/testing/pseudo-language.ts`): English with its vowels accented (`Séttíngs`) and German dates (`1. Jan., 09:06`).
 
 ```sh
 pnpm browser language.browser
 ```
 
-They pick it with the keyboard (Tab to the choice, then an arrow key), see the text and the sessions' dates change with focus still on the choice, reload, and open the app in a German browser. To add a language, add it to `languages` in `app/modules/text/lib/languages.ts`; `app/modules/routes/tests/languages.test.ts` fails, naming the keys, while it lacks one English has or has one English lacks.
+They pick it with the keyboard (Tab to the choice, then an arrow key), see the text and the sessions' dates change with focus still on the choice, reload, and open the app in a German browser. To add a language, add it to `languages` in `app/modules/text/lib/languages.ts`; `app/modules/routes/tests/languages.test.ts` fails, naming the keys, while it lacks one English has or has one English lacks. Each glossary term the app shows has one Chinese word, listed in `app/modules/text/lib/chinese/terms.json`; `scripts/tests/chinese-terms.test.ts` fails, naming the string, when a string that says the term in English lacks that word in Chinese, or has other slots.
 
 ## Check Wrap code
 

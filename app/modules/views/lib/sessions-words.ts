@@ -1,10 +1,9 @@
 import type { CountedKey, PlainTextKey } from "../../text/index.ts";
 import type { LogOutEverywhereCounts, SessionView } from "../../logins/index.ts";
 import type { SessionAsk, SessionColumn, SessionListState, SessionSort, SortDirection } from "../../board/index.ts";
-import { countedText, textOf } from "../../text/index.ts";
+import { countedText, listText, textOf } from "../../text/index.ts";
 import { timeOf } from "../../format/index.ts";
 
-const ONE = 1;
 const NONE = 0;
 
 const KINDS = { cli: "sessionsWords.terminal", web: "sessionsWords.browser" } as const;
@@ -82,14 +81,6 @@ function counted(key: CountedKey, count: number): readonly string[] {
   return [countedText({ count, key })];
 }
 
-function listed(parts: readonly string[]): string {
-  const last = parts.at(-ONE) ?? "";
-  if (parts.length === ONE) {
-    return last;
-  }
-  return textOf("sessionsWords.list", { first: parts.slice(NONE, -ONE).join(", "), last });
-}
-
 function willEndWords(willEnd: LogOutEverywhereCounts): string {
   const parts = [
     ...counted("sessionsWords.sessions", willEnd.sessions),
@@ -99,7 +90,7 @@ function willEndWords(willEnd: LogOutEverywhereCounts): string {
   if (parts.length === NONE) {
     return textOf("sessionsWords.nothingElse");
   }
-  return textOf("sessionsWords.willEnd", { ending: listed(parts) });
+  return textOf("sessionsWords.willEnd", { ending: listText(parts) });
 }
 
 interface Question {
