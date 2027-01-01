@@ -73,16 +73,21 @@ async function settingsFor({ name, ...opening }: Opened): Promise<void> {
   openAt({ client, hash: "#/settings", language: browserLanguage({ added: [PSEUDO], ...opening }) });
 }
 
-it("the app follows the first of the browser's languages it has, by tag or by language and script", {
-  timeout: 5000,
-}, async () => {
-  expect.hasAssertions();
+it.each([
+  ["its tag", "de-XA", "web-language-tag"],
+  ["its language and script", "de-AT", "web-language-script"],
+])(
+  "the app follows the first of the browser's languages it has, by %s",
+  { timeout: 5000 },
+  async (_by, asked, name) => {
+    expect.hasAssertions();
 
-  await settingsFor({ browser: ["fr-FR", "de-AT", "en"], name: "web-language-follows" });
-  await screen.findByRole("heading", { level: 1, name: "Séttíngs" });
+    await settingsFor({ browser: ["fr-FR", asked, "en"], name });
+    await screen.findByRole("heading", { level: 1, name: "Séttíngs" });
 
-  expect(pageLanguage()).toBe("de-XA");
-});
+    expect(pageLanguage()).toBe("de-XA");
+  },
+);
 
 it.each([
   ["fr-FR", "web-language-french"],
@@ -137,6 +142,21 @@ it("a language chosen in one browser is the one the person reads in another", { 
   await speaking("de-XA");
 
   await expect(client.getLanguage()).resolves.toStrictEqual({ language: "de-XA" });
+});
+
+it("choosing a language keeps focus on the choice, though the page is drawn again", { timeout: 5000 }, async () => {
+  expect.hasAssertions();
+
+  const { client } = await newIdentity({ kind: "human", name: "web-language-focus" });
+  opensIn(client);
+  const before = await screen.findByRole("radio", { name: "Pseudo" });
+  before.focus();
+  await choose("Pseudo");
+  await speaking("de-XA");
+  const after = await screen.findByRole("radio", { name: "Pseudo" });
+
+  expect(after).not.toBe(before);
+  expect(globalThis.document.activeElement).toBe(after);
 });
 
 it("choosing the browser's language goes back to following it", { timeout: 5000 }, async () => {
