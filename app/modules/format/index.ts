@@ -20,6 +20,8 @@
  * if it has fewer), each as its local `YYYY-MM-DD` and named, for the search box's date filters.
  * This is the web UI's one reader of `Date` and its one clock.
  */
+import { countedText, textOf } from "../text/index.ts";
+
 const DAY = 1;
 const SECOND = 1000;
 const TEN_SECONDS = 10;
@@ -38,34 +40,21 @@ const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "shor
 const isoDay = new Intl.DateTimeFormat("en-CA", { day: "2-digit", month: "2-digit", year: "numeric" });
 const hourMinute = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", minute: "2-digit" });
 
-const TEXT = {
-  justNow: "just now",
-  today: "Today",
-  yesterday: "Yesterday",
-} as const;
-
-function counted(count: number, unit: string): string {
-  if (count === ONE) {
-    return `1 ${unit} ago`;
-  }
-  return `${String(count)} ${unit}s ago`;
-}
-
 function dated(at: Date): string {
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - DAY);
   if (at.toDateString() === yesterday.toDateString()) {
-    return `${TEXT.yesterday} ${hourMinute.format(at)}`;
+    return textOf("format.yesterdayAt", { time: hourMinute.format(at) });
   }
   return `${dayMonth.format(at)} ${hourMinute.format(at)}`;
 }
 
 function minutesAgo(minutes: number, at: Date): string {
   if (minutes < MINUTES_IN_HOUR) {
-    return counted(minutes, "minute");
+    return countedText({ count: minutes, key: "format.minutes" });
   }
   if (minutes < MINUTES_IN_DAY) {
-    return counted(Math.floor(minutes / MINUTES_IN_HOUR), "hour");
+    return countedText({ count: Math.floor(minutes / MINUTES_IN_HOUR), key: "format.hours" });
   }
   return dated(at);
 }
@@ -143,10 +132,10 @@ export function dayLabel(iso: string): string {
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - DAY);
   if (day.toDateString() === new Date().toDateString()) {
-    return TEXT.today;
+    return textOf("format.today");
   }
   if (day.toDateString() === yesterday.toDateString()) {
-    return TEXT.yesterday;
+    return textOf("format.yesterday");
   }
   return `${weekday.format(day)}, ${date.format(day)}`;
 }
@@ -162,10 +151,10 @@ export function timeAgo(iso: string): string {
   const at = new Date(iso);
   const seconds = Math.floor((Date.now() - at.getTime()) / SECOND);
   if (seconds < TEN_SECONDS) {
-    return TEXT.justNow;
+    return textOf("format.justNow");
   }
   if (seconds < SECONDS_IN_MINUTE) {
-    return `${String(Math.floor(seconds / TEN_SECONDS) * TEN_SECONDS)} seconds ago`;
+    return textOf("format.secondsAgo", { count: Math.floor(seconds / TEN_SECONDS) * TEN_SECONDS });
   }
   return minutesAgo(Math.floor(seconds / SECONDS_IN_MINUTE), at);
 }
@@ -185,10 +174,13 @@ export function recentDays(): readonly RecentDay[] {
   const [year, month, today] = [now.getFullYear(), now.getMonth(), now.getDate()];
   const lastOfMonthBefore = new Date(year, month, NO_DAY).getDate();
   return [
-    { date: isoDay.format(now), label: "Today" },
-    { date: isoDay.format(new Date(year, month, today - DAY)), label: "Yesterday" },
-    { date: isoDay.format(new Date(year, month, today - WEEK_DAYS)), label: "A week ago" },
-    { date: isoDay.format(new Date(year, month - ONE, Math.min(today, lastOfMonthBefore))), label: "A month ago" },
+    { date: isoDay.format(now), label: textOf("format.today") },
+    { date: isoDay.format(new Date(year, month, today - DAY)), label: textOf("format.yesterday") },
+    { date: isoDay.format(new Date(year, month, today - WEEK_DAYS)), label: textOf("format.weekAgo") },
+    {
+      date: isoDay.format(new Date(year, month - ONE, Math.min(today, lastOfMonthBefore))),
+      label: textOf("format.monthAgo"),
+    },
   ];
 }
 

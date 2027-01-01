@@ -1,27 +1,22 @@
 import type { ChannelCreation, SectionEditing } from "../../board/index.ts";
+import type { ComponentProps, ReactNode } from "react";
 import { NavLink, NavList } from "../../design-system/layout.tsx";
 import { InboxLink } from "./inbox-link.tsx";
-import type { Keymap } from "../../keymap/index.ts";
 import type { Looking } from "./use-unread-levels.ts";
 import { NewChannel } from "./new-channel.tsx";
-import type { ReactNode } from "react";
 import type { Route } from "../../paths/index.ts";
 import { SectionDialogs } from "./section-dialogs.tsx";
 import { SidebarChannelRows } from "./sidebar-channel-rows.tsx";
 import { hrefOf } from "../../paths/index.ts";
+import { textOf } from "../../text/index.ts";
 import { useMemo } from "react";
 import { useSidebarCounts } from "./use-unread-levels.ts";
-
-const TEXT = {
-  members: "Members",
-  views: "Views",
-} as const;
 
 const MEMBERS: ReadonlySet<Route["name"]> = new Set(["people", "agents", "profile", "roles", "role"]);
 
 interface SidebarLinksProps {
   readonly creation: ChannelCreation;
-  readonly keymap: Keymap;
+  readonly keymap: ComponentProps<typeof NewChannel>["keymap"];
   readonly route: Route;
   readonly sectionEditing: SectionEditing;
   readonly unread: Looking["unread"];
@@ -37,13 +32,13 @@ export function SidebarLinks(props: SidebarLinksProps): ReactNode {
   const actions = useMemo(() => ({ keymap, sectionEditing, unread }), [keymap, sectionEditing, unread]);
   return (
     <>
-      <NavList label={TEXT.views}>
+      <NavList label={textOf("sidebarLinks.views")}>
         <InboxLink active={route.name === "inbox"} counts={counts.inbox} />
         <NavLink
           active={MEMBERS.has(route.name)}
           href={hrefOf({ name: "people" })}
           icon="people"
-          label={TEXT.members}
+          label={textOf("sidebarLinks.members")}
           marked={false}
         />
       </NavList>

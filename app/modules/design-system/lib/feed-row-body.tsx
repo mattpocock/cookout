@@ -2,6 +2,7 @@ import { FeedRowHeading } from "./feed-row-heading.tsx";
 import { FeedRowTitle } from "./feed-row-title.tsx";
 import { FeedRowWhy } from "./feed-row-why.tsx";
 import type { ReactNode } from "react";
+import { textOf } from "../../text/index.ts";
 import { useId } from "react";
 
 interface FeedRowParts {
@@ -63,7 +64,9 @@ export function FeedRowBody(parts: FeedRowParts): ReactNode {
         time={parts.time}
       />
       {parts.context !== null && (
-        <span className="mt-0.5 truncate text-xs text-muted-foreground">{`re: ${parts.context}`}</span>
+        <span className="mt-0.5 truncate text-xs text-muted-foreground">
+          {textOf("feedRow.context", { context: parts.context })}
+        </span>
       )}
       {parts.children}
     </span>

@@ -7,8 +7,7 @@ import type { ReactNode } from "react";
 import type { Route } from "../../paths/index.ts";
 import { SchedulesPanes } from "./schedules-panes.tsx";
 import type { Stores } from "./stores.ts";
-
-const TEXT = { missing: "No page has this address.", nothing: "Nothing here" } as const;
+import { textOf } from "../../text/index.ts";
 
 interface RoutePanesProps {
   readonly me: IdentityName;
@@ -71,5 +70,5 @@ export function RoutePanes(props: RoutePanesProps): ReactNode {
       />
     );
   }
-  return <NotBuiltView description={TEXT.missing} title={TEXT.nothing} />;
+  return <NotBuiltView description={textOf("routePanes.missing")} title={textOf("routePanes.nothing")} />;
 }
