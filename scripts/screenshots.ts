@@ -1,6 +1,6 @@
 import type { Board, DevCookout } from "./lib/seeded-board.ts";
 import type { Browser, Page } from "@playwright/test";
-import { DROPPED_AGENT, seededBoard, startDevCookout } from "./lib/seeded-board.ts";
+import { DROPPED_AGENT, seededBoard, startScreenCookout } from "./lib/seeded-board.ts";
 import type { Scenario, Screen, Shot, Theme, ThemePass } from "./lib/screenshots.ts";
 import {
   attachScreenFiles,
@@ -204,7 +204,7 @@ async function pagesFor({ browser, scenario, server, theme }: Pages): Promise<Ne
 
 function freshBoards(browser: Browser, out: string): (theme: Theme, scenario: Scenario) => Promise<ThemePass> {
   return async (theme, scenario) => {
-    const server = await startDevCookout({ env: { COOKOUT_PRESENCE_GRACE_SECONDS: "1" } });
+    const server = await startScreenCookout();
     try {
       const newPage = await pagesFor({ browser, scenario, server, theme });
       return { moveClock: clockMover(server.clockUrl), shoot: shooter(newPage, out), stop: server.stop };
