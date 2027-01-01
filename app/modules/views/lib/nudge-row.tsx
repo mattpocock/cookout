@@ -3,7 +3,6 @@ import type { Nudge } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
 import { firstLineOf } from "./first-line.ts";
 import { hrefOf } from "../../paths/index.ts";
-import { textOf } from "../../text/index.ts";
 import { useAuthor } from "./use-author.ts";
 import { useTimeAgo } from "./use-time-ago.ts";
 
@@ -34,7 +33,7 @@ export function NudgeRow(props: NudgeRowProps): ReactNode {
   const time = useTimeAgo(nudge.raisedAt);
   return (
     <FeedRow
-      action={textOf("nudgeRow.action")}
+      action="nudgeRow.action"
       agent={agent}
       author={parent.author.name}
       authorHref={profileHref}

@@ -41,6 +41,10 @@ function targetOf({ profile, route }: Place): string {
   return HEADING;
 }
 
+function landingTarget(hash: string): string {
+  return targetOf(locationOf(hash));
+}
+
 interface Settling {
   readonly asked: boolean;
   readonly landing: Landing;
@@ -68,7 +72,7 @@ function useLanding({ hash, landing, session }: Landed): void {
   const asked = useSyncExternalStore(landing.subscribe, landing.snapshot);
   const { status } = useSyncExternalStore(session.subscribe, session.snapshot);
   const before = useRef(status);
-  const target = targetOf(locationOf(hash));
+  const target = landingTarget(hash);
   useEffect(() => {
     const was = before.current;
     before.current = status;
@@ -76,4 +80,4 @@ function useLanding({ hash, landing, session }: Landed): void {
   }, [asked, landing, status, target]);
 }
 
-export { useLanding };
+export { landingTarget, useLanding };

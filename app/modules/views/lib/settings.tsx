@@ -13,6 +13,7 @@ interface SettingsProps {
   readonly composer: Composer;
   readonly displayToggles: DisplayToggles;
   readonly keymap: ComponentProps<typeof SettingsSections>["keymap"];
+  readonly language: ComponentProps<typeof SettingsSections>["language"];
   readonly layout: Layout;
   readonly me: IdentityName;
   readonly section: SettingsSection | null;
@@ -31,6 +32,7 @@ export function SettingsView(props: SettingsProps): ReactNode {
           composer={props.composer}
           displayToggles={props.displayToggles}
           keymap={props.keymap}
+          language={props.language}
           layout={props.layout}
           me={props.me}
           section={props.section}

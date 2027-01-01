@@ -15,3 +15,5 @@ export const english = {
   ...pageText,
   ...peopleText,
 } as const;
+
+export type TextKey = keyof typeof english;

@@ -14,6 +14,7 @@ interface SettingsSectionsProps {
   readonly composer: Composer;
   readonly displayToggles: DisplayToggles;
   readonly keymap: ComponentProps<typeof SessionsSection>["keymap"];
+  readonly language: ComponentProps<typeof AppearanceSection>["language"];
   readonly layout: Layout;
   readonly me: IdentityName;
   readonly section: SettingsSection | null;
@@ -37,7 +38,7 @@ export function SettingsSections(props: SettingsSectionsProps): ReactNode {
         href={hrefOf({ name: "settings", section: "appearance" })}
         label={textOf("settingsSections.appearance")}
       >
-        <AppearanceSection displayToggles={props.displayToggles} layout={props.layout} />
+        <AppearanceSection displayToggles={props.displayToggles} language={props.language} layout={props.layout} />
       </PageSection>
       <PageSection
         focused={section === "session"}
