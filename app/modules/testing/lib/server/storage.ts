@@ -3,6 +3,7 @@ import type { QueryPlan, ScheduledRun } from "../../../storage/server.ts";
 import {
   Storage,
   StorageUnavailable,
+  everyMigration,
   memoryAssetStore,
   memoryStorage,
   migrateShippedPostgres,
@@ -183,6 +184,11 @@ function downgradePostgres({ statements, url }: DatabaseStatements): Effect.Effe
   });
 }
 
+const newestSchemaVersions = Effect.map(everyMigration, ({ postgres, sqlite }) => ({
+  postgres: postgres.length,
+  sqlite: sqlite.length,
+}));
+
 function openStore<Failure, Needs>(
   layer: Layer.Layer<Storage, Failure, Needs>,
 ): Effect.Effect<OpenStore, Failure, Needs> {
@@ -203,6 +209,7 @@ export {
   freshPostgresQueryPlans,
   freshSqliteQueryPlans,
   memoryAssets,
+  newestSchemaVersions,
   openStore,
   pausedMidRunStorage,
   storageLayers,

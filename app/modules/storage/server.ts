@@ -290,3 +290,9 @@ export function withoutDatabaseSecret(setting: StorageSetting): (text: string) =
  * Postgres database has run, so a failed update rolls back only when none ran.
  */
 export { backUpSqlite, postgresSchemaVersion } from "./lib/server/update-backup.ts";
+
+/**
+ * Every migration this cookout knows, in order, one list for each database. A list's length is the newest schema
+ * version this cookout can open.
+ */
+export { everyMigration } from "./lib/server/migration-list.ts";
