@@ -1,9 +1,9 @@
 import { Array as Arr, Effect, Predicate } from "effect";
 import {
+  downgradePostgres,
   emptyPostgresDatabase,
   identityFixture,
   isoTime,
-  onPostgresDatabase,
   openStore,
   testSecretsCipher,
 } from "../../../testing/server.ts";
@@ -50,7 +50,7 @@ it.effect(
           now,
           parent: adaToken,
         });
-        yield* Effect.andThen(first.close, onPostgresDatabase({ statements: BEFORE_MOVING_OVER, url }));
+        yield* Effect.andThen(first.close, downgradePostgres({ statements: BEFORE_MOVING_OVER, url }));
         const { close, storage } = yield* openStore(postgresStorage({ cipher: testSecretsCipher, url }));
         const seen = yield* Effect.all(
           {

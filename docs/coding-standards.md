@@ -25,6 +25,7 @@ The judgement calls that no check makes. Everything mechanical is a check in `pn
 ## Storage
 
 - An operation that must be atomic is one `Storage` method, so each Layer decides how to make it a transaction.
+- Add a migration as one file and one entry: `app/modules/storage/lib/server/migrations/<name>.ts`, which exports `migration` with each store's statements (`{ postgres: [["…"]], sqlite: ["…"] }`, an empty list for a store it doesn't change), and `() => import("./migrations/<name>.ts")` at the end of the list in `migration-list.ts`. The lists in `migrations.ts` and `postgres-migrations.ts` are closed: they hold what shipped before migration files, and `pnpm check` refuses an addition to them, or an edit to a listed migration file. A Postgres upgrade test goes back to an older schema with `downgradePostgres`, which first undoes every migration file, so a new one changes no such test.
 - Never edit or reorder a shipped migration; add a new one at the end. Migrations apply by position, so one inserted mid-list is skipped on a deployed database (#249). `pnpm check` refuses a list that doesn't begin with the newest `deploy/*` tag's, or with v1's at the merge base with origin/v1. When a merge of v1 conflicts in the list, keep v1's entries first and yours after them.
 
 ## Errors

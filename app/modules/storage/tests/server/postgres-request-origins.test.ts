@@ -3,10 +3,10 @@ import type { Storage, StorageUnavailable } from "../../server.ts";
 import {
   channelFixture,
   channelName,
+  downgradePostgres,
   emptyPostgresDatabase,
   identityFixture,
   isoTime,
-  onPostgresDatabase,
   openStore,
   testSecretsCipher,
 } from "../../../testing/server.ts";
@@ -59,7 +59,7 @@ const requestsStoredBeforeOrigins = Effect.gen(function* storeRequestsBeforeOrig
   yield* storage.addLoginRequest({ ...login, requestHash: tokenHash("hash:login") }, created);
   yield* storage.addAgentJoinRequest({ ...join, requestHash: tokenHash("hash:join") }, created);
   yield* close;
-  yield* onPostgresDatabase({ statements: BEFORE_REQUEST_ORIGINS, url });
+  yield* downgradePostgres({ statements: BEFORE_REQUEST_ORIGINS, url });
   return url;
 });
 
@@ -130,7 +130,7 @@ const sessionStoredBeforeLinks = Effect.gen(function* storeSessionBeforeLinks() 
   const issue = { credentialHash: session, host: "Safari on macOS", identity: ada.name, now: created };
   yield* storage.issueLoginCredential({ ...issue, parent: tokenHash("hash:ada") });
   yield* close;
-  yield* onPostgresDatabase({ statements: BEFORE_LOGIN_LINKS, url });
+  yield* downgradePostgres({ statements: BEFORE_LOGIN_LINKS, url });
   return url;
 });
 
@@ -181,7 +181,7 @@ const requestStoredBeforeKinds = Effect.gen(function* storeRequestBeforeKinds() 
   yield* storage.createIdentity(ada, tokenHash("hash:ada"));
   yield* storage.addLoginRequest({ ...login, requestHash: tokenHash("hash:login") }, created);
   yield* close;
-  yield* onPostgresDatabase({ statements: BEFORE_REQUEST_KINDS, url });
+  yield* downgradePostgres({ statements: BEFORE_REQUEST_KINDS, url });
   return url;
 });
 
@@ -218,7 +218,7 @@ const agentSubscribedBeforeTheUpgrade = Effect.gen(function* storeAgentSubscript
   yield* storage.subscribeChannel(ada.name, grill);
   yield* storage.subscribeChannel(triage.name, grill);
   yield* close;
-  yield* onPostgresDatabase({
+  yield* downgradePostgres({
     statements: [
       ...UNDO_MOVING_OVER,
       "DROP TABLE setup_links",
