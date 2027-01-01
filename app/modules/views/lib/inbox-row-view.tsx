@@ -61,7 +61,7 @@ export function InboxRowView(props: InboxRowViewProps): ReactNode {
   const menu = useInboxRowMenu({ actions: props.actions, row, unread: props.unread });
   return (
     <FeedRow
-      action={textOf(ACTIONS[message.kind])}
+      action={ACTIONS[message.kind]}
       agent={agent}
       displayName={displayName}
       heading={shown.heading}

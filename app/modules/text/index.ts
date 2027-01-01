@@ -1,19 +1,23 @@
 /**
  * The web app's text: the one owner of every string it shows or speaks to a person, in English, the source that other
- * languages translate (mattpocock/cookout-decisions#137). Each string has a key, named for the file that shows it and
+ * languages translate (mattpocock/cookout-decisions#137). `languages` are the languages it has, English first, each with
+ * its BCP 47 tag, its own name for itself and its text by key; a key it lacks shows the English. `speak(language)` sets
+ * the one every string is in from then on, and `spoken()` is that one. Only the `language` store calls `speak`. Each string has a key, named for the file that shows it and
  * what it is there, such as `threadClosingBar.close`, so a missing or misspelled key fails the type check. The
  * no-bare-text lint rule keeps strings out of the views.
  * A string takes its values in `{slots}`, so a translation can put them in any order: `textOf(key, values)` fills them,
  * and the type check asks for exactly the slots the string has. `countedText({ count, key })` picks a string's `.one` or
- * `.other` form by the count. `textWith(key, slots)` fills them with elements, such as a link inside a sentence.
+ * `.other` form by the count. A number in a slot named `{count}` is written as the language writes numbers, as
+ * `numberText(value)` and `decimalText(value)` write one that stands alone. `textWith(key, slots)` fills them with elements, such as a link inside a sentence.
  * `labelled(key)` is the CSS selector for what that string names, for finding a part of the page by its `aria-label`.
  * Call them while drawing or handling an event, never at a module's top level, so the text follows the language.
  */
 import { Fragment, createElement } from "react";
+import type { Language } from "./lib/languages.ts";
 import type { ReactNode } from "react";
+import type { TextKey } from "./lib/english.ts";
 import { english } from "./lib/english.ts";
-
-type TextKey = keyof typeof english;
+import { languages } from "./lib/languages.ts";
 
 type SlotsIn<Pattern extends string> = Pattern extends `${string}{${infer Slot}}${infer Rest}`
   ? Exclude<Slot, ` ${string}`> | SlotsIn<Rest>
@@ -32,7 +36,22 @@ type CountedForm<Key> = Key extends `${infer Form}.one` ? Form : never;
 const SLOT = /\{(?<slot>\w+)\}/u;
 const PAIR = 2;
 const TEXT = 0;
-const plural = new Intl.PluralRules("en");
+const COUNT = "count";
+const NO_DECIMALS = 0;
+const ONE_DECIMAL = 1;
+
+interface Speaking {
+  readonly language: Language;
+  readonly plural: Intl.PluralRules;
+}
+
+function speakingIn(language: Language): Speaking {
+  return { language, plural: new Intl.PluralRules(language.tag) };
+}
+
+const [ENGLISH] = languages;
+const inEnglish = speakingIn(ENGLISH);
+let speaking = inEnglish;
 
 interface Filling<Value> {
   readonly key: TextKey;
@@ -40,12 +59,68 @@ interface Filling<Value> {
 }
 
 function filled<Value>({ given: [values = {}], key }: Filling<Value>): readonly (Value | string)[] {
-  return english[key].split(SLOT).map((piece, at) => {
+  const pattern = speaking.language.text[key] ?? english[key];
+  return pattern.split(SLOT).map((piece, at) => {
     if (at % PAIR === TEXT) {
       return piece;
     }
     return values[piece] ?? piece;
   });
+}
+
+function digitsOf(value: number, decimals: number): string {
+  const digits = { maximumFractionDigits: decimals, minimumFractionDigits: decimals };
+  return new Intl.NumberFormat(speaking.language.tag, digits).format(value);
+}
+
+function slotText(slot: string, value: string | number): string {
+  if (slot === COUNT && typeof value === "number") {
+    return digitsOf(value, NO_DECIMALS);
+  }
+  return String(value);
+}
+
+function pluralsOf(key: TextKey): Intl.PluralRules {
+  if (key in speaking.language.text) {
+    return speaking.plural;
+  }
+  return inEnglish.plural;
+}
+
+export { type Language, languages } from "./lib/languages.ts";
+
+/**
+ * Sets the language every string is in from now on. What is already drawn keeps its text until it is drawn again.
+ * @param language One of `languages`.
+ */
+export function speak(language: Language): void {
+  speaking = speakingIn(language);
+}
+
+/**
+ * The language every string is in.
+ * @returns The language `speak` last set, or English.
+ */
+export function spoken(): Language {
+  return speaking.language;
+}
+
+/**
+ * A whole number on its own, as the language writes it.
+ * @param value The number, rounded to a whole one.
+ * @returns Its digits, grouped, such as `1,234`.
+ */
+export function numberText(value: number): string {
+  return digitsOf(value, NO_DECIMALS);
+}
+
+/**
+ * A number with one decimal, as the language writes it.
+ * @param value The number.
+ * @returns Its digits, such as `1.5`.
+ */
+export function decimalText(value: number): string {
+  return digitsOf(value, ONE_DECIMAL);
 }
 
 /** The key of a string with no slots, as a table of labels holds them until they are drawn. */
@@ -67,7 +142,15 @@ export interface Counted {
  * @returns The text to show.
  */
 export function textOf<Key extends TextKey>(key: Key, ...given: Given<Key, string | number>): string {
-  return filled<string | number>({ given, key }).join("");
+  const values = given.map((each) =>
+    Object.fromEntries(
+      Object.entries<string | number>(each).map(([slot, value]: readonly [string, string | number]) => [
+        slot,
+        slotText(slot, value),
+      ]),
+    ),
+  );
+  return filled<string>({ given: values, key }).join("");
 }
 
 /**
@@ -77,7 +160,7 @@ export function textOf<Key extends TextKey>(key: Key, ...given: Given<Key, strin
  */
 export function countedText(counted: Counted): string {
   const { count, key } = counted;
-  if (plural.select(count) === "one") {
+  if (pluralsOf(`${key}.one`).select(count) === "one") {
     return textOf(`${key}.one`, { count });
   }
   return textOf(`${key}.other`, { count });

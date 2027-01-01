@@ -1,3 +1,4 @@
+import type { FeedAction } from "./feed-row-action.tsx";
 import { FeedRowHeading } from "./feed-row-heading.tsx";
 import { FeedRowTitle } from "./feed-row-title.tsx";
 import { FeedRowWhy } from "./feed-row-why.tsx";
@@ -12,7 +13,7 @@ interface FeedRowParts {
   readonly authorHref: string;
   readonly displayName: string | null;
   readonly note: string | null;
-  readonly action: string;
+  readonly action: FeedAction;
   readonly channel: string;
   readonly time: string;
   readonly count: string | null;
