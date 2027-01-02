@@ -8,6 +8,7 @@ import {
   identityFixture,
   isoTime,
   newMessageFixture,
+  newestSchemaVersions,
   onPostgresDatabase,
   openStore,
   testSecretsCipher,
@@ -122,11 +123,10 @@ it.effect("a database at a newer schema version than this cookout fails with Sto
       yield* openAndClose(url);
       yield* onPostgresDatabase({ statements: ["UPDATE schema_version SET version = 1000"], url });
       const error = yield* Effect.flip(opened(url));
+      const { postgres: newest } = yield* newestSchemaVersions;
 
-      expect(error).toStrictEqual(
-        StorageUnavailable.make({
-          message: "The database is at schema version 1000, newer than this cookout (3). Upgrade cookout.",
-        }),
+      expect(String(error)).toBe(
+        `StorageUnavailable: The database is at schema version 1000, newer than this cookout (${newest}). Upgrade cookout.`,
       );
     }),
   ),
