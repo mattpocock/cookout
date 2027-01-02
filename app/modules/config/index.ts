@@ -197,3 +197,6 @@ export function readCookoutConnection(env: Environment = processEnvironment()): 
   }
   return { ...urlIn(env), token, ...harnessIn(env) };
 }
+
+/** Whether a value can be a harness session ID: it is set. */
+export { isHarnessSessionId };

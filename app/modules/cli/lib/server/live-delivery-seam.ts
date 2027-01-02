@@ -1,4 +1,5 @@
 import type { Array as Arr, Effect, FileSystem, Option, Path } from "effect";
+import type { HarnessSessionId } from "../../../config/index.ts";
 import type { InboxItem } from "../../../sdk/index.ts";
 import type { Registration } from "./registrations.ts";
 import type { Secrets } from "../../../secrets/server.ts";
@@ -49,10 +50,15 @@ interface BackgroundSessions {
   readonly stop: (run: RunBeside) => Effect.Effect<StoppedSession, never, LiveDeliveryNeeds>;
 }
 
+interface NewSession {
+  readonly background: BackgroundSessions;
+  readonly startedIn: (output: string) => Effect.Effect<Option.Option<HarnessSessionId>, never, LiveDeliveryNeeds>;
+}
+
 interface HarnessLiveDelivery {
   readonly ackWithinMinutes: number;
   readonly backgroundOf: (registration: Registration) => Option.Option<BackgroundSessions>;
-  readonly freshOf: (registration: Registration) => Option.Option<BackgroundSessions>;
+  readonly freshOf: (registration: Registration) => Option.Option<NewSession>;
   readonly inboundWarning: (
     registration: Registration,
   ) => Effect.Effect<Option.Option<LiveDeliveryWarning>, never, LiveDeliveryNeeds>;
@@ -66,6 +72,7 @@ export type {
   LiveDeliveryNeeds,
   LiveDeliveryWarning,
   MovedFile,
+  NewSession,
   OpenSession,
   Reach,
   RunBeside,
