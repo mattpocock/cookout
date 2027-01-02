@@ -154,6 +154,7 @@ const SCREENS: readonly Screen[] = [
   { hash: "#/people/triage-agent", name: "warning", text: "Went offline unexpectedly" },
   { hash: "#/people/release-bot", name: "wakes-on-mention", text: "Wakes on mention" },
   { hash: "#/people/rollback", name: "unreachable", text: "Unreachable:" },
+  { hash: "#/people/github", name: "no-reply-profile", text: "Posts only" },
   { admin: true, hash: "#/people/release-bot", name: "admin-profile", text: "Transfer to (a human's name)" },
   { admin: true, hash: "#/people/old-deploy-bot", name: "admin-deactivated", text: "Reactivate" },
   { admin: true, click: "Deactivate", hash: "#/people/release-bot", name: "confirm", text: "reactivate it later" },

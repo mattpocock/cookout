@@ -5,7 +5,10 @@ interface MigrationFile {
   readonly migration: Migration;
 }
 
-const migrationFiles: readonly (() => Promise<MigrationFile>)[] = [() => import("./shipped-migrations.ts")];
+const migrationFiles: readonly (() => Promise<MigrationFile>)[] = [
+  () => import("./shipped-migrations.ts"),
+  () => import("./migrations/search-folded-words.ts"),
+];
 
 function joined(files: readonly MigrationFile[]): Migration {
   return {

@@ -4,10 +4,12 @@ import type { SqliteDatabase } from "./adapters/sqlite.ts";
 import { StorageUnavailable } from "./errors.ts";
 import { createOwnerOnly } from "./owner-only-file.ts";
 import { everyMigration } from "./migration-list.ts";
+import { foldedWords } from "../../../search/index.ts";
 import { openSqlite } from "./adapters/sqlite.ts";
 
 const NO_VERSION = 0;
 const NEXT = 1;
+const FUNCTIONS = { folded_words: foldedWords } as const;
 
 const UserVersionRow = Schema.Struct({ user_version: Schema.Int.check(Schema.isGreaterThanOrEqualTo(NO_VERSION)) });
 
@@ -50,5 +52,5 @@ function migrate(db: SqliteDatabase): Effect.Effect<void, StorageUnavailable> {
 export function openMigrated(
   path: string,
 ): Effect.Effect<SqliteDatabase, StorageUnavailable, FileSystem.FileSystem | Scope.Scope> {
-  return Effect.andThen(createOwnerOnly(path), Effect.tap(openSqlite(path), migrate));
+  return Effect.andThen(createOwnerOnly(path), Effect.tap(openSqlite({ functions: FUNCTIONS, path }), migrate));
 }
