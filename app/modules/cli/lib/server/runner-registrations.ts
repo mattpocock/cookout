@@ -9,7 +9,7 @@ import type { Scope } from "effect";
 import type { Spawner } from "./wake-queue.ts";
 import type { UnreadableReport } from "./runner-unreadable.ts";
 import { folderChanges } from "./file-beside.ts";
-import { printErrorLine } from "./output.ts";
+import { sayWaking } from "./runner-notes.ts";
 import { wakeAgent } from "./runner-agent.ts";
 
 type Needs = AgentSessionStateNeeds | Scope.Scope | Spawner;
@@ -113,7 +113,7 @@ function wakeNew(holding: Holding) {
   return (found: RegisteredSession): Effect.Effect<void, never, Scope.Scope | Spawner> =>
     Effect.gen(function* wakeNewRegistration() {
       const { open } = yield* startWaking(holding)(found);
-      const said = printErrorLine({ waking: [found.registration.agent] });
+      const said = sayWaking([found.registration.agent]);
       yield* Effect.forkScoped(Effect.andThen(open, said));
     });
 }
@@ -142,7 +142,7 @@ function listenAll({ place, registered, skipped }: Waking): Effect.Effect<void, 
     const holding = yield* holdingOf({ place, skipped });
     const openings = yield* Effect.forEach(registered, startWaking(holding), { concurrency: 1 });
     yield* Effect.forEach(openings, ({ open }) => open, { concurrency: "unbounded", discard: true });
-    yield* printErrorLine({ waking: Arr.map(registered, ({ registration }) => registration.agent) });
+    yield* sayWaking(Arr.map(registered, ({ registration }) => registration.agent));
     yield* Effect.raceFirst(holding.allEnded, watchRegistrations(holding));
   });
 }

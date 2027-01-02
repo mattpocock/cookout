@@ -529,6 +529,13 @@
       }
     },
     {
+      "files": ["app/modules/cli/lib/**", "app/modules/cli/server.ts"],
+      "excludeFiles": ["app/modules/cli/lib/server/output.ts", "app/modules/cli/lib/server/output-lines.ts"],
+      "rules": {
+        "web-rules/cli-json-owner": "error"
+      }
+    },
+    {
       "files": ["app/modules/cli/lib/**"],
       "excludeFiles": ["app/modules/cli/lib/server/local-time.ts"],
       "rules": {

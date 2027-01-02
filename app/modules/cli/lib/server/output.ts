@@ -1,7 +1,7 @@
-import { Array as Arr, Console, Context, Effect, Function, Option, Predicate, Schema, String as Str } from "effect";
+import { Array as Arr, Console, Context, Effect, Function, Predicate, Schema, String as Str } from "effect";
 import type { Call, CallFailure } from "./adapters/sdk.ts";
 import { CliOutput, Flag, GlobalFlag } from "effect/cli";
-import { printJsonLine, printPrettyJson, printStderrJsonLine, printText } from "./output-lines.ts";
+import { printJsonLine, printPrettyJson, printStderrJsonLine, printStderrText, printText } from "./output-lines.ts";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
 import { callServer } from "./adapters/sdk.ts";
 import { harnessEnvironment } from "../../../config/server.ts";
@@ -79,17 +79,22 @@ function withOutputFormat(args: readonly string[]) {
     });
 }
 
-const isErrorLine = Schema.is(Schema.Struct({ error: Schema.Struct({ code: Schema.String, message: Schema.String }) }));
-const isWarningLine = Schema.is(Schema.Struct({ warning: Schema.String }));
+interface ErrorLine {
+  readonly [field: string]: unknown;
+  readonly error: Pick<CallFailure, "code" | "message">;
+}
 
-function textOf(line: Readonly<Record<string, unknown>>): Option.Option<string> {
-  return Option.orElse(
-    Option.map(
-      Option.liftPredicate(line, isErrorLine),
-      ({ error }) => `Error: ${sentenceText(error.message)} (${error.code})`,
-    ),
-    () => Option.map(Option.liftPredicate(line, isWarningLine), ({ warning }) => `Warning: ${warning}`),
-  );
+interface WarningLine {
+  readonly [field: string]: unknown;
+  readonly error?: never;
+  readonly warning: string;
+}
+
+function textOf(line: ErrorLine | WarningLine): string {
+  if ("error" in line) {
+    return `Error: ${sentenceText(line.error.message)} (${line.error.code})`;
+  }
+  return `Warning: ${line.warning}`;
 }
 
 interface Printed<Value> {
@@ -113,10 +118,6 @@ function printLine<Line>({ line, text }: { readonly line: Line; readonly text: T
   return inResultFormat({ json: printJsonLine(line), text, value: line });
 }
 
-function printStillJsonLine(line: unknown): Effect.Effect<void> {
-  return printLine({ line, text: stillJson });
-}
-
 function printLines<Line>({
   lines,
   text,
@@ -128,15 +129,22 @@ function printLines<Line>({
   return inResultFormat({ json, text, value: lines });
 }
 
-function printErrorLine(line: Readonly<Record<string, unknown>>): Effect.Effect<void> {
-  return Effect.gen(function* printStderrLine() {
-    const format = yield* ErrorFormat;
-    const text = Option.filter(textOf(line), () => format === "text");
-    return yield* Option.match(text, {
-      onNone: () => printStderrJsonLine(line),
-      onSome: Console.error,
-    });
+interface Note<Line> {
+  readonly line: Line;
+  readonly text: TextForm<Line>;
+}
+
+function printNote<Line>({ line, text }: Note<Line>): Effect.Effect<void> {
+  return Effect.flatMap(ErrorFormat, (format) => {
+    if (format === "text") {
+      return printStderrText(text(line));
+    }
+    return printStderrJsonLine(line);
   });
+}
+
+function printErrorLine(line: ErrorLine | WarningLine): Effect.Effect<void> {
+  return printNote({ line, text: textOf });
 }
 
 function printWarning(warning: string): Effect.Effect<void> {
@@ -212,6 +220,7 @@ export { printStderrText, printText } from "./output-lines.ts";
 
 export {
   CommandFailed,
+  type OutputFormat,
   ResultFormat,
   StderrTerminal,
   StdoutTerminal,
@@ -224,7 +233,7 @@ export {
   printErrorLine,
   printLine,
   printLines,
-  printStillJsonLine,
+  printNote,
   printWarning,
   stillJson,
   refused,

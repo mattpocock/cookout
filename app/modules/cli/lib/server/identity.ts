@@ -5,7 +5,15 @@ import type {
   IdentityWithLoginLinkResponse,
 } from "../../../identities/index.ts";
 import { Effect, Option } from "effect";
-import { answer, answered, stillJson } from "./output.ts";
+import { answer, answered, refused } from "./output.ts";
+import {
+  createdIdentityText,
+  descriptionText,
+  displayNameText,
+  identitiesText,
+  identityChanged,
+  identityText,
+} from "./identity-texts.ts";
 import { deactivation, identitiesAnswer, identityAnswer } from "./handles.ts";
 import { identityNoReplyCommand, identityOfflineAlertsCommand } from "./identity-no-reply.ts";
 import type { CallFailure } from "./adapters/sdk.ts";
@@ -13,7 +21,6 @@ import { callServer } from "./adapters/sdk.ts";
 import { identityKinds } from "../../../identities/index.ts";
 import { identitySessionsCommand } from "./identity-sessions.ts";
 import { identityTriggerCommand } from "./identity-trigger.ts";
-import { isDeactivationOfferId } from "../../../inbox/index.ts";
 
 const NOTHING = {};
 
@@ -74,13 +81,13 @@ const identityCreateCommand = Command.make(
   },
   ({ admin, description, displayName, kind, name, owner }) => {
     if (kind === "agent" && Option.isNone(displayName)) {
-      return answered({ effect: Effect.fail(agentDisplayNameMissing), text: stillJson });
+      return refused(agentDisplayNameMissing);
     }
     const withOwner = Option.match(owner, { onNone: () => NOTHING, onSome: (value) => ({ owner: value }) });
     const named = Option.match(displayName, { onNone: () => NOTHING, onSome: (value) => ({ displayName: value }) });
     const described = Option.match(description, { onNone: () => NOTHING, onSome: (value) => ({ description: value }) });
     const request = { kind, name, ...adminSent(admin), ...withOwner, ...named, ...described };
-    return answered({ effect: created(request), text: stillJson });
+    return answered({ effect: created(request), text: createdIdentityText });
   },
 ).pipe(
   Command.withDescription(
@@ -98,9 +105,9 @@ const identityListCommand = Command.make(
   },
   ({ deactivated }) => {
     if (deactivated) {
-      return answered({ effect: identitiesAnswer({ include: "deactivated" }), text: stillJson });
+      return answered({ effect: identitiesAnswer({ include: "deactivated" }), text: identitiesText });
     }
-    return answered({ effect: identitiesAnswer({}), text: stillJson });
+    return answered({ effect: identitiesAnswer({}), text: identitiesText });
   },
 ).pipe(
   Command.withDescription(
@@ -109,7 +116,7 @@ const identityListCommand = Command.make(
 );
 
 const identityDeactivateCommand = Command.make("deactivate", { name: identityName }, ({ name }) =>
-  answered({ effect: deactivation(name), text: stillJson }),
+  answered({ effect: deactivation(name), text: identityChanged((who) => `Deactivated ${who}.`) }),
 ).pipe(
   Command.withDescription(
     "Deactivate an identity (admin, a human for their own agents, or an agent for the agents it brought in). Its tokens stop working, and its messages and name stay; a human's agents stay active. On a command's handler it warns on stderr that the command stops replying.",
@@ -117,7 +124,7 @@ const identityDeactivateCommand = Command.make("deactivate", { name: identityNam
 );
 
 const identityDeleteCommand = Command.make("delete", { name: identityName }, ({ name }) =>
-  answer({ call: (client) => client.deleteIdentity(name), text: stillJson }),
+  answer({ call: (client) => client.deleteIdentity(name), text: identityChanged((who) => `Deleted ${who}.`) }),
 ).pipe(
   Command.withDescription(
     "Delete an identity that has no messages (admin only), with its tokens, read positions, subscriptions and follows. One with messages is refused: deactivate it instead.",
@@ -125,7 +132,7 @@ const identityDeleteCommand = Command.make("delete", { name: identityName }, ({ 
 );
 
 const identityReactivateCommand = Command.make("reactivate", { name: identityName }, ({ name }) =>
-  answer({ call: (client) => client.reactivateIdentity(name), text: stillJson }),
+  answer({ call: (client) => client.reactivateIdentity(name), text: identityChanged((who) => `Reactivated ${who}.`) }),
 ).pipe(
   Command.withDescription(
     "Reactivate a deactivated identity (admin, or a human for their own agents). No token is shown: a person logs in again with a login link an admin sends from their profile, and an agent's owner makes it a key with cookout agent-key create.",
@@ -140,9 +147,15 @@ const identityAdminCommand = Command.make(
   },
   ({ name, remove }) => {
     if (remove) {
-      return answer({ call: (client) => client.removeAdmin(name), text: stillJson });
+      return answer({
+        call: (client) => client.removeAdmin(name),
+        text: identityChanged((who) => `${who} is no longer an admin.`),
+      });
     }
-    return answer({ call: (client) => client.makeAdmin(name), text: stillJson });
+    return answer({
+      call: (client) => client.makeAdmin(name),
+      text: identityChanged((who) => `${who} is an admin now.`),
+    });
   },
 ).pipe(Command.withDescription("Make a human an admin, or remove admin with --remove (admin only)."));
 
@@ -154,7 +167,11 @@ const identityTransferCommand = Command.make(
     agent: agentName,
     owner: Flag.String("owner").pipe(Flag.withDescription("The human who is to own the agent.")),
   },
-  ({ agent, owner }) => answer({ call: (client) => client.transferAgent(agent, owner), text: stillJson }),
+  ({ agent, owner }) =>
+    answer({
+      call: (client) => client.transferAgent(agent, owner),
+      text: identityChanged((who) => `${who} is owned by @${owner} now.`),
+    }),
 ).pipe(Command.withDescription("Give an agent to another human (admin only). A namespaced agent can't move."));
 
 function textOrClear(what: string): CallFailure {
@@ -187,7 +204,7 @@ const identityDisplayNameCommand = Command.make(
       effect: Effect.flatMap(textToSend("display name", text, clear), (displayName) =>
         callServer((client) => client.setDisplayName(name, displayName)),
       ),
-      text: stillJson,
+      text: displayNameText,
     }),
 ).pipe(Command.withDescription("Set or clear a display name: your own, your agent's, or (admin) anyone's."));
 
@@ -206,14 +223,14 @@ const identityDescribeCommand = Command.make(
       effect: Effect.flatMap(textToSend("description", text, clear), (description) =>
         callServer((client) => client.setDescription(name, description)),
       ),
-      text: stillJson,
+      text: descriptionText,
     }),
 ).pipe(
   Command.withDescription("Set or clear what an agent handles: your agent's, your own as an agent, or (admin) any."),
 );
 
 const identityGetCommand = Command.make("get", { name: identityName }, ({ name }) =>
-  answered({ effect: identityAnswer(name), text: stillJson }),
+  answered({ effect: identityAnswer(name), text: identityText }),
 ).pipe(
   Command.withDescription(
     "Show one identity, with an agent's description, and on a command's handler the commands it handles.",
@@ -242,23 +259,8 @@ const identityCommand = Command.make("identity").pipe(
   ]),
 );
 
-const offerIdArgument = Argument.Int("deactivation-offer-id").pipe(
-  Argument.filterMap(
-    (value) => Option.liftPredicate(value, isDeactivationOfferId),
-    (value) => `${String(value)} is not a deactivation offer ID.`,
-  ),
-);
-
-const keepCommand = Command.make("keep", { id: offerIdArgument }, ({ id }) =>
-  answer({ call: (client) => client.keepDeactivationOffer(id), text: stillJson }),
-).pipe(
-  Command.withDescription(
-    "Answer Keep on an offer to deactivate a quiet agent: it leaves the inbox of everyone it went to, and the next comes 30 days later if the agent stays quiet. To deactivate instead, run cookout identity deactivate.",
-  ),
-);
-
-export { identityCommand, keepCommand };
+export { identityCommand };
 
 export { avatarCommand } from "./avatar.ts";
-export { nudgeCommand } from "./nudge.ts";
+export { keepCommand, nudgeCommand } from "./nudge.ts";
 export { agentKeyCommand } from "./agent-key.ts";

@@ -256,7 +256,7 @@ function registrationLines(status: RegistrationStatus): readonly string[] {
   return [`${agent}  ${stateLine(status)}  ${directory}${lastRunText(lastRun)}`, ...warningLines(liveDelivery)];
 }
 
-function statusLines({ dropped, registrations }: RunnerStatus): readonly string[] {
+function statusText({ dropped, registrations }: RunnerStatus): string {
   const held = Arr.flatMap(registrations, registrationLines);
   const gone = Arr.map(
     dropped,
@@ -264,9 +264,9 @@ function statusLines({ dropped, registrations }: RunnerStatus): readonly string[
   );
   const lines = [...held, ...gone];
   if (!Arr.isReadonlyArrayNonEmpty(lines)) {
-    return ["No agent is registered with the runner."];
+    return "No agent is registered with the runner.";
   }
-  return lines;
+  return Arr.join(lines, "\n");
 }
 
-export { type Keeper, keeperOf, dropRegistration, forgetRunnerState, runnerStatus, statusLines, stoppedWaking };
+export { type Keeper, keeperOf, dropRegistration, forgetRunnerState, runnerStatus, statusText, stoppedWaking };

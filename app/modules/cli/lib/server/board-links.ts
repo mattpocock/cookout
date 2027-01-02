@@ -1,16 +1,16 @@
 import { Argument, Command, Flag } from "effect/cli";
 import type { Config, FileSystem, Scope } from "effect";
-import { Effect, Layer, Option, Predicate, String as Str } from "effect";
+import { Effect, Layer, Option, String as Str } from "effect";
 import type { Storage, StorageUnavailable } from "../../../storage/server.ts";
 import { consoleLoginLink, identityChangesLayer, setupLinkFor } from "../../../identities/server.ts";
 import { databasePath, port, publicUrl } from "../../../config/server.ts";
-import { printLine, refused, stillJson } from "./output.ts";
+import { isRefusal, printLoginLink, printSetupLink, refusedAs } from "./link-lines.ts";
 import { secretsCipherOrRefuse, servedStorage } from "./serve-stores.ts";
 import type { CommandFailed } from "./output.ts";
 import type { IdentityChanges } from "../../../identities/server.ts";
-import type { Refusal } from "../../../http/index.ts";
 import type { Secrets } from "../../../secrets/server.ts";
 import { offlineAlertsLayer } from "../../../inbox/server.ts";
+import { refused } from "./output.ts";
 import { storageLayer } from "../../../storage/server.ts";
 
 const adminExists = {
@@ -18,15 +18,6 @@ const adminExists = {
   message:
     "This cookout already has an admin, so it takes no setup link. Run `cookout board login-link <name>` to log a person in.",
 } as const;
-
-function isRefusal(failure: object): failure is Refusal {
-  return Predicate.hasProperty(failure, "status");
-}
-
-function refusedAs({ code, message }: Refusal): Effect.Effect<never, CommandFailed> {
-  const failure = { code, message };
-  return refused(failure);
-}
 
 const boardOrigin = Effect.gen(function* boardAddress() {
   const url = yield* publicUrl;
@@ -71,13 +62,13 @@ const dbFlag = Flag.String("db").pipe(
   Flag.withDescription("The SQLite file (COOKOUT_DB), when DATABASE_URL is unset."),
 );
 
-const setupLinkPrinted: ConsoleWork = Effect.gen(function* printSetupLink() {
+const setupLinkPrinted: ConsoleWork = Effect.gen(function* setupLinkMade() {
   const origin = yield* boardOrigin;
   const made = yield* setupLinkFor(origin);
   if (Option.isNone(made)) {
     return yield* refused(adminExists);
   }
-  return yield* printLine({ line: { expiresAt: made.value.expiresAt, setupLink: made.value.link }, text: stillJson });
+  return yield* printSetupLink(made.value);
 });
 
 const setupLinkCommand = Command.make("setup-link", { db: dbFlag }, ({ db }) => onStore(db, setupLinkPrinted)).pipe(
@@ -87,10 +78,10 @@ const setupLinkCommand = Command.make("setup-link", { db: dbFlag }, ({ db }) => 
 );
 
 function loginLinkPrinted(name: string): ConsoleWork {
-  return Effect.gen(function* printLoginLink() {
+  return Effect.gen(function* loginLinkMade() {
     const origin = yield* boardOrigin;
     const made = yield* consoleLoginLink({ name, origin }).pipe(Effect.catchIf(isRefusal, refusedAs));
-    yield* printLine({ line: { expiresAt: made.expiresAt, loginLink: made.link }, text: stillJson });
+    yield* printLoginLink(made);
   });
 }
 
@@ -104,4 +95,4 @@ const loginLinkCommand = Command.make(
   ),
 );
 
-export { isRefusal, loginLinkCommand, setupLinkCommand };
+export { loginLinkCommand, setupLinkCommand };

@@ -18,9 +18,10 @@ import {
   withRun,
 } from "./wake-waiting.ts";
 import { inboxOf, runGiven, stillUnread } from "./wake-given.ts";
-import { printLine, stillJson } from "./output.ts";
+import { skippedRunText, waitingMentionText } from "./runner-texts.ts";
 import type { Scope } from "effect";
 import { intoRunning } from "./live-delivery.ts";
+import { printLine } from "./output.ts";
 
 const NONE_REDELIVERED = 0;
 
@@ -57,7 +58,7 @@ function runOrSkip(queued: Queued) {
       const { agent } = queued.registration;
       return Effect.andThen(
         queued.place.log.record(agent, { messages: idsOf(items), type: "skip" }),
-        printLine({ line: { agent, messages: idsOf(items), type: "wake-skipped" }, text: stillJson }),
+        printLine({ line: { agent, messages: idsOf(items), type: "wake-skipped" }, text: skippedRunText }),
       );
     });
 }
@@ -105,7 +106,7 @@ function unlessStopped(
 
 function sayWaiting(agent: string) {
   return (message: MessageId): Effect.Effect<void> =>
-    printLine({ line: { agent, message, type: "mention-waiting" }, text: stillJson });
+    printLine({ line: { agent, message, type: "mention-waiting" }, text: waitingMentionText });
 }
 
 interface Hearing {
