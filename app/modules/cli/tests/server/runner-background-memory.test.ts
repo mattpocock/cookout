@@ -15,7 +15,6 @@ import {
 } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { TestClock } from "effect/testing";
 
 const FIRST = 0;
 const KILLED = 137;
@@ -24,7 +23,6 @@ const SUCCESS = 0;
 const ONE = 1;
 const TWO = 2;
 const TRIES = 5;
-const SEEN = TestClock.withLive(Effect.sleep("200 millis"));
 const PASS_THROUGH = '#!/bin/sh\nwhile [ "$1" != "--" ]; do shift; done\nshift\nexec "$@"\n';
 
 it.effect("the memory cap goes on the session itself, and a session it stops mid-turn is a memory-cap failure", () =>
@@ -98,7 +96,7 @@ it.effect("an uncapped session that dies mid-turn ends its wake run, and its unr
     const live = yield* backgroundAgent({});
     const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
     const { pid = SUCCESS } = yield* live.claude.until("turn");
-    yield* whilePassingTime(SEEN);
+    yield* whilePassingTime(live.seenRunning(pid));
     yield* live.claude.kill(pid);
     const exits = yield* untilEvents({ live, type: "exit" });
     const again = yield* whilePassingTime(live.claude.until("start", TWO));
