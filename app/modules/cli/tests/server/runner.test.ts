@@ -69,10 +69,6 @@ const encode = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 type Needs = CommandLineNeeds | TestCookout | Scope.Scope;
 
-function isMessage(id: MessageId) {
-  return ({ message }: { readonly message: { readonly id: MessageId } }): boolean => message.id === id;
-}
-
 function wakeBrigidOnce(
   text: string,
   settings: WakeSettings,
@@ -147,7 +143,7 @@ it.effect("a mention wakes the registered agent once, in its folder with its PAT
         cwd: path.resolve("."),
         env: { PATH: joined.env["PATH"] },
         event: "start",
-        inbox: { items: [{ channel: { name: WAKE_CHANNEL }, message: { id: message.id }, reasons: ["mention"] }] },
+        inbox: { items: [{ channel: { name: WAKE_CHANNEL }, message: { id: message.id } }] },
       },
       { event: "end", messages: [message.id] },
     ]);
@@ -255,7 +251,14 @@ it.effect("the runner never acks: the woken agent's unacked mention stays unread
     const { items } = yield* answer(() => joined.agent.client.inbox());
 
     expect(Arr.map(items, ({ message: { id } }) => id)).toContain(message.id);
-    expect(Arr.map(log, ({ inbox }) => inbox)).toContainEqual({ items: Arr.filter(items, isMessage(message.id)) });
+    expect(Arr.map(log, ({ inbox }) => inbox)).toContainEqual({
+      items: [
+        {
+          channel: { name: WAKE_CHANNEL },
+          message: { author: { name: "ada" }, id: message.id, text: "@brigid don't ack this" },
+        },
+      ],
+    });
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
 

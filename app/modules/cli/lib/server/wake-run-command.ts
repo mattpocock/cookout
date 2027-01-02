@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, Record, Schema, String as Str, Stream } from "effect";
+import { Array as Arr, Effect, Option, Record, String as Str, Stream } from "effect";
 import type { BackgroundSessions, LiveDeliveryNeeds, WakeCommand } from "./live-delivery-seam.ts";
 import { home, logname, proxyEnvironment, user, wakeRunVariable } from "../../../config/server.ts";
 import { ChildProcess } from "effect/process";
@@ -7,6 +7,7 @@ import type { Recovery } from "./session-recovery.ts";
 import type { Registration } from "./registrations.ts";
 import type { RunFailure } from "./wake-run-failure.ts";
 import type { RunPlace } from "./run-place.ts";
+import { agentInboxText } from "./agent-inbox-text.ts";
 
 type Beside = Pick<Woken, "background" | "place" | "registration">;
 
@@ -22,8 +23,6 @@ interface Woken {
 }
 
 const FORCE_KILL_AFTER = "5 seconds";
-
-const encodeLine = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 function setOnly(entries: readonly (readonly [string, string])[]): Readonly<Record<string, string>> {
   return Record.fromEntries(Arr.filter(entries, ([, value]) => Str.isNonEmpty(value)));
@@ -72,14 +71,14 @@ function commandOf(woken: Woken): Effect.Effect<ChildProcess.Command, never, Liv
   const { items, preface, registration } = woken;
   return Effect.gen(function* makeWakeCommand() {
     const env = yield* runEnvironment(woken);
-    const line = yield* Effect.orDie(encodeLine({ items }));
     const [command, ...args] = yield* argvOf(woken);
+    const given = `${preface}${agentInboxText({ items })}\n`;
     return ChildProcess.make(command, args, {
       cwd: registration.directory,
       env,
       extendEnv: false,
       forceKillAfter: FORCE_KILL_AFTER,
-      stdin: { stream: Stream.encodeText(Stream.make(`${preface}${line}\n`)) },
+      stdin: { stream: Stream.encodeText(Stream.make(given)) },
     });
   });
 }

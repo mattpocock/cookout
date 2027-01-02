@@ -1,13 +1,15 @@
 import { Array as Arr, Effect, FileSystem, Function, Option, Order, Path, Schema, String as Str } from "effect";
+import type { SentInbox } from "./sent-inbox.ts";
 import { agentSessionStateFiles } from "./agent-sessions.ts";
 import { parseLine } from "./cli.ts";
+import { sentInbox } from "./sent-inbox.ts";
 
 interface WakeLogLine {
   readonly argv: readonly string[];
   readonly cwd: string;
   readonly env: Readonly<Record<string, string>>;
   readonly event: "start" | "end";
-  readonly inbox: unknown;
+  readonly inbox: SentInbox;
   readonly messages: readonly number[];
   readonly stdin: string;
 }
@@ -54,7 +56,7 @@ function wakeLogLine({
   readonly messages: readonly number[];
   readonly stdin?: string;
 }): WakeLogLine {
-  return { argv, cwd, env, event, inbox: parseLine(stdin), messages, stdin };
+  return { argv, cwd, env, event, inbox: sentInbox(stdin), messages, stdin };
 }
 
 function wakeLog(file: string): Effect.Effect<readonly WakeLogLine[], never, FileSystem.FileSystem> {
