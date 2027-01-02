@@ -18,8 +18,8 @@ function sayRunEnded(run: EndedRun): Effect.Effect<void> {
   return printLine({ line: { ...run, type: "wake-run" }, text: endedRunText });
 }
 
-function sayRunFailed({ agent, error, messages }: FailedRun): Effect.Effect<void> {
-  return printErrorLine({ agent, error, messages });
+function sayRunFailed(run: FailedRun): Effect.Effect<void> {
+  return printErrorLine({ ...run });
 }
 
 function sayStoppedWaking({ agent, dropped, error }: StoppedWaking): Effect.Effect<void> {
