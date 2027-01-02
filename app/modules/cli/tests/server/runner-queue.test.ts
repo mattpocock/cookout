@@ -6,6 +6,7 @@ import type {
   StartedRunner,
   WakeBoard,
 } from "../../../testing/server.ts";
+import { StderrTerminal, StdoutTerminal } from "../../server.ts";
 import {
   TestCookout,
   answer,
@@ -227,4 +228,27 @@ it.effect.each([
       expect(Arr.drop(next, ONE_LINE)).toMatchObject([{ messages: [after], type: "wake-run" }]);
       expect(starts).toStrictEqual([posted, [after]]);
     }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("in a terminal, the runner prints each wake run, waiting mention and skip as a sentence", () =>
+  Effect.gen(function* runnerSentences() {
+    const { first, joined, on, release, runner } = yield* brigidMidRun({ ack: true });
+    const second = yield* mention({ ada: on.ada, text: "@brigid answered elsewhere" });
+    yield* runner.stdoutLines(ONE_LINE);
+    yield* answer(() => joined.agent.client.ack(second));
+    const lines = yield* Effect.andThen(release, runner.stdoutLines(THREE_LINES));
+
+    const [, waking] = yield* runner.stderrLines(TWO_LINES);
+
+    expect([waking, ...lines]).toStrictEqual([
+      "Waking on mentions: brigid.",
+      `Message ${String(second)} waits for brigid's next wake run.`,
+      `brigid's wake run (messages ${String(first)}) ended with exit code 0.`,
+      `Started no wake run for brigid: messages ${String(second)} are read already.`,
+    ]);
+  }).pipe(
+    Effect.provideService(StdoutTerminal, true),
+    Effect.provideService(StderrTerminal, true),
+    Effect.provide([testCookout(), commandLineServices]),
+  ),
 );

@@ -8,6 +8,7 @@ import {
   freshStateFolder,
   runCookout,
   testCookout,
+  textsInTerminal,
   watchCookout,
 } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
@@ -173,5 +174,26 @@ it.effect("cookout nudge read refuses an argument that is not a nudge ID as usag
 
     expect(refused).toMatchObject({ exitCode: 1, stderrJson: { error: { code: "usage" } } });
     expect(refused.stderr).toContain("0 is not a nudge ID.");
+  }).pipe(Effect.provide(services)),
+);
+
+it.effect("nudge snooze and read each print one line in a terminal, naming the thread", () =>
+  Effect.gen(function* nudgeLines() {
+    const { bob, env, thread } = yield* bobStartsAThread;
+    yield* lastQuietSecond;
+    const { nudges } = yield* answer(() => bob.client.inbox());
+    const id = String(Arr.map(nudges, (nudge) => nudge.id));
+    const shown = yield* textsInTerminal({
+      commands: [
+        ["nudge", "snooze", id],
+        ["nudge", "read", id],
+      ],
+      env,
+    });
+
+    expect(shown).toStrictEqual([
+      `Snoozed nudge ${id} about thread ${String(thread.id)} in #grill.`,
+      `Read nudge ${id} about thread ${String(thread.id)} in #grill.`,
+    ]);
   }).pipe(Effect.provide(services)),
 );
