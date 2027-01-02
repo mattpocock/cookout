@@ -1,13 +1,13 @@
 import { Caller, ownsAgent, requireOwnerOrAdmin } from "./auth.ts";
 import { DateTime, Effect, Predicate, String as Str } from "effect";
 import type { HumanIdentity, Identity, IdentityName } from "../../index.ts";
+import { echoed, serverText } from "../../../http/index.ts";
 import type { IsoTime } from "../../../time/index.ts";
 import type { Option } from "effect";
 import type { PublicId } from "../../../logins/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
-import { echoed } from "../../../http/index.ts";
 import { isExpiresIn } from "./login-wire.ts";
 import { isIdentityName } from "../../index.ts";
 import { isPublicId } from "../../../logins/index.ts";
@@ -45,41 +45,48 @@ type Fails<Value> = Effect.Effect<Value, Refusal | StorageUnavailable, Caller | 
 
 const humanOnly: Refusal = {
   code: "human_only",
-  message: "Only the person who owns an agent makes its keys: an agent can't make one, for itself or another agent.",
+  messageText: serverText("server.identities.agentKeyHumanOnly"),
   status: FORBIDDEN,
 };
 
 const keyNameInvalid: Refusal = {
   code: "agent_key_name_invalid",
-  message: "A key's name is 1-40 lowercase letters, digits, '.', '_' or '-', starting with a letter or digit.",
+  messageText: serverText("server.identities.keyNameInvalid"),
   status: BAD_REQUEST,
 };
 
 const expiryInvalid: Refusal = {
   code: "agent_key_expiry_invalid",
-  message:
-    "Send expiresIn as a count and a unit (s, m, h or d), such as 30d, or leave it out for a key that never expires.",
+  messageText: serverText("server.identities.expiryInvalid"),
   status: BAD_REQUEST,
 };
 
 const keyNotFound: Refusal = {
   code: "agent_key_not_found",
-  message: "That agent has no live key with that ID. List its keys with cookout agent-key list.",
+  messageText: serverText("server.identities.keyNotFound"),
   status: NOT_FOUND,
 };
 
 function agentNotFound(name: string): Refusal {
-  return { code: "identity_not_found", message: `There is no agent named ${echoed(name)}.`, status: NOT_FOUND };
+  return {
+    code: "identity_not_found",
+    messageText: serverText("server.identities.agentNotFound", { name: echoed(name) }),
+    status: NOT_FOUND,
+  };
 }
 
 function notOwner(name: IdentityName): Refusal {
-  return { code: "not_owner", message: `Only the person who owns ${name} makes its keys.`, status: FORBIDDEN };
+  return {
+    code: "not_owner",
+    messageText: serverText("server.identities.agentKeyNotOwner", { name }),
+    status: FORBIDDEN,
+  };
 }
 
 function nameTaken(name: string): Refusal {
   return {
     code: "agent_key_name_taken",
-    message: `The agent has a live key named ${echoed(name)}. Pick another name, or revoke that key first.`,
+    messageText: serverText("server.identities.keyNameTaken", { name: echoed(name) }),
     status: CONFLICT,
   };
 }

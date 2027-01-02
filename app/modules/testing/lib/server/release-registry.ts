@@ -3,6 +3,8 @@ import { BoardUpdates, ReleaseRegistry, RunningVersion, releaseRegistryLive } fr
 import type { FailedUpdate } from "../../../releases/server.ts";
 import type { ReleaseTrack } from "../../../presence/index.ts";
 import type { Scope } from "effect";
+import type { ServerText } from "../../../text/server-text.ts";
+import { serverText } from "../../../text/server-text.ts";
 
 type Published = Readonly<Record<string, string>> | { readonly failing: true };
 
@@ -20,12 +22,14 @@ class ReleaseRegistryFake extends Context.Service<ReleaseRegistryFake, ReleaseRe
   "@ai-hero/cookout/testing/lib/server/release-registry/ReleaseRegistryFake",
 ) {}
 
-const UNREACHABLE = "the test's registry has nothing published";
+const UNREACHABLE = serverText("server.releases.notStarted", {
+  reason: "the test's registry has nothing published",
+});
 const NO_READS = 0;
 const A_READ = 1;
 const FAILING: Published = { failing: true };
 
-function versionOn(tracks: Published, track: ReleaseTrack): Effect.Effect<string, string> {
+function versionOn(tracks: Published, track: ReleaseTrack): Effect.Effect<string, ServerText> {
   if ("failing" in tracks) {
     return Effect.fail(UNREACHABLE);
   }

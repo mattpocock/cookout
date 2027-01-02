@@ -16,7 +16,7 @@ import type {
   RevokeAgentSessionResponse,
 } from "../../index.ts";
 import { identityNamePattern, isIdentityName, isToken, tokenPattern } from "../../../identities/index.ts";
-import { isWebUrl, matchesWire } from "../../../http/index.ts";
+import { isWebUrl, matchesWire, ruleMessage } from "../../../http/index.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
 import type { JoinCodeResponse } from "../../join-codes.ts";
 import { Schema } from "effect";
@@ -24,7 +24,7 @@ import { idleExpiryPattern } from "../../index.ts";
 import { userCodePattern } from "../../../logins/index.ts";
 
 const identityNameRule = Schema.isPattern(identityNamePattern, {
-  message: "Use 1-64 lowercase letters, digits or '-'.",
+  message: ruleMessage("server.rules.plainName"),
 });
 const IdentityNameSchema = Schema.String.check(identityNameRule.abort()).pipe(
   Schema.refine(isIdentityName, { identifier: "IdentityName" }),
@@ -32,14 +32,16 @@ const IdentityNameSchema = Schema.String.check(identityNameRule.abort()).pipe(
 
 const IdleExpirySchema = Schema.String.check(
   Schema.isPattern(idleExpiryPattern, {
-    message: "Use a whole number of seconds, minutes, hours or days, such as 30d or 12h.",
+    message: ruleMessage("server.agentSessions.idleExpiryRule"),
   }).abort(),
 );
 
 const HOST_LENGTH = { maximum: 253, minimum: 1 } as const;
 
 const HostSchema = Schema.String.check(
-  Schema.isBetweenLength(HOST_LENGTH.minimum, HOST_LENGTH.maximum, { message: "Use 1-253 characters." }).abort(),
+  Schema.isBetweenLength(HOST_LENGTH.minimum, HOST_LENGTH.maximum, {
+    message: ruleMessage("server.rules.charactersHost"),
+  }).abort(),
 );
 
 const SESSION_URL_MAX_LENGTH = 2048;
@@ -50,7 +52,7 @@ function isSessionUrl(text: string): boolean {
 
 const SessionUrlSchema = Schema.String.check(
   Schema.makeFilter(isSessionUrl, {
-    message: "Use an absolute http or https URL of at most 2048 characters, such as https://example.com/sessions/1.",
+    message: ruleMessage("server.agentSessions.sessionUrlRule"),
   }).abort(),
 );
 

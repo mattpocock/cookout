@@ -5,14 +5,14 @@ import { IdentityChanges, offlineAlertsOn } from "../../../identities/server.ts"
 import type { InboxAlert, LoginAlert } from "../../index.ts";
 import type { OfflineAlertId, Presence } from "../../../presence/index.ts";
 import type { StorageUnavailable, StoredInboxAlert, StoredLoginAlert, StoredUpdate } from "../../../storage/server.ts";
-import { boardOf, isReachedUpdate, shownWith } from "./alerts-shown.ts";
-import { isOfflineAlertId, offlineAlertNotFound } from "../../../presence/index.ts";
+import { alertNotFound, boardOf, isReachedUpdate, shownWith, withTriggerText } from "./alerts-shown.ts";
 import type { Board } from "./alerts-shown.ts";
 import type { IsoTime } from "../../../time/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Scope } from "effect";
 import { Storage } from "../../../storage/server.ts";
 import { isOfflineAlert } from "../../index.ts";
+import { isOfflineAlertId } from "../../../presence/index.ts";
 import { isoTimeOf } from "../../../time/server.ts";
 
 type Fails<Value> = Effect.Effect<Value, Refusal | StorageUnavailable>;
@@ -56,17 +56,12 @@ interface On {
   readonly shows: Shows;
 }
 
-const NOT_FOUND = 404;
 const FIRST_PARAMETER = 0;
 const ONE_AT_A_TIME = { concurrency: 1, discard: true } as const;
 
 const NO_CURRENT = Option.getOrUndefined(Option.none<TokenHash>());
 
 const now: Effect.Effect<IsoTime> = Effect.map(DateTime.now, isoTimeOf);
-
-function alertNotFound(asked: string): Refusal {
-  return { code: offlineAlertNotFound, message: `You have no offline alert ${asked}.`, status: NOT_FOUND };
-}
 
 function ownerOf(found: Identity | undefined): Option.Option<IdentityName> {
   return Option.flatMap(Option.fromNullishOr(found), (identity) => {
@@ -174,7 +169,8 @@ function warnings(
 }
 
 function publisher(publishOne: (owned: OwnedAlert) => Effect.Effect<boolean>): Publish {
-  return (owner) => (alerts) => Effect.forEach(alerts, (alert) => publishOne({ alert, owner }), ONE_AT_A_TIME);
+  return (owner) => (alerts) =>
+    Effect.forEach(alerts, (alert) => publishOne({ alert: withTriggerText(alert), owner }), ONE_AT_A_TIME);
 }
 
 function showsBy(storage: Storage["Service"], board: Board): Shows {

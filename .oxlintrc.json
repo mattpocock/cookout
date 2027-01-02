@@ -593,6 +593,27 @@
       }
     },
     {
+      "files": ["app/modules/**/*.{ts,tsx}"],
+      "excludeFiles": [
+        "app/modules/*/tests/**",
+        "app/modules/asset-store/**",
+        "app/modules/cli/**",
+        "app/modules/config/**",
+        "app/modules/dev/**",
+        "app/modules/http/client.ts",
+        "app/modules/sdk/**",
+        "app/modules/secrets/**",
+        "app/modules/storage/**",
+        "app/modules/testing/**",
+        "app/modules/text/refusals.ts",
+        "app/modules/webhook-commands/lib/server/failure-reply.ts",
+        "app/modules/webhook-fake/**"
+      ],
+      "rules": {
+        "web-rules/no-bare-server-text": "error"
+      }
+    },
+    {
       "files": [
         "app/web.tsx",
         "app/modules/board/**",

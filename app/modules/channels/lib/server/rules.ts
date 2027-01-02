@@ -1,34 +1,42 @@
 import { Array as Arr, Effect, Predicate } from "effect";
 import type { Channel, ChannelName, ListedChannel } from "../../index.ts";
 import type { Storage, StorageUnavailable } from "../../../storage/server.ts";
+import { echoed, serverText } from "../../../http/index.ts";
 import type { Caller } from "../../../identities/server.ts";
 import type { Refusal } from "../../../http/index.ts";
-import { echoed } from "../../../http/index.ts";
 
 const CONFLICT = 409;
 const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 
 function channelExists(name: string): Refusal {
-  return { code: "channel_exists", message: `The channel ${name} already exists.`, status: CONFLICT };
+  return {
+    code: "channel_exists",
+    messageText: serverText("server.channels.channelExists", { name }),
+    status: CONFLICT,
+  };
 }
 
 function deletedChannelName(name: string): Refusal {
   return {
     code: "channel_exists",
-    message: `The channel ${name} was deleted, and its name stays taken. An admin can bring it back with cookout channel restore ${name}.`,
+    messageText: serverText("server.channels.deletedChannelName", { name }),
     status: CONFLICT,
   };
 }
 
 function missingChannel(name: string): Refusal {
-  return { code: "channel_not_found", message: `There is no channel named ${echoed(name)}.`, status: NOT_FOUND };
+  return {
+    code: "channel_not_found",
+    messageText: serverText("server.channels.missingChannel", { name: echoed(name) }),
+    status: NOT_FOUND,
+  };
 }
 
 function creatorOnly(name: ChannelName): Refusal {
   return {
     code: "channel_creator_only",
-    message: `Only an admin or the identity that created ${name} can change it.`,
+    messageText: serverText("server.channels.creatorOnly", { name }),
     status: FORBIDDEN,
   };
 }

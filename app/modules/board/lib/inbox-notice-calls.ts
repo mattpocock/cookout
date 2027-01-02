@@ -14,7 +14,7 @@ import { oldestOf, queryOf } from "./inbox-read.ts";
 import type { Failure } from "./failure.ts";
 import type { InboxClient } from "./inbox-read.ts";
 import { failure } from "./failure.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type MarkAllState = { readonly status: "idle" } | { readonly status: "marking" } | Failure;
 

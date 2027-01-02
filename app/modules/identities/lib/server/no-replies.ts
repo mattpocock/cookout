@@ -10,6 +10,7 @@ import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import type { SetNoReplyResult } from "../../../storage/server.ts";
 import { Storage } from "../../../storage/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 const FORBIDDEN = 403;
 
@@ -20,7 +21,7 @@ function changedNoReply(name: IdentityName, result: SetNoReplyResult): Effect.Ef
   if (result.status === "human") {
     return Effect.fail({
       code: "identity_kind",
-      message: `${name} is a human identity; only an agent can be a no-reply agent.`,
+      messageText: serverText("server.identities.noReplyNotAgent", { name }),
       status: FORBIDDEN,
     });
   }

@@ -12,6 +12,7 @@ import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import { Secrets } from "../../../secrets/server.ts";
 import { Storage } from "../../../storage/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 const FORBIDDEN = 403;
 
@@ -19,7 +20,7 @@ function humanOnly({ kind, name }: Identity): Refusal {
   return {
     code: "human_only",
     details: { kind },
-    message: `Only a human identity can log in to the web UI, and ${name} is an ${kind}.`,
+    messageText: serverText("server.identities.loginHumanOnly", { name }),
     status: FORBIDDEN,
   };
 }

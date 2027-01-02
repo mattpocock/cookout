@@ -23,6 +23,7 @@ import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import type { Secrets } from "../../../secrets/server.ts";
 import { Storage } from "../../../storage/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 const FORBIDDEN = 403;
 const CONFLICT = 409;
@@ -30,7 +31,7 @@ const CONFLICT = 409;
 function notOwner(name: IdentityName): Refusal {
   return {
     code: "not_owner",
-    message: `Only an admin or the human who owns ${name} can do this.`,
+    messageText: serverText("server.identities.deactivateNotOwner", { name }),
     status: FORBIDDEN,
   };
 }
@@ -38,13 +39,17 @@ function notOwner(name: IdentityName): Refusal {
 function lastAdmin(name: IdentityName): Refusal {
   return {
     code: "last_admin",
-    message: `${name} is the last admin. Make another admin before deactivating it.`,
+    messageText: serverText("server.identities.lastAdminDeactivated", { name }),
     status: CONFLICT,
   };
 }
 
 function notDeactivated(name: IdentityName): Refusal {
-  return { code: "not_deactivated", message: `${name} is not deactivated.`, status: CONFLICT };
+  return {
+    code: "not_deactivated",
+    messageText: serverText("server.identities.notDeactivated", { name }),
+    status: CONFLICT,
+  };
 }
 
 function ownsAgent(caller: Identity, target: Identity): boolean {

@@ -1,5 +1,5 @@
 import type { CookoutClient, CookoutEvent, Message, ReactionCount, ReactionName, Refusal } from "../../sdk/index.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 interface Toggle {
   readonly message: Message;

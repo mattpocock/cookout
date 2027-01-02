@@ -3,12 +3,12 @@ import type { DeactivatedQuietAgent, DeactivatedQuietAgentId, DeactivatedQuietAg
 import type { Identity, IdentityName } from "../../../identities/index.ts";
 import { IdentityChanges, THE_COOKOUT } from "../../../identities/server.ts";
 import type { Storage, StorageUnavailable, StoredDeactivatedQuietAgent } from "../../../storage/server.ts";
+import { echoed, englishOf, serverText } from "../../../http/index.ts";
 import { isDeactivatedQuietAgentId, quietAgentDays } from "../../index.ts";
 import type { IsoTime } from "../../../time/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Scope } from "effect";
 import { deactivatedQuietAgentText } from "../notices.ts";
-import { echoed } from "../../../http/index.ts";
 
 type Fails<Value> = Effect.Effect<Value, Refusal | StorageUnavailable>;
 
@@ -49,7 +49,7 @@ const ALL_TOKENS = { kind: "all" } as const;
 function entryNotFound(asked: string): Refusal {
   return {
     code: "deactivated_quiet_agent_not_found",
-    message: `You have no entry ${echoed(asked)} about a deactivated quiet agent.`,
+    messageText: serverText("server.inbox.entryNotFound", { asked: echoed(asked) }),
     status: NOT_FOUND,
   };
 }
@@ -64,7 +64,7 @@ function shownEntry(
         id,
         identity,
         read,
-        text: deactivatedQuietAgentText(identity.name),
+        text: englishOf(deactivatedQuietAgentText(identity.name)),
       })),
     );
 }

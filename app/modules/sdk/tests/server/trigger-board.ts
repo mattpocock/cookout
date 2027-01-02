@@ -15,6 +15,7 @@ const OK = 200;
 const NOT_FOUND = 404;
 const SERVER_ERROR = 503;
 const UNREACHABLE = "the trigger URL couldn't be reached";
+const UNREACHABLE_TEXT = { key: "server.triggers.unreachable", values: {} } as const;
 const ONCE = 1;
 const TWICE = 2;
 const THRICE = 3;
@@ -121,6 +122,7 @@ export {
   TOKEN,
   TWICE,
   UNREACHABLE,
+  UNREACHABLE_TEXT,
   URL_OF,
   anyResult,
   board,

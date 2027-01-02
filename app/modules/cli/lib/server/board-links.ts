@@ -10,6 +10,7 @@ import type { CommandFailed } from "./output.ts";
 import type { IdentityChanges } from "../../../identities/server.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Secrets } from "../../../secrets/server.ts";
+import { englishOf } from "../../../http/index.ts";
 import { offlineAlertsLayer } from "../../../inbox/server.ts";
 import { storageLayer } from "../../../storage/server.ts";
 
@@ -23,8 +24,8 @@ function isRefusal(failure: object): failure is Refusal {
   return Predicate.hasProperty(failure, "status");
 }
 
-function refusedAs({ code, message }: Refusal): Effect.Effect<never, CommandFailed> {
-  const failure = { code, message };
+function refusedAs({ code, messageText }: Refusal): Effect.Effect<never, CommandFailed> {
+  const failure = { code, message: englishOf(messageText) };
   return refused(failure);
 }
 

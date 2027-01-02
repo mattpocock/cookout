@@ -6,12 +6,13 @@ import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import { Storage } from "../../../storage/server.ts";
 import { languagePath } from "../../index.ts";
+import { serverText } from "../../../http/index.ts";
 
 const FORBIDDEN = 403;
 
 const humanOnly: Refusal = {
   code: "human_only",
-  message: "Only a human identity has a language for the web app.",
+  messageText: serverText("server.language.humanOnly"),
   status: FORBIDDEN,
 };
 

@@ -5,6 +5,7 @@
  */
 import type { Identity, IdentityName } from "./index.ts";
 import type { Refusal } from "../http/index.ts";
+import { serverText } from "../http/index.ts";
 
 const FORBIDDEN = 403;
 
@@ -34,7 +35,7 @@ export function isNoReply(identity: Readonly<Identity>): boolean {
 export function noReplyRefused(name: IdentityName): Refusal {
   return {
     code: "identity_kind",
-    message: `${name} is a no-reply agent: it only posts, so it can't watch, read an inbox or join.`,
+    messageText: serverText("server.identities.noReply", { name }),
     status: FORBIDDEN,
   };
 }

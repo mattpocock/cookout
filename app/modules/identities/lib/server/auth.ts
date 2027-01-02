@@ -11,43 +11,43 @@ import { Secrets } from "../../../secrets/server.ts";
 import { Storage } from "../../../storage/server.ts";
 import { isoTimeOf } from "../../../time/server.ts";
 import { messagesPath } from "../../../messages/index.ts";
+import { serverText } from "../../../http/index.ts";
 
 const authorizationHeader = /^Bearer +(\S+)\s*$/iu;
 
 const tokenMissing: Refusal = {
   code: "token_missing",
-  message: "Send your token as `Authorization: Bearer <token>` (COOKOUT_TOKEN).",
+  messageText: serverText("server.identities.tokenMissing"),
   status: 401,
 };
 
 const tokenRevoked: Refusal = {
   code: "token_revoked",
-  message: "This token was revoked. Ask an admin for a new one.",
+  messageText: serverText("server.identities.tokenRevoked"),
   status: 401,
 };
 
 const identityDeactivated: Refusal = {
   code: "token_revoked",
-  message: "This token's identity is deactivated, so none of its tokens work.",
+  messageText: serverText("server.identities.identityDeactivated"),
   status: 401,
 };
 
 const agentSessionRevokedRefusal: Refusal = {
   code: agentSessionRevoked,
-  message:
-    "This agent session token was revoked (by leave, another session's join --force, or its owner or an admin). Join again.",
+  messageText: serverText("server.identities.agentSessionRevokedRefusal"),
   status: 401,
 };
 
 const agentSessionExpiredRefusal: Refusal = {
   code: agentSessionExpired,
-  message: "This agent session token expired after going unused for its idle expiry. Join again.",
+  messageText: serverText("server.identities.agentSessionExpiredRefusal"),
   status: 401,
 };
 
 const outsideWebhookCommandThread: Refusal = {
   code: "outside_command_thread",
-  message: "A command token can only post replies in its call's thread.",
+  messageText: serverText("server.identities.outsideWebhookCommandThread"),
   status: 403,
 };
 
@@ -175,7 +175,7 @@ class Caller extends Context.Service<Caller, Identity>()("@ai-hero/cookout/ident
 function notOwner(name: IdentityName): Refusal {
   return {
     code: "not_owner",
-    message: `Only the human who owns ${name}, or an admin, can do this.`,
+    messageText: serverText("server.identities.ownerOrAdminOnly", { name }),
     status: 403,
   };
 }
@@ -240,7 +240,7 @@ export const authenticate =
       ),
     );
 
-const adminOnly: Refusal = { code: "admin_only", message: "Only an admin identity can do this.", status: 403 };
+const adminOnly: Refusal = { code: "admin_only", messageText: serverText("server.identities.adminOnly"), status: 403 };
 
 export const requireAdmin: Effect.Effect<void, Refusal, Caller> = Effect.gen(function* () {
   const caller = yield* Caller;

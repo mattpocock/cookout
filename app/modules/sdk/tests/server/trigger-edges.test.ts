@@ -1,4 +1,4 @@
-import { AGENT, AT, TOKEN, UNREACHABLE, anyResult, board, failed } from "./trigger-board.ts";
+import { AGENT, AT, TOKEN, UNREACHABLE, UNREACHABLE_TEXT, anyResult, board, failed } from "./trigger-board.ts";
 import { Array as Arr, Effect, Option, String as Str } from "effect";
 import { answer, testCookout } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
@@ -17,9 +17,12 @@ it.effect("a trigger URL that refuses the connection is a failed call, kept with
     const { alerts } = yield* on.inbox;
 
     expect(trigger).toStrictEqual({
-      trigger: { lastResult: { at: AT, error: UNREACHABLE, ok: false }, url: REFUSING_URL },
+      trigger: {
+        lastResult: { at: AT, error: UNREACHABLE, errorText: UNREACHABLE_TEXT, ok: false },
+        url: REFUSING_URL,
+      },
     });
-    expect(alerts).toMatchObject([{ trigger: { error: UNREACHABLE, message } }]);
+    expect(alerts).toMatchObject([{ trigger: { error: UNREACHABLE, errorText: UNREACHABLE_TEXT, message } }]);
   }).pipe(Effect.provide(testCookout({ storage: "sqlite" }))),
 );
 
@@ -108,7 +111,11 @@ it.effect("a restarted server still shows an agent whose last call failed as Unr
     const { presence } = yield* answer(() => admin.presence());
 
     expect(Arr.findFirst(presence, ({ identity }) => identity === AGENT)).toStrictEqual(
-      Option.some({ identity: AGENT, online: false, unreachable: { at: AT, error: UNREACHABLE, ok: false } }),
+      Option.some({
+        identity: AGENT,
+        online: false,
+        unreachable: { at: AT, error: UNREACHABLE, errorText: UNREACHABLE_TEXT, ok: false },
+      }),
     );
   }).pipe(Effect.provide(testCookout({ storage: "sqlite", triggers: "scripted" }))),
 );

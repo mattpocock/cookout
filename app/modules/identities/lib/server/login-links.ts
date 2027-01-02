@@ -2,6 +2,7 @@ import { Caller, CredentialSent, adminActed, adminActedOn, issueToken, requireAd
 import { Effect, Option, Predicate } from "effect";
 import type { Identity, IdentityName, LoginLinkResponse } from "../../index.ts";
 import type { IdentityChanges, Secrets } from "./auth.ts";
+import { echoed, serverText } from "../../../http/index.ts";
 import { loginLinkPath, loginLinkSeconds, loginLinkWebPath } from "../../../logins/index.ts";
 import { HttpServerResponse } from "effect/http";
 import { LoginLinkResponseSchema } from "./wire.ts";
@@ -9,7 +10,6 @@ import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
-import { echoed } from "../../../http/index.ts";
 import { isIdentityName } from "../../index.ts";
 import { lifetimeOf } from "./login-support.ts";
 import { requestOrigin } from "../../../http/server.ts";
@@ -18,14 +18,18 @@ const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 
 function identityNotFound(name: string): Refusal {
-  return { code: "identity_not_found", message: `There is no identity named ${echoed(name)}.`, status: NOT_FOUND };
+  return {
+    code: "identity_not_found",
+    messageText: serverText("server.identities.identityNotFound", { name: echoed(name) }),
+    status: NOT_FOUND,
+  };
 }
 
 function notAPerson({ kind, name }: Identity): Refusal {
   return {
     code: "human_only",
     details: { kind },
-    message: `A login link logs a person in, and ${name} is an ${kind}.`,
+    messageText: serverText("server.identities.linkNotAPerson", { name }),
     status: FORBIDDEN,
   };
 }

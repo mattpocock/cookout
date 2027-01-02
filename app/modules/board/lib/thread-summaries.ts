@@ -1,7 +1,7 @@
 import type { CookoutClient, MessageId } from "../../sdk/index.ts";
 import type { Held, Queues } from "./messages-held.ts";
 import { createThreadReaders } from "./thread-readers.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 import { withEntry } from "./messages-table.ts";
 import { withoutSummary } from "./thread-summary-events.ts";
 

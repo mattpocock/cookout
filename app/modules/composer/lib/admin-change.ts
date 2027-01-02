@@ -1,6 +1,6 @@
 import type { IdentityName, Refusal } from "../../sdk/index.ts";
 import type { IdentityList } from "./identity-list.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type AdminChange =
   | { readonly status: "idle" }
