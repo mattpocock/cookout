@@ -72,10 +72,7 @@ function commandOf(woken: Woken): Effect.Effect<ChildProcess.Command, never, Liv
   return Effect.gen(function* makeWakeCommand() {
     const env = yield* runEnvironment(woken);
     const [command, ...args] = yield* argvOf(woken);
-    const prompt = Stream.make(
-      promptOf(`${agentInboxText({ items })}
-`),
-    );
+    const prompt = Stream.make(promptOf(`${agentInboxText({ items })}\n`));
     return ChildProcess.make(command, args, {
       cwd: registration.directory,
       env,
