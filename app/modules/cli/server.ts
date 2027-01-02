@@ -102,6 +102,13 @@ export const runCookout = (args: readonly string[], layers: ServeLayers) =>
     withOutputFormat(args),
   );
 
+/**
+ * The text the runner sends an agent for its inbox, on a wake run's stdin and into an open session alike, exported for
+ * `scripts/agent-inbox-size.ts` and its test, which hold its size to a baseline (mattpocock/cookout#1402). Only the runner's own lines start at the left
+ * edge: each line of a message's text is indented by a space, so no text can pass for another message.
+ */
+export { agentInboxText } from "./lib/server/agent-inbox-text.ts";
+
 export { StderrTerminal, StdoutTerminal } from "./lib/server/output.ts";
 
 export { exitCodeAfterFailure } from "./lib/server/interrupted.ts";

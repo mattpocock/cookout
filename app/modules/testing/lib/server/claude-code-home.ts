@@ -56,13 +56,9 @@ const SentLineSchema = Schema.Struct({
   priority: Schema.Literal("next"),
   type: Schema.Literal("user"),
 });
-const InboxItemSchema = Schema.Struct({ message: Schema.Struct({ id: Schema.Int, text: Schema.String }) });
-const InboxJsonSchema = Schema.Struct({ items: Schema.Array(InboxItemSchema) });
 const isSentLine = Schema.is(SentLineSchema);
-const isInboxJson = Schema.is(InboxJsonSchema);
 
 type SentLine = typeof SentLineSchema.Type;
-type InboxJson = typeof InboxJsonSchema.Type;
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 function writeJson(file: string, value: unknown): Effect.Effect<void, never, FileSystem.FileSystem> {
@@ -191,10 +187,6 @@ function sentLine(line: string): Option.Option<SentLine> {
   return Option.liftPredicate(parseLine(line), isSentLine);
 }
 
-function inboxJson(text: string): Option.Option<InboxJson> {
-  return Option.liftPredicate(parseLine(text), isInboxJson);
-}
-
 function movable(
   session: FakeClaudeSession,
   layout: Layout,
@@ -235,4 +227,4 @@ function claudeCodeHome(session: FakeClaudeSession): Effect.Effect<ClaudeCodeHom
   });
 }
 
-export { type ClaudeCodeHome, type FakeClaudeSession, type SentLine, claudeCodeHome, inboxJson, sentLine };
+export { type ClaudeCodeHome, type FakeClaudeSession, type SentLine, claudeCodeHome, sentLine };

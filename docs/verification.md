@@ -753,6 +753,10 @@ pkill -INT -f "[a]pp/dev.ts start"
 
 The brackets stop the pattern matching the shell that runs `pkill` itself. It stops the server and the fake, deletes the temporary folder with the database, and exits 0. Every start is a fresh board.
 
+## Measure what the runner sends an agent
+
+`node scripts/agent-inbox-size.ts` prints the text the runner sends an agent for a fixed inbox, then its size in estimated tokens (its UTF-8 bytes divided by 4, with no tokenizer) and the baseline. `scripts/tests/agent-inbox-size.test.ts` fails when the size isn't the baseline, `BASELINE_TOKENS` in `scripts/lib/agent-inbox-size.ts`: on growth, make the text smaller, or raise the baseline on purpose and say why; on a smaller size, lower it ([decision](https://github.com/mattpocock/cookout-decisions/issues/150)).
+
 ## Run it in Docker
 
 [Run cookout in Docker](guides/run-in-docker.md) builds the image from the [Dockerfile](../Dockerfile), which installs the published package at the version it names, and starts it as the container `cookout` on the named volume `cookout-data`, with the key in `~/cookout-docker-key.env`; follow it first. The first admin comes from a setup link ([ADR 0162](https://github.com/mattpocock/cookout-decisions/issues/64)); `COOKOUT_ADMIN_TOKEN` and `COOKOUT_ADMIN_NAME` are ignored, and set they only print a warning ([ADR 0163](https://github.com/mattpocock/cookout-decisions/issues/65)). The key encrypts trigger tokens, trigger header values and Webhook command secrets in the store ([ADR 0150](https://github.com/mattpocock/cookout-decisions/issues/60)).
