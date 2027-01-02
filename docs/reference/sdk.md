@@ -648,7 +648,16 @@ What a call rejects with when the board refuses it or answers something the SDK 
 - The `message`: for people.
 - The `status`: the HTTP status, or 0 for `url_missing`, which no request sent.
 - The `details`: what the refusal carried beside its message, such as `ThreadMovedDetails` for `thread_moved`, or `undefined`.
+- The `messageText`: why, as a `ServerText` (a key and the values in its slots), when the board sent one. The web UI shows it in the reader's language; `message` is its English.
 - The `schemaProblems`: for an `invalid_request`, each `SchemaProblem` the request had; otherwise empty.
+
+### `ServerText`
+
+Text the board says for a person to read, such as why it refused a call: the `key` of a string the web UI has in each of its languages, and the `values` in its slots. It comes beside the English it says: `messageText` beside a refusal's `message`, `errorText` beside a trigger result's `error`, and `whereText` beside a session's `where`. A program should branch on a `code` or another typed field, never on a `key`, which can change with the wording.
+
+### `ServerTextValue`
+
+What fills a slot of a `ServerText`: a string, a number, or a list of strings.
 
 ### `CookoutErrorCode`
 

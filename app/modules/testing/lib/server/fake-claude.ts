@@ -29,6 +29,7 @@ type Mark =
   | "interactive"
   | "late"
   | "logged-out"
+  | "nameless"
   | "overloaded"
   | "prompt"
   | "slow"

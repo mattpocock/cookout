@@ -18,6 +18,7 @@ import type { Bucket } from "./lib/server/bucket.ts";
 import { HttpServerRequest } from "effect/http";
 import type { Identity } from "../identities/index.ts";
 import type { Refusal } from "../http/index.ts";
+import { serverText } from "../http/index.ts";
 import { take } from "./lib/server/bucket.ts";
 import { webhookCommandCallsPath } from "../webhook-commands/index.ts";
 
@@ -28,11 +29,13 @@ const WEBHOOK_COMMAND_CALL = new RegExp(`^${Str.replace(":name", "[^/?]+")(webho
 
 type Admit = (identity: Identity) => Effect.Effect<void, Refusal>;
 
-function rateLimited(what: string, retryAfterSeconds: number): Refusal {
+type RateLimit = "server.limits.addressRequests" | "server.limits.commandCalls" | "server.limits.requests";
+
+function rateLimited(limit: RateLimit, retryAfterSeconds: number): Refusal {
   return {
     code: "rate_limited",
     details: { retryAfterSeconds },
-    message: `Too many ${what}: try again in ${String(retryAfterSeconds)} s.`,
+    messageText: serverText(limit, { seconds: retryAfterSeconds }),
     status: TOO_MANY_REQUESTS,
   };
 }
@@ -40,12 +43,12 @@ function rateLimited(what: string, retryAfterSeconds: number): Refusal {
 function tooManyStreams(most: number): Refusal {
   return {
     code: "too_many_streams",
-    message: `This identity already has ${String(most)} open event streams: close one first.`,
+    messageText: serverText("server.limits.tooManyStreams", { count: most }),
     status: TOO_MANY_REQUESTS,
   };
 }
 
-function keyedBuckets(perMinute: number, what: string): (key: string) => Effect.Effect<void, Refusal> {
+function keyedBuckets(perMinute: number, limit: RateLimit): (key: string) => Effect.Effect<void, Refusal> {
   const buckets = new Map<string, Bucket>();
   return (key) =>
     Effect.flatMap(Clock.currentTimeMillis, (nowMillis) => {
@@ -54,12 +57,12 @@ function keyedBuckets(perMinute: number, what: string): (key: string) => Effect.
       if (taken.admitted) {
         return Effect.void;
       }
-      return Effect.fail(rateLimited(what, taken.retryAfterSeconds));
+      return Effect.fail(rateLimited(limit, taken.retryAfterSeconds));
     });
 }
 
-function bucketsOf(perMinute: number, what: string): Admit {
-  const admit = keyedBuckets(perMinute, `${what} from this identity`);
+function bucketsOf(perMinute: number, limit: RateLimit): Admit {
+  const admit = keyedBuckets(perMinute, limit);
   return (identity) => admit(identity.name);
 }
 
@@ -109,8 +112,8 @@ export const limitsLayer: Layer.Layer<Limits, Config.ConfigError> = Layer.effect
     const calls = yield* webhookCommandCallsPerMinute;
     const streams = yield* streamsPerIdentity;
     return {
-      admitRequest: bucketsOf(requests, "requests"),
-      admitWebhookCommandCall: bucketsOf(calls, "command calls"),
+      admitRequest: bucketsOf(requests, "server.limits.requests"),
+      admitWebhookCommandCall: bucketsOf(calls, "server.limits.commandCalls"),
       holdStream: streamPlaces(streams),
     };
   }),
@@ -153,6 +156,6 @@ export const holdStreamPlace: Effect.Effect<void, Refusal, Caller | Limits | Sco
 export const addressLimitLayer: Layer.Layer<AddressLimit, Config.ConfigError> = Layer.effect(
   AddressLimit,
   Effect.map(noTokenRequestsPerMinute, (perMinute) => ({
-    admit: keyedBuckets(perMinute, "requests from this address"),
+    admit: keyedBuckets(perMinute, "server.limits.addressRequests"),
   })),
 );

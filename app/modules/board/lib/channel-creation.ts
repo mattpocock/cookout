@@ -1,5 +1,6 @@
 import type { Channel, ChannelName, CreateChannelRequest, Refusal } from "../../sdk/index.ts";
-import { CookoutError, refusalOf } from "../../sdk/index.ts";
+import { CookoutError } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 import { sameSnapshot } from "./selected.ts";
 
 type CreationField = "name" | "description";

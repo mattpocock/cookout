@@ -4,6 +4,7 @@ import type { PendingAgentJoinRequest, Storage, StorageUnavailable } from "../..
 import type { InboxAgentJoinRequest } from "../notices.ts";
 import type { IsoTime } from "../../../time/index.ts";
 import { agentJoinRequestText } from "../notices.ts";
+import { englishOf } from "../../../text/server-text.ts";
 import { isoTimeOf } from "../../../time/server.ts";
 import { peopleShownJoinRequestAt } from "../../../agent-sessions/server.ts";
 
@@ -46,7 +47,7 @@ function itemOf(pending: PendingAgentJoinRequest, { now, storage }: Showing) {
   return (agent: Identity): Effect.Effect<InboxAgentJoinRequest, StorageUnavailable> =>
     Effect.map(storage.findLiveAgentSession({ identity: agent.name, now }), (live) => {
       const { createdAt, expiresAt, host, userCode } = pending;
-      const item = { agent, createdAt, expiresAt, host, text: agentJoinRequestText(pending), userCode };
+      const item = { agent, createdAt, expiresAt, host, text: englishOf(agentJoinRequestText(pending)), userCode };
       return Option.match(live, {
         onNone: () => item,
         onSome: (session) => ({ ...item, liveSessionExpiresAt: session.expiresAt }),

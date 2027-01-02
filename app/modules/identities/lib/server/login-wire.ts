@@ -13,12 +13,13 @@ import type {
   WebLoginCollectedResponse,
 } from "../../../logins/index.ts";
 import { hostMaximumLength, isPublicId, userCodePattern } from "../../../logins/index.ts";
+import { matchesWire, ruleMessage } from "../../../http/index.ts";
 import { IdentitySchema } from "./wire.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
 import { Schema } from "effect";
+import { ServerTextSchema } from "../../../text/server.ts";
 import { idleExpiryPattern } from "../../../agent-sessions/index.ts";
 import { isToken } from "../../index.ts";
-import { matchesWire } from "../../../http/index.ts";
 
 const agentKeyNamePattern = /^[a-z0-9][a-z0-9._-]{0,39}$/u;
 
@@ -28,12 +29,12 @@ const UserCodeSchema = Schema.String.check(Schema.isPattern(userCodePattern));
 
 const TokenSchema = Schema.String.pipe(Schema.refine(isToken, { identifier: "Token" }));
 
-const StartCliLoginRequestSchema = Schema.Struct({
-  host: Schema.String.check(
-    Schema.isTrimmed({ message: "Use no space at either end." }),
-    Schema.isBetweenLength(MINIMUM_HOST, hostMaximumLength, { message: "Use 1-100 characters." }),
-  ),
-});
+const HostSchema = Schema.String.check(
+  Schema.isTrimmed({ message: ruleMessage("server.rules.trimmed") }),
+  Schema.isBetweenLength(MINIMUM_HOST, hostMaximumLength, { message: ruleMessage("server.rules.charactersMachine") }),
+);
+
+const StartCliLoginRequestSchema = Schema.Struct({ host: HostSchema });
 
 const StartWebLoginRequestSchema = Schema.Struct({ kind: Schema.Literal("web") });
 
@@ -76,6 +77,7 @@ const approvalRequestDetailsFields = {
   createdAt: IsoTimeSchema,
   kind: Schema.Literals(["browser", "terminal", "agent_join"]),
   where: Schema.String,
+  whereText: Schema.optionalKey(ServerTextSchema),
 };
 
 const LoginRequestViewSchema = Schema.Struct({
@@ -99,6 +101,7 @@ const PublicIdSchema = Schema.String.pipe(Schema.refine(isPublicId, { identifier
 const MadeBySchema = Schema.Struct({
   kind: SessionKindSchema,
   where: Schema.optionalKey(Schema.String),
+  whereText: Schema.optionalKey(ServerTextSchema),
 });
 
 const SessionViewSchema = Schema.Struct({
@@ -110,6 +113,7 @@ const SessionViewSchema = Schema.Struct({
   madeAt: IsoTimeSchema,
   madeBy: Schema.optionalKey(MadeBySchema),
   where: Schema.String,
+  whereText: Schema.optionalKey(ServerTextSchema),
 });
 
 const ListSessionsResponseSchema = matchesWire<ListSessionsResponse>()(

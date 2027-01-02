@@ -3,7 +3,7 @@ import type { Calling, InboxCallsClient, InboxCallsState, JoinCalls, NoticeCalls
 import type { Change, InboxEntries, InboxEntry, InboxState } from "./inbox-entries.ts";
 import { IDLE, earlierCalls, joinCalls, noticeCalls, queued } from "./inbox-notice-calls.ts";
 import { failure } from "./failure.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type MarkChannelRefusal = Refusal & { readonly channel: ChannelName };
 

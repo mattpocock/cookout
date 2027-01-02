@@ -9,12 +9,13 @@ import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import type { WakeRunSaid } from "./reach.ts";
 import { isoTimeOf } from "../../../time/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 const NOT_FOUND = 404;
 
 const noRunner: Refusal = {
   code: "not_found",
-  message: "You hold no live connection opened by `cookout runner`, so there is no wake run to start or end.",
+  messageText: serverText("server.presence.noRunner"),
   status: NOT_FOUND,
 };
 

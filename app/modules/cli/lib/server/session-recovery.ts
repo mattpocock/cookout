@@ -1,7 +1,7 @@
-import { Effect, Exit, Option, Result } from "effect";
+import type { Adopted, FreshSession } from "./fresh-session.ts";
+import { Effect, Option, Result } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import type { EventToLog } from "./runner-log.ts";
-import type { FreshSession } from "./fresh-session.ts";
 import type { LiveDeliveryNeeds } from "./live-delivery-seam.ts";
 import type { RecoveryStep } from "../../../presence/index.ts";
 
@@ -19,7 +19,9 @@ interface Failed {
 }
 
 interface Recovering<Up> {
+  readonly adoptedBy: (up: Up, adopted: Adopted) => Up;
   readonly isUp: (up: Up) => boolean;
+  readonly outputOf: (up: Up) => string;
   readonly recovery: Recovery;
   readonly resumed: Effect.Effect<Up, Failed, Needs>;
   readonly startFresh: (fresh: FreshSession) => Effect.Effect<Up, Failed, Needs>;
@@ -33,25 +35,23 @@ function notRecovered({ reached, record }: Recovery): Effect.Effect<void> {
   return Effect.andThen(record({ type: "not-recovered" }), reached("not recovered"));
 }
 
-function startedFresh<Up>({ isUp, recovery, startFresh }: Recovering<Up>): Effect.Effect<Up, Failed, Needs> {
+function startedFresh<Up>(asked: Recovering<Up>): Effect.Effect<Up, Failed, Needs> {
+  const { adoptedBy, isUp, outputOf, recovery, startFresh } = asked;
   const { reached, record } = recovery;
   return Effect.gen(function* startNewSession() {
     const fresh = yield* Effect.flatMap(recovery.fresh, (made) =>
       Effect.mapError(Effect.fromOption(made), () => NO_FRESH_SESSION),
     );
-    const up = yield* Effect.onExit(startFresh(fresh), (exit) => {
-      const isStarted = Option.exists(Exit.getSuccess(exit), isUp);
-      return Effect.asVoid(Effect.when(fresh.drop, Effect.succeed(!isStarted)));
-    });
+    const up = yield* startFresh(fresh);
     if (!isUp(up)) {
       yield* notRecovered(recovery);
       return up;
     }
-    yield* fresh.keep;
-    yield* record({ session: String(fresh.registration.sessionId), type: "session-started-fresh" });
+    const adopted = yield* fresh.adopt(outputOf(up));
+    yield* record({ session: String(adopted.registration.sessionId), type: "session-started-fresh" });
     yield* record({ reason: "started fresh", type: "recovered" });
     yield* reached("started fresh");
-    return up;
+    return adoptedBy(up, adopted);
   }).pipe(Effect.tapError(() => notRecovered(recovery)));
 }
 

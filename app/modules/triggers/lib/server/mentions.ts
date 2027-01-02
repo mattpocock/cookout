@@ -14,10 +14,10 @@ import type { Message, MessageId } from "../../../messages/index.ts";
 import type { Services, Watching } from "./watching.ts";
 import type { Storage, StorageUnavailable, StoredTrigger } from "../../../storage/server.ts";
 import type { TriggerFailure, TriggerResult } from "../../index.ts";
+import { errorMessageOf, noAnswer, triggerTimeoutSeconds } from "./answer.ts";
 import type { IdentityName } from "../../../identities/index.ts";
 import type { Scope } from "effect";
 import type { TriggerAnswer } from "./answer.ts";
-import { errorMessageOf } from "./answer.ts";
 import { hrefOf } from "../../../paths/index.ts";
 import { isOkStatus } from "../../index.ts";
 import { isoTimeOf } from "../../../time/server.ts";
@@ -33,8 +33,6 @@ interface Settling extends Mentioned {
   readonly result: TriggerResult;
 }
 
-const TIMEOUT_SECONDS = 10;
-const TIMED_OUT = `no answer within ${String(TIMEOUT_SECONDS)} s`;
 const ONE_AT_A_TIME = { concurrency: 1 } as const;
 const IN_TURN = { concurrency: 1, discard: true } as const;
 const ONE_PERMIT = 1;
@@ -108,7 +106,10 @@ function callMade(
     const base = yield* boardUrl;
     const text = textFor(base, message);
     return yield* caller.call({ headers: trigger.headers ?? [], text, token: trigger.token, url: trigger.url }).pipe(
-      Effect.timeoutOrElse({ duration: Duration.seconds(TIMEOUT_SECONDS), orElse: () => Effect.fail(TIMED_OUT) }),
+      Effect.timeoutOrElse({
+        duration: Duration.seconds(triggerTimeoutSeconds),
+        orElse: () => Effect.fail(noAnswer.timedOut),
+      }),
       Effect.match({
         onFailure: (error): TriggerResult => ({ at, error, ok: false }),
         onSuccess: (answered) => resultOf(at, trigger, answered),

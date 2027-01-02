@@ -1,5 +1,5 @@
 import type { CookoutClient, MessageId, Refusal, TopLevelMessage } from "../../sdk/index.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 import { reopened } from "../../messages/index.ts";
 
 type ClosingAction = "close" | "reopen";

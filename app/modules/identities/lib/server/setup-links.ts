@@ -9,6 +9,7 @@ import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
 import { issueToken } from "./auth.ts";
 import { lifetimeOf } from "./login-support.ts";
+import { serverText } from "../../../http/index.ts";
 import { token } from "../../index.ts";
 
 const NOT_FOUND = 404;
@@ -16,13 +17,16 @@ const CONFLICT = 409;
 
 const setupLinkGone: Refusal = {
   code: setupLinkNotFound,
-  message:
-    "There is no such setup link: it was used, it expired, a newer one replaced it, or the cookout already has an admin. Run `cookout board setup-link` on the server for a new one.",
+  messageText: serverText("server.identities.setupLinkGone"),
   status: NOT_FOUND,
 };
 
 function setupNameTaken(name: IdentityName): Refusal {
-  return { code: "identity_exists", message: `The name ${name} is taken. Choose another.`, status: CONFLICT };
+  return {
+    code: "identity_exists",
+    messageText: serverText("server.identities.setupNameTaken", { name }),
+    status: CONFLICT,
+  };
 }
 
 const personNameIsPlain = Schema.makeFilter(

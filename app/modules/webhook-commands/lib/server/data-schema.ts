@@ -2,17 +2,22 @@ import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { JsonSchema } from "../../index.ts";
 import type { JsonValue } from "../../../messages/index.ts";
+import type { ServerText } from "../../../text/server-text.ts";
 import addFormats from "ajv-formats";
+import { dataProblemText } from "./data-problem-text.ts";
 import draft07 from "ajv/dist/refs/json-schema-draft-07.json" with { type: "json" };
 
 interface DataError {
   readonly message: string;
+  readonly messageText: ServerText;
   readonly path: readonly string[];
 }
 
 interface AjvError {
   readonly instancePath: string;
+  readonly keyword: string;
   readonly message?: string;
+  readonly params: object;
 }
 
 type DataCheck = (data: JsonValue) => readonly DataError[];
@@ -28,8 +33,8 @@ function pathOf(instancePath: string): readonly string[] {
   return pipe(instancePath, Str.split("/"), Arr.drop(ROOT_SEGMENTS), Arr.map(segmentOf));
 }
 
-function dataErrorOf({ instancePath, message = NO_MESSAGE }: AjvError): DataError {
-  return { message, path: pathOf(instancePath) };
+function dataErrorOf({ instancePath, keyword, message = NO_MESSAGE, params }: AjvError): DataError {
+  return { message, messageText: dataProblemText({ keyword, message, params }), path: pathOf(instancePath) };
 }
 
 function compileDataSchema(schema: JsonSchema): Result.Result<DataCheck, string> {

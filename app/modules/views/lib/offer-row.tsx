@@ -1,6 +1,8 @@
 import type { DeactivationOffer } from "../../sdk/index.ts";
 import { FeedNoticeRow } from "../../design-system/feed.tsx";
 import type { ReactNode } from "react";
+import { deactivationOfferText } from "../../inbox/index.ts";
+import { serverTextOf } from "../../text/index.ts";
 import { useAuthor } from "./use-author.ts";
 import { useTimeAgo } from "./use-time-ago.ts";
 
@@ -17,6 +19,10 @@ function levelOf(open: boolean): "for-you" | "read" {
   return "read";
 }
 
+function whyText({ identity: { kind, name }, quietDays }: DeactivationOffer): string {
+  return serverTextOf(deactivationOfferText({ identity: name, kind, quietDays }));
+}
+
 export function OfferRow(props: OfferRowProps): ReactNode {
   const { offer } = props;
   const { agent, displayName, note, presence, profileHref } = useAuthor(offer.identity);
@@ -31,7 +37,7 @@ export function OfferRow(props: OfferRowProps): ReactNode {
       note={note}
       presence={presence}
       time={time}
-      why={offer.text}
+      why={whyText(offer)}
     >
       {props.children}
     </FeedNoticeRow>

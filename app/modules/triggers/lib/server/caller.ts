@@ -3,6 +3,7 @@ import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } fr
 import type { TriggerHeader, TriggerToken } from "../../index.ts";
 import type { TriggerAnswer } from "./answer.ts";
 import { isOkStatus } from "../../index.ts";
+import { noAnswer } from "../../no-answer.ts";
 
 interface TriggerCall {
   readonly url: string;
@@ -19,7 +20,6 @@ class TriggerCaller extends Context.Service<TriggerCaller, TriggerCallerService>
   "@ai-hero/cookout/triggers/lib/server/caller/TriggerCaller",
 ) {}
 
-const UNREACHABLE = "the trigger URL couldn't be reached";
 const NO_MESSAGE = "";
 const Envelope = Schema.Struct({ error: Schema.Struct({ message: Schema.String }) });
 
@@ -51,7 +51,7 @@ function callerOn(client: HttpClient.HttpClient): TriggerCallerService {
   return {
     call: (call) =>
       client.execute(requestOf(call)).pipe(
-        Effect.mapError(() => UNREACHABLE),
+        Effect.mapError(() => noAnswer.unreachable),
         Effect.flatMap(answerOf),
         Effect.provideService(HttpClient.TracerPropagationEnabled, false),
       ),

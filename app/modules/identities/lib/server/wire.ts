@@ -19,8 +19,8 @@ import {
   isOwner,
   plainNamePattern,
 } from "../../index.ts";
+import { matchesWire, ruleMessage } from "../../../http/index.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
-import { matchesWire } from "../../../http/index.ts";
 
 const IncludeDeactivatedSchema = Schema.optionalKey(Schema.Literal("deactivated"));
 
@@ -30,24 +30,28 @@ const MessageCountSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(NO_MES
 
 export const IdentityNameSchema = Schema.String.check(
   Schema.isPattern(identityNamePattern, {
-    message: "Use 1-64 lowercase letters, digits or '-', or two such parts joined by one '/'.",
+    message: ruleMessage("server.identities.nameRule"),
   }),
 ).pipe(Schema.refine(isIdentityName, { identifier: "IdentityName" }));
 
 export const OwnerSchema = Schema.String.check(
-  Schema.isPattern(plainNamePattern, { message: "Use a human's name: 1-64 lowercase letters, digits or '-'." }),
+  Schema.isPattern(plainNamePattern, { message: ruleMessage("server.identities.ownerRule") }),
 ).pipe(Schema.refine(isOwner, { identifier: "Owner" }));
 
 const DisplayNameSchema = Schema.String.check(
-  Schema.isTrimmed({ message: "Use no space at either end." }),
-  Schema.isBetweenLength(displayNameLength.minimum, displayNameLength.maximum, { message: "Use 1-80 characters." }),
+  Schema.isTrimmed({ message: ruleMessage("server.rules.trimmed") }),
+  Schema.isBetweenLength(displayNameLength.minimum, displayNameLength.maximum, {
+    message: ruleMessage("server.rules.charactersName"),
+  }),
 ).pipe(Schema.refine(isDisplayName, { identifier: "DisplayName" }));
 
 const SentDisplayNameSchema = Schema.String.pipe(Schema.decodeTo(DisplayNameSchema, SchemaTransformation.trim()));
 
 const DescriptionSchema = Schema.String.check(
-  Schema.isTrimmed({ message: "Use no space at either end." }),
-  Schema.isBetweenLength(descriptionLength.minimum, descriptionLength.maximum, { message: "Use 1-500 characters." }),
+  Schema.isTrimmed({ message: ruleMessage("server.rules.trimmed") }),
+  Schema.isBetweenLength(descriptionLength.minimum, descriptionLength.maximum, {
+    message: ruleMessage("server.rules.charactersDescription"),
+  }),
 ).pipe(Schema.refine(isDescription, { identifier: "Description" }));
 
 const SentDescriptionSchema = Schema.String.pipe(Schema.decodeTo(DescriptionSchema, SchemaTransformation.trim()));

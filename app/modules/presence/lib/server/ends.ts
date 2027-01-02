@@ -6,6 +6,7 @@ import type { OfflineReason } from "../../index.ts";
 import { Option } from "effect";
 import type { Refusal } from "../../../http/index.ts";
 import { THE_COOKOUT } from "../../../identities/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 type Cause = TokensEnded["cause"];
 
@@ -14,33 +15,32 @@ const UNAUTHORIZED = 401;
 const refusals: Readonly<Record<Cause, Refusal>> = {
   deactivated: {
     code: "token_revoked",
-    message: "This identity was deactivated, so none of its tokens work.",
+    messageText: serverText("server.presence.deactivated"),
     status: UNAUTHORIZED,
   },
   "key revoked": {
     code: "token_revoked",
-    message: "This agent key was revoked, or what made it was. Ask the agent's owner for a new one.",
+    messageText: serverText("server.presence.keyRevoked"),
     status: UNAUTHORIZED,
   },
   left: {
     code: agentSessionRevoked,
-    message: "This agent session token was revoked by leave. Join again.",
+    messageText: serverText("server.presence.left"),
     status: UNAUTHORIZED,
   },
   revoked: {
     code: agentSessionRevoked,
-    message:
-      "This agent session token was revoked (by its owner, an admin, or another session's join --force). Join again.",
+    messageText: serverText("server.presence.revoked"),
     status: UNAUTHORIZED,
   },
   rotated: {
     code: "token_revoked",
-    message: "This token was rotated. Use the new one.",
+    messageText: serverText("server.presence.rotated"),
     status: UNAUTHORIZED,
   },
   "session revoked": {
     code: "token_unknown",
-    message: "This session was revoked, or what made it was. Log in again.",
+    messageText: serverText("server.presence.sessionRevoked"),
     status: UNAUTHORIZED,
   },
 };

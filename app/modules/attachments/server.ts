@@ -31,6 +31,7 @@ import type { Route } from "../http/server.ts";
 import { Secrets } from "../secrets/server.ts";
 import type { Stream } from "effect";
 import { imageSize } from "./lib/server/image-size.ts";
+import { serverText } from "../http/index.ts";
 
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
@@ -42,19 +43,19 @@ const tooMany: Refusal = { ...tooManyAttachmentsRefusal, status: BAD_REQUEST };
 
 const unnamed: Refusal = {
   code: "attachment_unnamed",
-  message: `Every attachment needs a file name of 1 to ${String(attachmentNameMaximumLength)} characters.`,
+  messageText: serverText("server.attachments.unnamed", { longest: attachmentNameMaximumLength }),
   status: BAD_REQUEST,
 };
 
 const messageEmpty: Refusal = {
   code: "message_empty",
-  message: "A message needs text, at least one attachment, or both.",
+  messageText: serverText("server.attachments.messageEmpty"),
   status: BAD_REQUEST,
 };
 
 const attachmentNotFound: Refusal = {
   code: "attachment_not_found",
-  message: "No attachment has that ID.",
+  messageText: serverText("server.attachments.attachmentNotFound"),
   status: NOT_FOUND,
 };
 
@@ -63,7 +64,7 @@ const tooLarge: Refusal = { ...attachmentTooLargeRefusal, status: TOO_LARGE };
 function empty(name: string): Refusal {
   return {
     code: "attachment_empty",
-    message: `${name} is empty: an attachment needs at least 1 byte.`,
+    messageText: serverText("server.attachments.empty", { name }),
     status: BAD_REQUEST,
   };
 }

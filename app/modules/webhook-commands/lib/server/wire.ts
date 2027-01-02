@@ -6,7 +6,7 @@ import type {
   RegisteredWebhookCommand,
 } from "../../index.ts";
 import { identityNamePattern, isIdentityName } from "../../../identities/index.ts";
-import { isWebUrl, matchesWire } from "../../../http/index.ts";
+import { isWebUrl, matchesWire, ruleMessage } from "../../../http/index.ts";
 import {
   isWebhookCommandName,
   isWebhookCommandSecret,
@@ -21,7 +21,7 @@ import { MessageIdSchema } from "../../../messages/server.ts";
 import { Schema } from "effect";
 
 const WebhookCommandNameSchema = Schema.String.check(
-  Schema.isPattern(webhookCommandNamePattern, { message: "Use 1-64 lowercase letters, digits or '-'." }).abort(),
+  Schema.isPattern(webhookCommandNamePattern, { message: ruleMessage("server.rules.plainName") }).abort(),
 ).pipe(Schema.refine(isWebhookCommandName, { identifier: "CommandName" }));
 
 const HandlerNameSchema = Schema.String.check(Schema.isPattern(identityNamePattern).abort()).pipe(
@@ -30,7 +30,7 @@ const HandlerNameSchema = Schema.String.check(Schema.isPattern(identityNamePatte
 
 const UrlSchema = Schema.String.check(
   Schema.isMaxLength(webhookCommandUrlMaximumLength).abort(),
-  Schema.makeFilter(isWebUrl, { message: "Use an http or https URL." }),
+  Schema.makeFilter(isWebUrl, { message: ruleMessage("server.webhookCommands.urlRule") }),
 );
 
 const JsonSchemaSchema = Schema.Record(Schema.String, Schema.Json);

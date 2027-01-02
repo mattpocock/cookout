@@ -11,6 +11,7 @@ import type { Route } from "../../../http/server.ts";
 import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
 import { identityPath } from "../../index.ts";
+import { serverText } from "../../../http/index.ts";
 
 const FORBIDDEN = 403;
 
@@ -21,7 +22,7 @@ const identityResponse = HttpServerResponse.schemaJson(IdentityResponseSchema);
 function notOwner(name: IdentityName): Refusal {
   return {
     code: "not_owner",
-    message: `Only ${name} itself, the human who owns it or an admin can set its description.`,
+    messageText: serverText("server.identities.descriptionNotOwner", { name }),
     status: FORBIDDEN,
   };
 }
@@ -29,7 +30,7 @@ function notOwner(name: IdentityName): Refusal {
 function humanHasNone(name: IdentityName): Refusal {
   return {
     code: "identity_kind",
-    message: `${name} is a human identity; only an agent has a description.`,
+    messageText: serverText("server.identities.noDescription", { name }),
     status: FORBIDDEN,
   };
 }

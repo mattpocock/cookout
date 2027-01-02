@@ -3,13 +3,13 @@ import type { DeactivationOffer, DeactivationOfferId, DeactivationOfferResponse 
 import type { Identity, IdentityName } from "../../../identities/index.ts";
 import type { OfferChanges, StorageUnavailable, StoredDeactivationOffer } from "../../../storage/server.ts";
 import { deactivationOfferText, isDeactivationOfferId } from "../../index.ts";
+import { echoed, englishOf, serverText } from "../../../http/index.ts";
 import type { DeactivatedQuietAgentsService } from "./deactivated-quiet-agents.ts";
 import type { IdentityChanges } from "../../../identities/server.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Scope } from "effect";
 import { Storage } from "../../../storage/server.ts";
 import { deactivatedQuietAgentsOn } from "./deactivated-quiet-agents.ts";
-import { echoed } from "../../../http/index.ts";
 
 type Fails<Value> = Effect.Effect<Value, Refusal | StorageUnavailable>;
 
@@ -42,7 +42,7 @@ const ONE_WAKE_IS_ENOUGH = 1;
 function offerNotFound(asked: string): Refusal {
   return {
     code: "deactivation_offer_not_found",
-    message: `You have no deactivation offer ${echoed(asked)}.`,
+    messageText: serverText("server.inbox.offerNotFound", { asked: echoed(asked) }),
     status: NOT_FOUND,
   };
 }
@@ -58,7 +58,7 @@ function shownOffer(
         identity,
         quietDays,
         raisedAt,
-        text: deactivationOfferText({ identity: identity.name, kind: identity.kind, quietDays }),
+        text: englishOf(deactivationOfferText({ identity: identity.name, kind: identity.kind, quietDays })),
       })),
     );
 }

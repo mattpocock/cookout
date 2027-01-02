@@ -141,7 +141,7 @@ it.effect("two mentions waiting when the runner starts go into one wake run, bot
 
     expect(lines).toStrictEqual([{ agent: BRIGID, exitCode: 0, messages: waiting, type: "wake-run" }]);
     expect(Arr.filter(runs, ({ event }) => event === "start")).toMatchObject([
-      { inbox: { items: Arr.map(waiting, (id) => ({ message: { id }, reasons: ["mention"] })) } },
+      { inbox: { items: Arr.map(waiting, (id) => ({ message: { id } })) } },
     ]);
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

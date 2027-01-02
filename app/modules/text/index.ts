@@ -11,33 +11,31 @@
  * `numberText(value)` and `decimalText(value)` write one that stands alone. `textWith(key, slots)` fills them with elements, such as a link inside a sentence.
  * `listText(parts)` joins parts as the language lists them. The one Chinese word
  * each glossary term has is in `lib/chinese/terms.json`, and the Simplified Chinese uses it everywhere.
+ * `rowText(parts)` puts details in a row with no "and". `serverTextOf(text)` is a string the server also says
+ * (`server-text.ts`), in the language; `sentTextOf({ english, text })` is one it sent, or its English when it came with
+ * no key or one this build lacks. `refusals.ts` gives a refusal's the same way.
  * `labelled(key)` is the CSS selector for what that string names, for finding a part of the page by its `aria-label`.
  * Call them while drawing or handling an event, never at a module's top level, so the text follows the language.
  */
 import { Fragment, createElement } from "react";
+import type { Given, SlotsIn } from "./lib/slots.ts";
+import type { ServerText, ServerTextValue } from "./server-text.ts";
 import type { Language } from "./lib/languages.ts";
 import type { ReactNode } from "react";
 import type { TextKey } from "./lib/english.ts";
 import { english } from "./lib/english.ts";
+import { englishOf } from "./server-text.ts";
+import { filledIn } from "./lib/slots.ts";
 import { languages } from "./lib/languages.ts";
 
-type SlotsIn<Pattern extends string> = Pattern extends `${string}{${infer Slot}}${infer Rest}`
-  ? Exclude<Slot, ` ${string}`> | SlotsIn<Rest>
-  : never;
+type Patterns = typeof english;
 
-type SlotsOf<Key extends TextKey> = SlotsIn<(typeof english)[Key]>;
-
-type Given<Key extends TextKey, Value> = [SlotsOf<Key>] extends [never]
-  ? readonly []
-  : readonly [values: Readonly<Record<SlotsOf<Key>, Value>>];
+type SlotsOf<Key extends TextKey> = SlotsIn<Patterns[Key]>;
 
 type WithoutSlots<Key> = Key extends TextKey ? ([SlotsOf<Key>] extends [never] ? Key : never) : never;
 
 type CountedForm<Key> = Key extends `${infer Form}.one` ? Form : never;
 
-const SLOT = /\{(?<slot>\w+)\}/u;
-const PAIR = 2;
-const TEXT = 0;
 const COUNT = "count";
 const NO_DECIMALS = 0;
 const ONE_DECIMAL = 1;
@@ -62,13 +60,7 @@ interface Filling<Value> {
 }
 
 function filled<Value>({ given: [values = {}], key }: Filling<Value>): readonly (Value | string)[] {
-  const pattern = speaking.language.text[key] ?? english[key];
-  return pattern.split(SLOT).map((piece, at) => {
-    if (at % PAIR === TEXT) {
-      return piece;
-    }
-    return values[piece] ?? piece;
-  });
+  return filledIn({ pattern: speaking.language.text[key] ?? english[key], values });
 }
 
 function digitsOf(value: number, decimals: number): string {
@@ -95,6 +87,26 @@ function pluralsOf(key: TextKey): Intl.PluralRules {
     return speaking.plural;
   }
   return inEnglish.plural;
+}
+
+interface Listed {
+  readonly parts: readonly string[];
+  readonly style: "long" | "narrow";
+}
+
+function listed({ parts, style }: Listed): string {
+  return new Intl.ListFormat(listsTag(), { style, type: "conjunction" }).format(parts);
+}
+
+function isTextKey(key: string): key is TextKey {
+  return Object.hasOwn(english, key);
+}
+
+function serverSlotText(slot: string, value: ServerTextValue): string {
+  if (typeof value === "string" || typeof value === "number") {
+    return slotText(slot, value);
+  }
+  return listed({ parts: value, style: "long" });
 }
 
 export { type Language, languages } from "./lib/languages.ts";
@@ -139,7 +151,16 @@ export function decimalText(value: number): string {
  * @returns The phrase, such as `Mon, Wed and Fri`.
  */
 export function listText(parts: readonly string[]): string {
-  return new Intl.ListFormat(listsTag(), { type: "conjunction" }).format(parts);
+  return listed({ parts, style: "long" });
+}
+
+/**
+ * Several details in a row, as the language separates them, with no "and".
+ * @param parts The details, in order.
+ * @returns The row, such as `Firefox on macOS, 192.0.2.1, 14:02`.
+ */
+export function rowText(parts: readonly string[]): string {
+  return listed({ parts, style: "narrow" });
 }
 
 /** The key of a string with no slots, as a table of labels holds them until they are drawn. */
@@ -160,7 +181,7 @@ export interface Counted {
  * @param given The value of each of its slots, for a string that has any.
  * @returns The text to show.
  */
-export function textOf<Key extends TextKey>(key: Key, ...given: Given<Key, string | number>): string {
+export function textOf<Key extends TextKey>(key: Key, ...given: Given<Patterns[Key], string | number>): string {
   const values = given.map((each) =>
     Object.fromEntries(
       Object.entries<string | number>(each).map(([slot, value]: readonly [string, string | number]) => [
@@ -191,7 +212,7 @@ export function countedText(counted: Counted): string {
  * @param given What to draw in each of its slots.
  * @returns The text and the elements, in the string's order.
  */
-export function textWith<Key extends TextKey>(key: Key, ...given: Given<Key, ReactNode>): ReactNode {
+export function textWith<Key extends TextKey>(key: Key, ...given: Given<Patterns[Key], ReactNode>): ReactNode {
   return createElement(Fragment, null, ...filled<ReactNode>({ given, key }));
 }
 
@@ -201,6 +222,37 @@ export function textWith<Key extends TextKey>(key: Key, ...given: Given<Key, Rea
  * @param given The value of each of its slots, for a string that has any.
  * @returns The attribute selector, such as `[aria-label="Sidebar"]`.
  */
-export function labelled<Key extends TextKey>(key: Key, ...given: Given<Key, string | number>): string {
+export function labelled<Key extends TextKey>(key: Key, ...given: Given<Patterns[Key], string | number>): string {
   return `[aria-label=${JSON.stringify(textOf(key, ...given))}]`;
+}
+
+/** Text as the server sent it: its English, and its key and values when it has them. */
+export interface FromServer {
+  readonly english: string;
+  readonly text: ServerText | null | undefined;
+}
+
+/**
+ * Text the server sent, in the language every string is in.
+ * @param sent The English the server sent, and the key and values it sent beside it, if any.
+ * @returns The text to show: the English for a key this build lacks, as a newer server may send.
+ */
+export function sentTextOf(sent: FromServer): string {
+  const text = sent.text ?? null;
+  if (text === null || !isTextKey(text.key)) {
+    return sent.english;
+  }
+  const values = Object.entries(text.values).map(
+    ([slot, value]: readonly [string, ServerTextValue]) => [slot, serverSlotText(slot, value)] as const,
+  );
+  return filled<string>({ given: [Object.fromEntries(values)], key: text.key }).join("");
+}
+
+/**
+ * A string the server also says, in the language every string is in.
+ * @param text Its key and values.
+ * @returns The text to show.
+ */
+export function serverTextOf(text: ServerText): string {
+  return sentTextOf({ english: englishOf(text), text });
 }

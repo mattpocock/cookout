@@ -1,7 +1,7 @@
 import type { IdentityName, Refusal, Token } from "../../sdk/index.ts";
 import type { AgentKeyView } from "../../logins/index.ts";
 import type { IdentityList } from "./identity-list.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type KeyStep = { readonly status: "idle" } | { readonly status: "sending" } | (Refusal & { readonly status: "failed" });
 

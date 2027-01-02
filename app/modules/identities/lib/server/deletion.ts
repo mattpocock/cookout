@@ -10,6 +10,7 @@ import type { DeleteIdentityResult } from "../../../storage/server.ts";
 import { HttpServerResponse } from "effect/http";
 import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 const CONFLICT = 409;
 const AVATARS_REMOVED_AT_ONCE = 100;
@@ -17,7 +18,7 @@ const AVATARS_REMOVED_AT_ONCE = 100;
 function hasMessages(name: IdentityName): Refusal {
   return {
     code: "has_messages",
-    message: `${name} has messages on the board, so it can't be deleted. Deactivate it instead.`,
+    messageText: serverText("server.identities.hasMessages", { name }),
     status: CONFLICT,
   };
 }
@@ -26,7 +27,7 @@ function ownsAgents(name: IdentityName, agents: readonly IdentityName[]): Refusa
   return {
     code: "owns_agents",
     details: { agents },
-    message: `${name} still owns ${Arr.join(agents, ", ")}. Delete or transfer those agents first.`,
+    messageText: serverText("server.identities.ownsAgents", { agents, name }),
     status: CONFLICT,
   };
 }
@@ -34,7 +35,7 @@ function ownsAgents(name: IdentityName, agents: readonly IdentityName[]): Refusa
 function lastAdmin(name: IdentityName): Refusal {
   return {
     code: "last_admin",
-    message: `${name} is the last admin. Make another admin before deleting it.`,
+    messageText: serverText("server.identities.lastAdminDeleted", { name }),
     status: CONFLICT,
   };
 }

@@ -1,4 +1,5 @@
 import {
+  WAKE_CHANNEL,
   backgroundAgent,
   busctlThat,
   commandLineServices,
@@ -101,6 +102,6 @@ it.effect("an uncapped session that dies mid-turn ends its wake run, and its unr
     const again = yield* whilePassingTime(live.claude.until("start", TWO));
 
     expect(exits).toMatchObject([{ exitCode: SUCCESS, messages: [id] }]);
-    expect(again.prompt).toContain(`"id":${String(id)},`);
+    expect(again.prompt).toContain(`#${WAKE_CHANNEL} msg ${String(id)} @ada:`);
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
