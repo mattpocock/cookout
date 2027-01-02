@@ -529,6 +529,13 @@
       }
     },
     {
+      "files": ["app/modules/cli/lib/**"],
+      "excludeFiles": ["app/modules/cli/lib/server/local-time.ts"],
+      "rules": {
+        "web-rules/cli-time-owner": "error"
+      }
+    },
+    {
       "files": ["app/modules/routes/tests/browser/**"],
       "excludeFiles": ["app/modules/routes/tests/browser/clock.ts"],
       "rules": {
