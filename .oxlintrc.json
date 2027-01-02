@@ -601,6 +601,7 @@
         "app/modules/config/**",
         "app/modules/dev/**",
         "app/modules/http/client.ts",
+        "app/modules/sdk/**",
         "app/modules/secrets/**",
         "app/modules/storage/**",
         "app/modules/testing/**",
@@ -608,6 +609,13 @@
         "app/modules/webhook-commands/lib/server/failure-reply.ts",
         "app/modules/webhook-fake/**"
       ],
+      "rules": {
+        "web-rules/no-bare-server-text": "error"
+      }
+    },
+    {
+      "files": ["app/modules/sdk/**/*.ts"],
+      "excludeFiles": ["app/modules/sdk/tests/**"],
       "rules": {
         "web-rules/no-bare-server-text": "error"
       }
