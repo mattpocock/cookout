@@ -7,6 +7,7 @@ import {
   runCookout,
   runCookoutWhile,
   testCookout,
+  textsInTerminal,
 } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 import { isUserCode, loginLinkWebPath, redeemLoginLinkPath } from "../../../logins/index.ts";
@@ -159,5 +160,42 @@ it.effect("logout --everywhere with --url is refused with usage, ending nothing"
       { exitCode: 1, stderrJson: { error: { code: "usage" } } },
       { exitCode: 0 },
     ]);
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("logout prints what it logged out of, or why it didn't, in a terminal", () =>
+  Effect.gen(function* logoutTexts() {
+    const { cookout, laptop } = yield* twoMachines;
+    const shown = yield* textsInTerminal({
+      commands: [["logout", "--everywhere", "--yes"], ["logout"], ["logout"]],
+      env: laptop,
+    });
+
+    expect(shown).toStrictEqual([
+      expect.stringMatching(
+        /^Logged out everywhere but this machine: ended \d+ sessions, 0 agent sessions and 0 join codes\.$/u,
+      ),
+      `Logged out of ${cookout.url}.`,
+      `There is no Login for ${cookout.url}.`,
+    ]);
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("logout says so in a terminal when the board couldn't revoke the Login", () =>
+  Effect.gen(function* notRevoked() {
+    const { laptop } = yield* twoMachines;
+    yield* run(laptop, "login", "list");
+    const gone = yield* Effect.scoped(
+      Effect.gen(function* logoutTwice() {
+        const fs = yield* FileSystem.FileSystem;
+        const file = `${String(laptop["XDG_CONFIG_HOME"])}/cookout/credentials`;
+        const kept = yield* Effect.orDie(fs.readFileString(file));
+        yield* run(laptop, "logout");
+        yield* Effect.orDie(fs.writeFileString(file, kept));
+        return yield* textsInTerminal({ commands: [["logout"]], env: laptop });
+      }),
+    );
+
+    expect(gone).toStrictEqual([expect.stringContaining("The board didn't revoke the Login")]);
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

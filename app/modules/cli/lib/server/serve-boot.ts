@@ -1,6 +1,7 @@
 import { Array as Arr, Effect, Function, Option, String as Str } from "effect";
 import { consoleLoginLink, setupLinkFor } from "../../../identities/server.ts";
-import { printLine, printStderrText, refused, stillJson } from "./output.ts";
+import { isRefusal, printAdminLoginLink, printSetupLink, printStarted } from "./link-lines.ts";
+import { printStderrText, refused } from "./output.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
 import type { CommandFailed } from "./output.ts";
 import type { IdentityChanges } from "../../../identities/server.ts";
@@ -9,7 +10,6 @@ import type { Secrets } from "../../../secrets/server.ts";
 import type { ServedStorage } from "./serve-stores.ts";
 import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
-import { isRefusal } from "./board-links.ts";
 import { serverUrl } from "../../../http/server.ts";
 
 const retiredAdminSettingWarning =
@@ -36,14 +36,10 @@ function setupLinkPrinted(
   origin: string,
 ): Effect.Effect<void, Effect.Error<ReturnType<typeof setupLinkFor>>, Storage | Secrets> {
   return Effect.flatMap(setupLinkFor(origin), (made) =>
-    Effect.forEach(
-      Option.toArray(made),
-      ({ expiresAt, link }) => printLine({ line: { expiresAt, setupLink: link }, text: stillJson }),
-      {
-        concurrency: 1,
-        discard: true,
-      },
-    ),
+    Effect.forEach(Option.toArray(made), printSetupLink, {
+      concurrency: 1,
+      discard: true,
+    }),
   );
 }
 
@@ -58,9 +54,7 @@ function adminLoginLinkPrinted(
 ): (name: IdentityName) => Effect.Effect<void, StorageUnavailable, Storage | Secrets | IdentityChanges> {
   return (name) =>
     consoleLoginLink({ name, origin }).pipe(
-      Effect.flatMap(({ expiresAt, link }) =>
-        printLine({ line: { admin: name, expiresAt, loginLink: link }, text: stillJson }),
-      ),
+      Effect.flatMap(printAdminLoginLink(name)),
       Effect.catchIf(isRefusal, Function.constant(Effect.void)),
     );
 }
@@ -92,7 +86,7 @@ function announced({
     const origin = originOf(publicUrl, url);
     yield* setupLinkPrinted(origin);
     yield* adminLoginLinksPrinted(origin);
-    yield* printLine({ line: { database: served.database, listening: url }, text: stillJson });
+    yield* printStarted({ database: served.database, listening: url });
   }).pipe(Effect.catchTag("StorageUnavailable", storageUnavailable(served.redact)));
 }
 

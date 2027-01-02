@@ -6,12 +6,10 @@ import type {
   NudgeEvent,
   Reaction,
 } from "../../../sdk/index.ts";
-import { Array as Arr, Predicate, String as Str, pipe } from "effect";
-import { printJsonLine, printStderrJsonLine, printText } from "./output-lines.ts";
-import type { Effect } from "effect";
+import { Array as Arr, Effect, Predicate, String as Str, pipe } from "effect";
+import { ResultFormat, printLine as printInFormat } from "./output.ts";
+import type { OutputFormat } from "./output.ts";
 import { reactionSymbols } from "../../../messages/index.ts";
-
-type Format = "json" | "text";
 
 const SHOWN_CHARACTERS = 120;
 
@@ -78,20 +76,13 @@ function textLine(
 }
 
 interface Line {
-  readonly format: Format;
+  readonly format: OutputFormat;
   readonly text: string;
   readonly json: unknown;
 }
 
 function printLine({ format, json, text }: Line): Effect.Effect<void> {
-  if (format === "json") {
-    return printJsonLine(json);
-  }
-  return printText(text);
+  return Effect.provideService(printInFormat({ line: json, text: () => text }), ResultFormat, format);
 }
 
-function note(value: unknown): Effect.Effect<void> {
-  return printStderrJsonLine(value);
-}
-
-export { type Format, note, printLine, textLine };
+export { printLine, textLine };

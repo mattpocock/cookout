@@ -49,6 +49,7 @@ function leftIn(on: ServiceHost): Effect.Effect<Pick<Updated, "backups" | "failu
 
 function updatedOnPostgres(
   board: (url: Redacted.Redacted) => Omit<FakeBoardOptions, "on">,
+  stdoutTerminal = false,
 ): Effect.Effect<Updated, never, CommandLineNeeds | Scope.Scope> {
   return Effect.gen(function* updateOnPostgres() {
     const url = yield* Effect.orDie(freshPostgresDatabase);
@@ -60,6 +61,7 @@ function updatedOnPostgres(
         args: ["board", "update", "--port", String(answering.port), "--version", NEWER],
         env: { ...on.env, DATABASE_URL: Redacted.value(url) },
         runnerHost: on.host,
+        stdoutTerminal,
       }),
     });
     const calls = yield* on.calls;
@@ -122,5 +124,13 @@ it.effect("on Postgres, a restart that never answers health after a migration st
       calls: [installs(NEWER), RESTART],
       failure: `${NEWER}\nmigrated\n`,
     });
+  }).pipe(Effect.provide(commandLineServices)),
+);
+
+it.effect("on Postgres, board update names no backup in a terminal", () =>
+  Effect.gen(function* noBackupText() {
+    const { result } = yield* updatedOnPostgres(() => ({ runs: RUNNING }), true);
+
+    expect(result.stdout).toBe(`Updated the board from ${RUNNING} to ${NEWER}.`);
   }).pipe(Effect.provide(commandLineServices)),
 );

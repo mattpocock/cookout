@@ -1,24 +1,23 @@
 import type { CallFailure, ClientWithAgentSessionState } from "./adapters/sdk.ts";
 import { Command, Flag } from "effect/cli";
+import type { CommandFailed, OutputFormat } from "./output.ts";
 import { Effect, Option, Stream } from "effect";
 import type { Heard, WatchedEvent } from "./watch-heard.ts";
 import { printLine, textLine } from "./watch-lines.ts";
 import { quietly, source, start } from "./watch-connection.ts";
 import { startUpLine, stopped, untilStopped } from "./watch-stages.ts";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
-import type { CommandFailed } from "./output.ts";
-import type { Format } from "./watch-lines.ts";
 import { ResultFormat } from "./output.ts";
 import type { StopCondition } from "./watch-stages.ts";
 import { printAllChannels } from "./watch-all.ts";
 import { withClient } from "./adapters/sdk.ts";
 
 interface Watching {
-  readonly format: Format;
+  readonly format: OutputFormat;
   readonly stop: StopCondition;
 }
 
-function printEach(format: Format): (event: WatchedEvent) => Effect.Effect<void> {
+function printEach(format: OutputFormat): (event: WatchedEvent) => Effect.Effect<void> {
   return (event) => printLine({ format, json: event, text: textLine(event) });
 }
 
@@ -46,19 +45,19 @@ interface WatchRequest {
   readonly stop: StopCondition;
 }
 
-function formatOf(json: boolean): Format {
+function formatOf(json: boolean): OutputFormat {
   if (json) {
     return "json";
   }
   return "text";
 }
 
-function allChannelsFormat(json: boolean): Effect.Effect<Format> {
+function allChannelsFormat(json: boolean): Effect.Effect<OutputFormat> {
   return Effect.map(ResultFormat, (format) => formatOf(json || format === "json"));
 }
 
 interface Printing {
-  readonly format: Format;
+  readonly format: OutputFormat;
   readonly printing: (opened: ClientWithAgentSessionState) => Effect.Effect<void, CallFailure>;
 }
 

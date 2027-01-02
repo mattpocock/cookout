@@ -1,7 +1,8 @@
 import { Argument, Command, Flag } from "effect/cli";
-import { Effect, Option } from "effect";
-import { answer, answered, stillJson } from "./output.ts";
+import { agentKeyText, agentKeysText, revokedKeyText } from "./session-texts.ts";
+import { answer, refused } from "./output.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
+import { Option } from "effect";
 import { isPublicId } from "../../../logins/index.ts";
 
 const agentArgument = Argument.String("agent").pipe(Argument.withDescription("The agent's name."));
@@ -29,7 +30,7 @@ const agentKeyCreateCommand = Command.make(
   },
   ({ agent, expires, name }) => {
     const expiry = Option.match(expires, { onNone: () => ({}), onSome: (expiresIn) => ({ expiresIn }) });
-    return answer({ call: (client) => client.createAgentKey(agent, { name, ...expiry }), text: stillJson });
+    return answer({ call: (client) => client.createAgentKey(agent, { name, ...expiry }), text: agentKeyText });
   },
 ).pipe(
   Command.withDescription(
@@ -38,7 +39,7 @@ const agentKeyCreateCommand = Command.make(
 );
 
 const agentKeyListCommand = Command.make("list", { agent: agentArgument }, ({ agent }) =>
-  answer({ call: (client) => client.listAgentKeys(agent), text: stillJson }),
+  answer({ call: (client) => client.listAgentKeys(agent), text: agentKeysText }),
 ).pipe(
   Command.withDescription(
     "List an agent's live keys, oldest first, with when each was made and last used (its owner, or an admin). Never a secret.",
@@ -50,9 +51,9 @@ const agentKeyRevokeCommand = Command.make(
   { agent: agentArgument, id: Argument.String("id").pipe(Argument.withDescription("The key's id, from list.")) },
   ({ agent, id }) => {
     if (!isPublicId(id)) {
-      return answered({ effect: Effect.fail(keyNotFound), text: stillJson });
+      return refused(keyNotFound);
     }
-    return answer({ call: (client) => client.revokeAgentKey(agent, id), text: stillJson });
+    return answer({ call: (client) => client.revokeAgentKey(agent, id), text: revokedKeyText });
   },
 ).pipe(
   Command.withDescription(

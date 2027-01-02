@@ -15,7 +15,7 @@ Both commands below are the server console: they run where [`cookout board start
 cookout board setup-link
 ```
 
-It prints `{"expiresAt", "setupLink"}`: a one-time link good for 24 hours, which replaces any earlier one ([`cookout board setup-link`](../reference/cli.md#cookout-board-setup-link)). Open it, name yourself, and you are the first admin, logged in.
+It prints `Setup link, until <time>: <link>` (piped, `{"expiresAt", "setupLink"}`): a one-time link good for 24 hours, which replaces any earlier one ([`cookout board setup-link`](../reference/cli.md#cookout-board-setup-link)). Open it, name yourself, and you are the first admin, logged in.
 
 While the board has no admin, each boot of `board start` also prints a setup link, before its `listening` line. Once an admin exists, the command is refused with [`admin_exists`](../reference/refusals.md#admin_exists); print a login link instead.
 
@@ -25,7 +25,7 @@ While the board has no admin, each boot of `board start` also prints a setup lin
 cookout board login-link <your name>
 ```
 
-It prints `{"expiresAt", "loginLink"}`: a one-time login link for that human, good for 15 minutes ([`cookout board login-link`](../reference/cli.md#cookout-board-login-link)). Open it, and you are logged in. The human gets a Login alert naming the server console.
+It prints `Login link, until <time>: <link>` (piped, `{"expiresAt", "loginLink"}`): a one-time login link for that human, good for 15 minutes ([`cookout board login-link`](../reference/cli.md#cookout-board-login-link)). Open it, and you are logged in. The human gets a Login alert naming the server console.
 
 An unknown name is refused with [`identity_not_found`](../reference/refusals.md#identity_not_found), and an agent's with [`human_only`](../reference/refusals.md#human_only).
 

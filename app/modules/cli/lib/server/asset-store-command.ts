@@ -1,8 +1,9 @@
-import { answer, stillJson } from "./output.ts";
+import { checkText, usageText } from "./asset-store-texts.ts";
 import { Command } from "effect/cli";
+import { answer } from "./output.ts";
 
 const checkCommand = Command.make("check", {}, () =>
-  answer({ call: (client) => client.checkAssetStore(), text: stillJson }),
+  answer({ call: (client) => client.checkAssetStore(), text: checkText }),
 ).pipe(
   Command.withDescription(
     "Compare the database with the asset store, on disk or S3 (admin only): list the attachments and avatars whose bytes are missing, and what the store holds that nothing names. It changes nothing.",
@@ -10,7 +11,7 @@ const checkCommand = Command.make("check", {}, () =>
 );
 
 const usageCommand = Command.make("usage", {}, () =>
-  answer({ call: (client) => client.assetStoreUsage(), text: stillJson }),
+  answer({ call: (client) => client.assetStoreUsage(), text: usageText }),
 ).pipe(
   Command.withDescription(
     "Show how much space the asset store takes (admin only): in total, by channel, and the largest attachments. It changes nothing.",

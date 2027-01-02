@@ -3,7 +3,7 @@ import type { AgentSessionState, AgentSessionStateFile, AgentSessionStateNeeds }
 import { Array as Arr, Effect, Function, Option } from "effect";
 import type { CallFailure, ClientWithAgentSessionState, CredentialSource, JoinPlace } from "./adapters/sdk.ts";
 import type { Registration, Wake } from "./registrations.ts";
-import { answered, printText, refused, stillJson } from "./output.ts";
+import { answered, printText, refused } from "./output.ts";
 import { callClient, joinPlace, withClient, withJoinClient } from "./adapters/sdk.ts";
 import { forgetRegistration, register, wakeOf } from "./registrations.ts";
 import { joinByBrowser, joinByCode } from "./agent-join.ts";
@@ -285,7 +285,7 @@ function joinCommandRun({
     );
     return Effect.matchEffect(forEnvironment, { onFailure: refused, onSuccess: printExport });
   }
-  return answered({ effect: join(options), text: stillJson });
+  return answered({ effect: join(options), text: ({ identity }) => `Joined as @${identity}.` });
 }
 
 const leave: Effect.Effect<LeaveResponse, CallFailure, AgentSessionStateNeeds> = withClient(leaveAndForget);

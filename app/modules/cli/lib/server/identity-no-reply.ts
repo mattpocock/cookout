@@ -1,5 +1,6 @@
 import { Argument, Command, Flag } from "effect/cli";
-import { answer, stillJson } from "./output.ts";
+import { answer } from "./output.ts";
+import { identityChanged } from "./identity-texts.ts";
 
 const identityNoReplyCommand = Command.make(
   "no-reply",
@@ -12,9 +13,15 @@ const identityNoReplyCommand = Command.make(
   },
   ({ name, remove }) => {
     if (remove) {
-      return answer({ call: (client) => client.removeNoReply(name), text: stillJson });
+      return answer({
+        call: (client) => client.removeNoReply(name),
+        text: identityChanged((who) => `${who} reads its mentions again.`),
+      });
     }
-    return answer({ call: (client) => client.makeNoReply(name), text: stillJson });
+    return answer({
+      call: (client) => client.makeNoReply(name),
+      text: identityChanged((who) => `${who} is a no-reply agent now: it only posts.`),
+    });
   },
 ).pipe(
   Command.withDescription(
@@ -33,9 +40,15 @@ const identityOfflineAlertsCommand = Command.make(
   },
   ({ name, off }) => {
     if (off) {
-      return answer({ call: (client) => client.turnOffOfflineAlerts(name), text: stillJson });
+      return answer({
+        call: (client) => client.turnOffOfflineAlerts(name),
+        text: identityChanged((who) => `Offline alerts for ${who} are off.`),
+      });
     }
-    return answer({ call: (client) => client.turnOnOfflineAlerts(name), text: stillJson });
+    return answer({
+      call: (client) => client.turnOnOfflineAlerts(name),
+      text: identityChanged((who) => `Offline alerts for ${who} are on.`),
+    });
   },
 ).pipe(
   Command.withDescription(

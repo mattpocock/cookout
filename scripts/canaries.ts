@@ -26,6 +26,7 @@ const localRuleFile = (rule: string) => {
 const otherPluginRules: ReadonlySet<string> = new Set([
   "agent-factory",
   "board-store-owner",
+  "cli-json-owner",
   "cli-output-owner",
   "cli-time-owner",
   "exact-locators",
@@ -70,6 +71,7 @@ const nativeRules: readonly (readonly [string, string])[] = [
   ["web-rules(page-focus-owner)", "page-focus-owner"],
   ["web-rules(keymap-owner)", "keymap-owner"],
   ["web-rules(board-store-owner)", "board-store-owner"],
+  ["web-rules(cli-json-owner)", "cli-json-owner"],
   ["web-rules(cli-output-owner)", "cli-output-owner"],
   ["web-rules(cli-time-owner)", "cli-time-owner"],
   ["web-rules(no-bare-server-text)", "no-bare-server-text"],

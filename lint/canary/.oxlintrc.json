@@ -3,6 +3,10 @@
   "ignorePatterns": [],
   "overrides": [
     {
+      "files": ["app/modules/canary/lib/cli-json-owner.ts"],
+      "rules": { "web-rules/cli-json-owner": "error" }
+    },
+    {
       "files": ["app/modules/canary/lib/cli-output-owner.ts"],
       "rules": { "web-rules/cli-output-owner": "error" }
     },

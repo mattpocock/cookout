@@ -3,6 +3,7 @@ import type { FileSystem, Path } from "effect";
 import { answersWith, databaseAt, forgotFailure, healthVersion, kept, targetOf } from "./board-update-steps.ts";
 import { dataFolder, databaseIn, installedBoard } from "./board-service.ts";
 import { failedUpdate, restarted } from "./board-rollback.ts";
+import type { BoardUpdated } from "./service-texts.ts";
 import type { CallFailure } from "./adapters/sdk.ts";
 import type { ChildProcessSpawner } from "effect/process";
 import type { Kept } from "./board-update-steps.ts";
@@ -17,13 +18,6 @@ interface UpdateSettings {
   readonly db: Option.Option<string>;
   readonly port: number;
   readonly version: Option.Option<string>;
-}
-
-interface BoardUpdated {
-  readonly updated: boolean;
-  readonly version: string;
-  readonly from?: string;
-  readonly backup?: string;
 }
 
 function notStarted(reason: string): CallFailure {

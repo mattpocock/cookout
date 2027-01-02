@@ -1,7 +1,8 @@
 import { Argument, Command } from "effect/cli";
-import { answer, stillJson } from "./output.ts";
+import { isDeactivationOfferId, isNudgeId } from "../../../inbox/index.ts";
+import type { NudgeResponse } from "../../../inbox/index.ts";
 import { Option } from "effect";
-import { isNudgeId } from "../../../inbox/index.ts";
+import { answer } from "./output.ts";
 
 const nudgeIdArgument = Argument.Int("nudge-id").pipe(
   Argument.filterMap(
@@ -10,8 +11,13 @@ const nudgeIdArgument = Argument.Int("nudge-id").pipe(
   ),
 );
 
+function nudgeChanged(done: string): (changed: NudgeResponse) => string {
+  return ({ nudge: { channel, id, parent } }) =>
+    `${done} nudge ${String(id)} about thread ${String(parent.id)} in #${channel.name}.`;
+}
+
 const snoozeCommand = Command.make("snooze", { id: nudgeIdArgument }, ({ id }) =>
-  answer({ call: (client) => client.snoozeNudge(id), text: stillJson }),
+  answer({ call: (client) => client.snoozeNudge(id), text: nudgeChanged("Snoozed") }),
 ).pipe(
   Command.withDescription(
     "Snooze one of your nudges: it turns read, and its thread's quiet spell restarts now, so the next nudge is a " +
@@ -20,7 +26,7 @@ const snoozeCommand = Command.make("snooze", { id: nudgeIdArgument }, ({ id }) =
 );
 
 const readCommand = Command.make("read", { id: nudgeIdArgument }, ({ id }) =>
-  answer({ call: (client) => client.markNudgeRead(id), text: stillJson }),
+  answer({ call: (client) => client.markNudgeRead(id), text: nudgeChanged("Read") }),
 ).pipe(
   Command.withDescription(
     "Mark one of your nudges read: it leaves your inbox, and unlike a snooze its thread's quiet spell doesn't " +
@@ -33,4 +39,22 @@ const nudgeCommand = Command.make("nudge").pipe(
   Command.withSubcommands([readCommand, snoozeCommand]),
 );
 
-export { nudgeCommand };
+const offerIdArgument = Argument.Int("deactivation-offer-id").pipe(
+  Argument.filterMap(
+    (value) => Option.liftPredicate(value, isDeactivationOfferId),
+    (value) => `${String(value)} is not a deactivation offer ID.`,
+  ),
+);
+
+const keepCommand = Command.make("keep", { id: offerIdArgument }, ({ id }) =>
+  answer({
+    call: (client) => client.keepDeactivationOffer(id),
+    text: ({ deactivationOffer }) => `Kept @${deactivationOffer.identity.name}.`,
+  }),
+).pipe(
+  Command.withDescription(
+    "Answer Keep on an offer to deactivate a quiet agent: it leaves the inbox of everyone it went to, and the next comes 30 days later if the agent stays quiet. To deactivate instead, run cookout identity deactivate.",
+  ),
+);
+
+export { keepCommand, nudgeCommand };

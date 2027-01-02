@@ -1,9 +1,10 @@
+import type { BoardInstalled, BoardUninstalled } from "./service-texts.ts";
 import { Effect, FileSystem, Function as Fn, Option, Path, Redacted, String as Str } from "effect";
-import type { Installed, ServiceKind, Uninstalled } from "./user-service.ts";
 import { installService, uninstallService } from "./user-service.ts";
 import { isSecretsKey, newSecretsKey } from "../../../secrets/server.ts";
 import type { CallFailure } from "./adapters/sdk.ts";
 import type { ChildProcessSpawner } from "effect/process";
+import type { ServiceKind } from "./user-service.ts";
 import { npmFolderWritable } from "./npm-folder.ts";
 import { secretsKeyText } from "../../../config/server.ts";
 import { stateFolderPath } from "./state-folder.ts";
@@ -14,16 +15,6 @@ interface BoardSettings {
   readonly port: number;
   readonly publicUrl: string;
   readonly track: ReleaseTrack;
-}
-
-interface BoardInstalled extends Installed {
-  readonly caddy: readonly string[];
-  readonly database: string;
-  readonly track: ReleaseTrack;
-}
-
-interface BoardUninstalled extends Uninstalled {
-  readonly kept: string;
 }
 
 type Needs = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;

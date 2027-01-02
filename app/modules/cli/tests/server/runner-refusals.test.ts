@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, FileSystem, Option, Path, Record, String as Str } from "effect";
+import { Array as Arr, Effect, FileSystem, Option, Path, Record, Schema, String as Str } from "effect";
 import type { BoardAgent, CommandLineNeeds, TestCookout, WakeBoard } from "../../../testing/server.ts";
 import {
   WAKE_CHANNEL,
@@ -147,6 +147,12 @@ it.effect("a registration whose agent session state is gone is dropped with not_
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
 
+const isPrintedLine = Schema.is(Schema.Record(Schema.String, Schema.Unknown));
+
+function keysOf(line: unknown): readonly string[] {
+  return Option.match(Option.liftPredicate(line, isPrintedLine), { onNone: () => [], onSome: Record.keys });
+}
+
 it.effect("a wake command that can't be started is reported as wake_command_failed, and the runner keeps going", () =>
   Effect.gen(function* cannotStart() {
     const { on } = yield* joinedBrigid([MISSING_COMMAND]);
@@ -156,6 +162,7 @@ it.effect("a wake command that can't be started is reported as wake_command_fail
     const status = yield* runCookout({ args: ["runner", "status"], env: { COOKOUT_STATE_DIR: on.folder } });
 
     expect(errors).toMatchObject([{ waking: ["brigid"] }, { agent: "brigid", error: { code: "wake_command_failed" } }]);
+    expect(Arr.map(errors, keysOf)).toStrictEqual([["waking"], ["agent", "messages", "error"]]);
     expect(status.stdout).toMatch(
       /^brigid .* last wake run \S+ \S+ [+-]\d{2}:\d{2}: failed: wake_command_failed, output in \S+$/mu,
     );

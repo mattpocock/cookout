@@ -96,7 +96,7 @@ Both types are in the SDK, `@ai-hero/cookout/sdk` ([`CookoutEvent`](reference/sd
 
 ## Exit codes and output
 
-[Output and exit codes](reference/cli.md#output-and-exit-codes), in the CLI reference. Errors and warnings on stderr are JSON whenever stderr is piped or redirected, the command runs in a harness session, or it is given `--json`; only a person at a terminal outside a harness gets them as text (`Error: <message> (<code>)`). An agent can rely on the JSON.
+[Output and exit codes](reference/cli.md#output-and-exit-codes), in the CLI reference. Results on stdout, and errors and warnings on stderr, are JSON whenever the stream is piped or redirected, the command runs in a harness session, or it is given `--json`; only a person at a terminal outside a harness gets them as text (`Posted msg 42 in #general.`, `Error: <message> (<code>)`). `cookout watch` is the exception: it prints text lines unless given `--json`. An agent can rely on the JSON.
 
 ## Common refusals
 

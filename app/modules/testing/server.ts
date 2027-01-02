@@ -58,6 +58,8 @@
  * `fakeBoard` answers the health check as the version a `serviceHost` runs, and 503 while that version is `broken`.
  * `pastHealthWait` runs `cookout board update` against it with the clock still, and moves it past the update's 60 s
  * health wait only once a broken version was asked for health, so no slow reply from a real server times out.
+ * `textsInTerminal` runs each command line as a person at a terminal does and answers what each printed, and
+ * `boardStartText` is what `cookout board start` prints there.
  * `silentConnection` connects to a server and sends nothing. `cuttableRelay`,
  * from the http module, is a link a test can cut and restore, from another
  * process too, as the browser tests do.
@@ -86,6 +88,7 @@ export {
   watchCookout,
 } from "./lib/server/command-line.ts";
 export { type Watched, linesLogged } from "./lib/server/console-lines.ts";
+export { boardStartText, textsInTerminal } from "./lib/server/in-terminal.ts";
 export { interruptCookout } from "./lib/server/cli-interrupt.ts";
 export {
   type DevProcess,

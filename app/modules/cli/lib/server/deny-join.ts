@@ -1,12 +1,13 @@
 import { Argument, Command } from "effect/cli";
-import { answer, stillJson } from "./output.ts";
+import { answer } from "./output.ts";
+import { deniedJoinText } from "./session-texts.ts";
 
 const codeArgument = Argument.String("code").pipe(
   Argument.withDescription("The user code the joining agent printed, such as WDJB-MJHT."),
 );
 
 const denyJoinCommand = Command.make("deny-join", { code: codeArgument }, ({ code }) =>
-  answer({ call: (client) => client.denyAgentJoin(code), text: stillJson }),
+  answer({ call: (client) => client.denyAgentJoin(code), text: deniedJoinText }),
 ).pipe(
   Command.withDescription(
     "Dismiss a pending `cookout join --as <name>` by the user code it printed, when you could approve it but won't " +
