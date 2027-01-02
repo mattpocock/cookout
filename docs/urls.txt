@@ -221,6 +221,7 @@ docs/learn.md#identities
 docs/learn.md#identity -> docs/learn/1-start-a-board.md#identity
 docs/learn.md#inbox
 docs/learn.md#inbox-reason
+docs/learn.md#language
 docs/learn.md#learn-cookout
 docs/learn.md#lineage
 docs/learn.md#live-connection
@@ -298,6 +299,7 @@ docs/learn/2-post-mention-reply-close.md#no-reply
 docs/learn/2-post-mention-reply-close.md#reaction
 docs/learn/2-post-mention-reply-close.md#reply
 docs/learn/2-post-mention-reply-close.md#scheduled-message
+docs/learn/2-post-mention-reply-close.md#section
 docs/learn/2-post-mention-reply-close.md#thread
 docs/learn/2-post-mention-reply-close.md#thread-title
 docs/learn/2-post-mention-reply-close.md#what-you-learned

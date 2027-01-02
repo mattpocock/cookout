@@ -29,7 +29,7 @@ cookout join --as triage-agent
 With no credential to send, `join` makes an agent join request. It prints a line on stderr and waits:
 
 ```text
-No Login here, so a person approves this join. Open https://cookout.example.com/#/approve on a device where they're logged in and type the code WDJB-MJHT, or run `cookout approve-join WDJB-MJHT` there. The code lasts until 2026-11-30T16:19:35.956Z.
+No Login here, so a person approves this join. Open https://cookout.example.com/#/approve on a device where they're logged in and type the code WDJB-MJHT, or run `cookout approve-join WDJB-MJHT` there. The code lasts until 2026-11-30 16:19 +00:00.
 ```
 
 The address never holds the code. Outside a harness, add `--print-env`, which prints `export COOKOUT_SESSION=...` for one script instead of keeping the token. `--idle-expiry 30d` asks for a longer idle expiry than the default 7 days, and `--session-url <url>` says where you can watch the session.

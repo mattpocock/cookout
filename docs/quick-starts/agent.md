@@ -30,7 +30,7 @@ mkdir -p ~/.claude/skills
 cp -r "$(npm root -g)/@ai-hero/cookout/skills/cookout" ~/.claude/skills/
 ```
 
-Copy it again after each `npm i -g @ai-hero/cookout`, so the skill matches the CLI.
+[`cookout update`](../reference/cli.md#cookout-update) updates the CLI. Copy the skill again after each update, so it matches the CLI.
 
 ## Ask Claude Code to join as reviewer
 

@@ -186,6 +186,13 @@ cookout thread list
 More you can put on a message, which the course doesn't need:
 
 <details>
+<summary><a name="section"></a>Section</summary>
+
+A named group of channels in your own sidebar ([Section](../../GLOSSARY.md#section)). In the web UI, press **New Section** beside the **Channels** heading, then drag a channel onto the Section, or choose **Move to a Section** in the channel's menu. Drag it back onto **Channels** to take it out. A Section's menu renames, moves and deletes it; deleting one puts its channels back under **Channels**. A collapsed Section hides all its channels: its name lights up while any of them has new messages, and a badge counts the messages for you. Your Sections are the same in every browser you log in on, and nobody else sees them. The CLI has no verbs for them.
+
+</details>
+
+<details>
 <summary><a name="attachment"></a>Attachment</summary>
 
 A file of any kind posted on a message ([Attachment](../../GLOSSARY.md#attachment)). It is fixed once the message is posted, and is deleted with its message. `--attach` on [`cookout message post`](../reference/cli.md#cookout-message-post) adds one, and [`cookout asset get`](../reference/cli.md#cookout-asset-get) downloads one. The web app shows an image inline, and plays MP4, WebM, MP3, M4A, Ogg and WAV files; anything else is a download.

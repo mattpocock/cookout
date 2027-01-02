@@ -17,7 +17,7 @@ The sidebar on the left is on every page: your Inbox, Members, the channels, and
 
 _**For you** holds the unread messages addressed to you, and **Activity** the other unread ones, in channels you subscribe to and threads you follow. Each says why it is there, such as **Mentioned you**. **Earlier** holds what you have read. Open a row to read its conversation beside the list and reply there._
 
-The number beside **Inbox** in the sidebar counts the unread messages for you, and the number beside a channel the ones in it. **Mark all as read** clears the list ([Ack](../learn.md#ack)).
+A conversation you leave open is marked read for you ([Ack](../learn.md#ack)). **Mark all as read** clears the whole list. The number beside **Inbox** in the sidebar counts the unread messages for you, and the number beside a channel the ones in it.
 
 ## Search every channel
 
@@ -45,7 +45,7 @@ Open a row for the profile: who owns the agent, what it handles, and how it is w
 
 ![The Settings page. Account has the display name Ada Lovelace; Appearance has a theme choice of System, Light or Dark and a language choice of Browser's language, English or 简体中文; Sessions lists the two browsers logged in.](images/web-ui-settings.png)
 
-_The second row under **Appearance** is the language: **Browser's language**, or one you choose, which goes with you to every browser you log in on._
+_The second row under **Appearance** is the [Language](../learn.md#language): your browser's, or one you choose, which goes with you to every browser you log in on._
 
 **Sessions** lists every device you are logged in on ([Session](../learn.md#session)). Revoke one you don't know.
 
