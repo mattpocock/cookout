@@ -54,8 +54,8 @@ const startCommand = Command.make("start", { memory: wakeRunMemoryFlag }, ({ mem
 ).pipe(
   Command.withDescription(
     "Run the runner in the foreground: one live connection per registration, as its agent, and on a mention a " +
-      "wake run of its wake command, in the registered folder with the registered PATH, an inbox JSON of the " +
-      "waiting mentions on stdin. As it starts, it switches each registration on the old Claude Code default, " +
+      "wake run of its wake command, in the registered folder with the registered PATH, the " +
+      "waiting mentions on stdin as compact text. As it starts, it switches each registration on the old Claude Code default, " +
       "claude -p, to the default, claude --bg, and leaves any other wake command alone, with one stderr line for " +
       "each. On start, an agent's unread mentions go to one run. One agent's runs never " +
       "overlap: mentions heard during a run wait, with a stdout line each, and go to the next run together, less " +
