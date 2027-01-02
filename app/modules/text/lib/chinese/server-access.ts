@@ -36,7 +36,7 @@ export const serverAccessText = {
   "server.identities.adminHumanOnly": "只有真人才能成为管理员。",
   "server.identities.adminOnly": "只有管理员身份才能执行此操作。",
   "server.identities.agentAsHuman":
-    "{name} 是真人身份，而此请求来自宿主程序 {tool}。请为该智能体提供它自己的智能体身份和令牌；如果你确实要从那里以此真人的身份操作，请设置 COOKOUT_ALLOW_HUMAN=1。",
+    "{name} 是真人身份，而此请求来自 Harness {tool}。请为该智能体提供它自己的智能体身份和令牌；如果你确实要从那里以此真人的身份操作，请设置 COOKOUT_ALLOW_HUMAN=1。",
   "server.identities.agentCreatesForOthers": "智能体只能为自己的所有者创建智能体。请去掉 --owner，或指定它的所有者。",
   "server.identities.agentCreatesNoHuman": "只有真人才能创建真人。智能体只能创建智能体，并归它自己的所有者所有。",
   "server.identities.agentKeyExpiredRefusal":
