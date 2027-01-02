@@ -224,15 +224,18 @@ it.effect.each([
       const { id, live } = yield* replaced;
       const { alerts, starts, steps } = yield* foundIn(live);
       const { isNew, prompt, sessionId } = lastStart(starts);
+      const news = Arr.filter(starts, (start) => start.isNew === true);
+      const given = { isNew, isNewId: NEW_ID.test(sessionId), news };
 
       expect(steps).toStrictEqual([
         "live-retry",
         "session-unreachable",
         ...recovery,
         "session-started-fresh",
+        "wake-run-start",
         "recovered",
       ]);
-      expect([isNew, NEW_ID.test(sessionId)]).toStrictEqual([true, true]);
+      expect(given).toMatchObject({ isNew: false, isNewId: true, news: [{ prompt: "", sessionId }] });
       expect(prompt).toMatch(/^You are brigid on the cookout board, in a new session/u);
       expect(prompt).toContain(`#${WAKE_CHANNEL} msg ${String(id)} @ada:`);
       expect(alerts).toStrictEqual([`${BRIGID}: ${STARTED_FRESH}`]);

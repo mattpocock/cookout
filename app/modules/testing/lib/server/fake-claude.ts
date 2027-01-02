@@ -1,4 +1,15 @@
-import { Array as Arr, Effect, FileSystem, Function, Option, Path, Schedule, Schema, String as Str } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Function,
+  Option,
+  Path,
+  Record,
+  Schedule,
+  Schema,
+  String as Str,
+} from "effect";
 import type { Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { parseLine } from "./cli.ts";
@@ -8,9 +19,11 @@ type Files = FileSystem.FileSystem | Path.Path;
 const LineSchema = Schema.Struct({
   environment: Schema.optionalKey(Schema.String),
   event: Schema.String,
+  exitCode: Schema.optionalKey(Schema.Int),
   flags: Schema.optionalKey(Schema.Array(Schema.String)),
   isNew: Schema.optionalKey(Schema.Boolean),
   line: Schema.optionalKey(Schema.String),
+  output: Schema.optionalKey(Schema.String),
   pid: Schema.optionalKey(Schema.Int),
   prompt: Schema.optionalKey(Schema.String),
   sessionId: Schema.optionalKey(Schema.String),
@@ -35,9 +48,16 @@ type Mark =
   | "slow"
   | "stop"
   | "transcript"
+  | "unpromptable"
   | "unresumable"
   | "unstoppable"
+  | "unstoppable-idle"
   | "untrusted";
+
+interface FirstCommand {
+  readonly args: readonly string[];
+  readonly env: Readonly<Record<string, string>>;
+}
 
 interface FakeClaude {
   readonly command: readonly string[];
@@ -47,10 +67,12 @@ interface FakeClaude {
   readonly kill: (pid: number) => Effect.Effect<void>;
   readonly lines: Effect.Effect<readonly FakeClaudeLine[]>;
   readonly mark: (name: Mark) => Effect.Effect<void>;
+  readonly runsFirst: (command: FirstCommand) => Effect.Effect<void>;
   readonly until: (event: string, count?: number) => Effect.Effect<FakeClaudeLine>;
 }
 
 const SCRIPT = new URL("../../../../../scripts/fake-claude.ts", import.meta.url);
+const COOKOUT = new URL("../../../../main.ts", import.meta.url);
 const FLAGS = ["--bg", "--resume", "{session-id}", "--allowedTools", "Bash(cookout:*)"] as const;
 const EXECUTABLE = 0o755;
 const ONE = 1;
@@ -108,10 +130,17 @@ function untilIn(lines: FakeClaude["lines"]): FakeClaude["until"] {
   };
 }
 
+function scriptOf({ args, env }: FirstCommand, main: string): string {
+  const exported = Record.values(Record.map(env, (value, name) => `export ${name}='${value}'`));
+  const words = Arr.map([process.execPath, main, ...args], (word) => `'${word}'`);
+  return Arr.join([...exported, `exec ${Arr.join(words, " ")}`], "\n");
+}
+
 const fakeClaude: Effect.Effect<FakeClaude, never, Files | Scope.Scope> = Effect.gen(function* makeFakeClaude() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const claude = yield* installed;
+  const main = yield* path.fromFileUrl(COOKOUT);
   const { folder } = claude;
   yield* killedAtTheEnd(path.join(folder, "pids"));
   const text = Effect.orElseSucceed(fs.readFileString(path.join(folder, "claude.log")), () => "");
@@ -125,6 +154,8 @@ const fakeClaude: Effect.Effect<FakeClaude, never, Files | Scope.Scope> = Effect
     kill: (pid: number) => Effect.sync(() => process.kill(pid, "SIGKILL")),
     lines,
     mark: (name: Mark) => Effect.orDie(fs.writeFileString(path.join(folder, name), "")),
+    runsFirst: (command: FirstCommand) =>
+      Effect.orDie(fs.writeFileString(path.join(folder, "first-command"), scriptOf(command, main))),
     until: untilIn(lines),
   };
 }).pipe(Effect.orDie);
