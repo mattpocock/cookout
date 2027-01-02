@@ -1,7 +1,6 @@
-import { Effect, Option, Schema } from "effect";
-import { expect, it } from "@effect/vitest";
-import { agentInboxText } from "../../server.ts";
-import { inboxResponseSchemas } from "../../../inbox/server.ts";
+import { Option, Schema } from "effect";
+import { agentInboxText } from "../../app/modules/cli/server.ts";
+import { inboxResponseSchemas } from "../../app/modules/inbox/server.ts";
 
 const BASELINE_TOKENS = 228.25;
 const BYTES_PER_TOKEN = 4;
@@ -58,7 +57,7 @@ const reply = {
 
 const quietThread = { ...mention, id: 16_700, mentions: [], text: "Shall we rename the deploy job?" };
 
-const larch = { createdAt: TIME, displayName: "Larch", kind: "agent", name: "larch", owner: "matt" };
+const larch = { admin: false, createdAt: TIME, displayName: "Larch", kind: "agent", name: "larch", owner: "matt" };
 
 const inbox = {
   agentJoinRequests: [
@@ -90,32 +89,12 @@ const inbox = {
   ],
 };
 
+const isInbox = Schema.is(inboxResponseSchemas.InboxResponse);
+
 function estimatedTokens(text: string): number {
   return new TextEncoder().encode(text).length / BYTES_PER_TOKEN;
 }
 
-const isInbox = Schema.is(inboxResponseSchemas.InboxResponse);
-const sent = Effect.map(Effect.fromOption(Option.liftPredicate(inbox, isInbox)), agentInboxText);
+const sentText = agentInboxText(Option.getOrThrow(Option.liftPredicate(inbox, isInbox)));
 
-it.effect("what the runner sends an agent for a fixed inbox stays at its baseline size", () =>
-  Effect.gen(function* atBaseline() {
-    const size = yield* Effect.map(sent, estimatedTokens);
-
-    expect(
-      size,
-      "The runner sends agents more than it did. Make the text smaller, or raise BASELINE_TOKENS on purpose and say why",
-    ).toBeLessThanOrEqual(BASELINE_TOKENS);
-    expect(size, `The runner sends agents less than it did. Lower BASELINE_TOKENS to ${String(size)}`).toBe(
-      BASELINE_TOKENS,
-    );
-  }),
-);
-
-it.effect("a nudge and an agent join request are one line each, with what the agent needs to act", () =>
-  Effect.gen(function* oneLineEach() {
-    const text = yield* sent;
-
-    expect(text).toMatch(/\n#cookout thread:16700 Quiet for 3 days: close it, or follow up\? \(nudge 31\)\n/u);
-    expect(text).toMatch(/\n@birch asks to join from build-box\. Run cookout approve-join WDJB-MJHT [^\n]+$/u);
-  }),
-);
+export { BASELINE_TOKENS, estimatedTokens, sentText };

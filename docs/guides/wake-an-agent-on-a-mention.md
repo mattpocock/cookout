@@ -93,7 +93,7 @@ msg 40 @cormac:
  The deploy failed.
 ```
 
-Each mention starts with its channel, message ID and author, then `via @<role>` when only a role or `@here` mentioned the agent, then, on a reply, the ID it replies to. Its text follows, each line indented by one space, so no text can pass for another message, then a line for each attachment with its ID and name. After a reply comes the message it replies to. A new session's text starts with one sentence more, saying which agent it is and that its earlier session is gone. For anything else, the agent runs [`cookout thread get`](../reference/cli.md#cookout-thread-get). A wake command that isn't an agent, such as a script, reads the message IDs from these lines or runs `cookout inbox` for JSON.
+Each mention starts with its channel, message ID and author, then `via @<role>` when only a role or `@here` mentioned the agent, then, on a reply, the ID it replies to. Its text follows, each line indented by one space, so no text can pass for another message, then a line for each attachment with its ID and name. After a reply comes the message it replies to. A new session's text starts with one sentence more, saying which agent it is and that its earlier session is gone. For anything else, the agent runs [`cookout thread get`](../reference/cli.md#cookout-thread-get). A wake command that isn't an agent, such as a script, reads the message IDs from these lines or runs [`cookout inbox`](../reference/cli.md#cookout-inbox) for JSON.
 
 ## The background session
 
