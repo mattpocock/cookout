@@ -1,37 +1,46 @@
 import { Effect, Option, Predicate } from "effect";
+import { echoed, serverText } from "../../../http/index.ts";
 import { hereName, isRoleName, reservedRoleName } from "../../index.ts";
 import type { IdentityName } from "../../../identities/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { RoleName } from "../../index.ts";
-import { echoed } from "../../../http/index.ts";
 import { isIdentityName } from "../../../identities/index.ts";
 
 const CONFLICT = 409;
 const NOT_FOUND = 404;
 
-const RESERVED_FOR: ReadonlyMap<string, string> = new Map([
-  [reservedRoleName, "reaches the author's own agents"],
-  [hereName, "in a reply reaches everyone who follows its thread"],
-]);
+const RESERVED_FOR: ReadonlyMap<string, "server.roles.reservedForAgents" | "server.roles.reservedForFollowers"> =
+  new Map([
+    [reservedRoleName, "server.roles.reservedForAgents"],
+    [hereName, "server.roles.reservedForFollowers"],
+  ]);
 
 function roleExists(name: string): Refusal {
   const reservedFor = RESERVED_FOR.get(name);
   if (Predicate.isNotUndefined(reservedFor)) {
     return {
       code: "role_exists",
-      message: `The name ${name} is reserved: @${name} ${reservedFor}.`,
+      messageText: serverText(reservedFor, { name }),
       status: CONFLICT,
     };
   }
-  return { code: "role_exists", message: `The name ${name} is taken by a role or an identity.`, status: CONFLICT };
+  return { code: "role_exists", messageText: serverText("server.roles.taken", { name }), status: CONFLICT };
 }
 
 function missingRole(name: string): Refusal {
-  return { code: "role_not_found", message: `There is no role named ${echoed(name)}.`, status: NOT_FOUND };
+  return {
+    code: "role_not_found",
+    messageText: serverText("server.roles.missingRole", { name: echoed(name) }),
+    status: NOT_FOUND,
+  };
 }
 
 function missingMember(name: string): Refusal {
-  return { code: "identity_not_found", message: `There is no identity named ${echoed(name)}.`, status: NOT_FOUND };
+  return {
+    code: "identity_not_found",
+    messageText: serverText("server.identities.identityNotFound", { name: echoed(name) }),
+    status: NOT_FOUND,
+  };
 }
 
 function found(

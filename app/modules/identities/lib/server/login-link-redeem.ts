@@ -1,23 +1,15 @@
-import { AddressLimit, now, webSessionWhere } from "./login-support.ts";
+import { AddressLimit, linkNotFound, now, webSessionWhere } from "./login-support.ts";
 import { Effect, Predicate, Schema } from "effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import type { IdentityChanges, Secrets, SessionMade } from "./auth.ts";
 import { hashOf, issueToken, sessionMade } from "./auth.ts";
-import { loginLinkNotFound, redeemLoginLinkPath, showLoginLinkPath } from "../../../logins/index.ts";
+import { redeemLoginLinkPath, showLoginLinkPath } from "../../../logins/index.ts";
 import { IdentityResponseSchema } from "./wire.ts";
 import type { Route } from "../../../http/server.ts";
 import { Storage } from "../../../storage/server.ts";
 import { clientAddress } from "../../../http/server.ts";
 import { signedInRoute } from "./session.ts";
 import { token } from "../../index.ts";
-
-const NOT_FOUND = 404;
-
-const linkNotFound = {
-  code: loginLinkNotFound,
-  message: "There is no such login link: it was used, it expired, or it never existed. Ask an admin for a new one.",
-  status: NOT_FOUND,
-};
 
 const SentLoginLinkSchema = Schema.Struct({ secret: Schema.String });
 

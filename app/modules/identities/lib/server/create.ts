@@ -17,6 +17,7 @@ import type { StorageUnavailable } from "../../../storage/server.ts";
 import { identityKinds } from "../../index.ts";
 import { isoTimeOf } from "../../../time/server.ts";
 import { loginLinkFor } from "./login-links.ts";
+import { serverText } from "../../../http/index.ts";
 
 const humanHasNoOwner = Schema.makeFilter(
   (body: { readonly kind: IdentityKind; readonly owner?: Owner }) =>
@@ -58,39 +59,39 @@ const FORBIDDEN = 403;
 
 const agentCreatesNoHuman: Refusal = {
   code: "human_only",
-  message: "Only a human can create a human. An agent creates only agents, owned by its own owner.",
+  messageText: serverText("server.identities.agentCreatesNoHuman"),
   status: FORBIDDEN,
 };
 
 const agentCreatesForOthers: Refusal = {
   code: "admin_only",
-  message: "An agent creates agents only for its own owner. Leave out --owner, or name its owner.",
+  messageText: serverText("server.identities.agentCreatesForOthers"),
   status: FORBIDDEN,
 };
 
 const createsForOthers: Refusal = {
   code: "admin_only",
-  message: "Only an admin can create a human, or an agent owned by someone else. Leave out --owner to own it yourself.",
+  messageText: serverText("server.identities.createsForOthers"),
   status: FORBIDDEN,
 };
 
 function displayNameRequired(name: IdentityName): Refusal {
   return {
     code: "display_name_required",
-    message: `${name} would be a new agent, and a new agent needs a display name: send displayName (--display-name in the CLI).`,
+    messageText: serverText("server.identities.displayNameRequired", { name }),
     status: BAD_REQUEST,
   };
 }
 
 function identityExists(name: string): Refusal {
-  return { code: "identity_exists", message: `The name ${name} is taken.`, status: CONFLICT };
+  return { code: "identity_exists", messageText: serverText("server.identities.taken", { name }), status: CONFLICT };
 }
 
 function ownerNotHuman(owner: Owner): Refusal {
   return {
     code: "owner_not_human",
     details: { owner },
-    message: `An agent's owner is a human, and there is no human named ${owner}.`,
+    messageText: serverText("server.identities.ownerNotHuman", { owner }),
     status: BAD_REQUEST,
   };
 }
@@ -98,7 +99,7 @@ function ownerNotHuman(owner: Owner): Refusal {
 function nameNotOwned({ name }: Identity): Refusal {
   return {
     code: "name_not_owned",
-    message: `${name} is namespaced: only an agent owned by the human named before its '/' can have it.`,
+    messageText: serverText("server.identities.namespaced", { name }),
     status: BAD_REQUEST,
   };
 }

@@ -1,6 +1,6 @@
 import type { CookoutClient, Identity, Refusal } from "../../sdk/index.ts";
 import type { Identities } from "./identities-slice.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type SessionState =
   | { readonly status: "checking" }

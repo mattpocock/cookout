@@ -1,7 +1,7 @@
 import type { IdentityName, Refusal } from "../../sdk/index.ts";
 import { avatarLimits } from "../../avatars/index.ts";
 import { listenersOf } from "./listeners.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 import { textOf } from "../../text/index.ts";
 
 const BYTES_IN_A_MEGABYTE = 1_000_000;

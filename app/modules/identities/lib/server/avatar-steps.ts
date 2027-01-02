@@ -16,6 +16,7 @@ import type { StorageUnavailable } from "../../../storage/server.ts";
 import { detectImage } from "../../../attachments/server.ts";
 import { identityNotFound } from "./routes.ts";
 import { ownsAgent } from "./auth.ts";
+import { serverText } from "../../../http/index.ts";
 
 type StepNeeds = Storage | AssetStore | Secrets;
 
@@ -28,18 +29,22 @@ const tooLarge: Refusal = { ...avatarTooLargeRefusal, status: TOO_LARGE };
 const notPng: Refusal = { ...avatarNotPngRefusal, status: BAD_REQUEST };
 const wrongSize: Refusal = { ...avatarWrongSizeRefusal, status: BAD_REQUEST };
 
-const avatarNotFound: Refusal = { code: "avatar_not_found", message: "No avatar has that ID.", status: NOT_FOUND };
+const avatarNotFound: Refusal = {
+  code: "avatar_not_found",
+  messageText: serverText("server.identities.avatarNotFound"),
+  status: NOT_FOUND,
+};
 
 const partMissing: Refusal = {
   code: "invalid_request",
-  message: `Send the avatar as multipart/form-data with one \`${avatarPartName}\` file part.`,
+  messageText: serverText("server.identities.partMissing", { part: avatarPartName }),
   status: BAD_REQUEST,
 };
 
 function notOwner(name: IdentityName): Refusal {
   return {
     code: "not_owner",
-    message: `Only ${name} itself or, for an agent, the human who owns it can set its avatar.`,
+    messageText: serverText("server.identities.avatarNotOwner", { name }),
     status: FORBIDDEN,
   };
 }

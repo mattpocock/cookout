@@ -1,7 +1,7 @@
 import type { CookoutClient, Identity, IdentityName, Refusal } from "../../sdk/index.ts";
 import { createListeners } from "./listeners.ts";
 import { loginLinkNotFound } from "../../logins/index.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 import { token } from "../../identities/index.ts";
 
 interface Asking {

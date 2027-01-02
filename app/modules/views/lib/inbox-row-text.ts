@@ -1,8 +1,8 @@
+import { rowText, textOf } from "../../text/index.ts";
 import type { InboxItem } from "../../sdk/index.ts";
 import type { UnreadWhy } from "../../unread/index.ts";
 import { plainTextOf } from "./markdown-plain-text.ts";
 import { reactionSymbols } from "../../messages/index.ts";
-import { textOf } from "../../text/index.ts";
 
 const CONTEXT_LENGTH = 70;
 const START = 0;
@@ -46,11 +46,11 @@ const WHY_TEXT = {
 } as const;
 
 function reactedText({ newReactions = [] }: InboxItem): string {
-  return newReactions
-    .map((reaction) =>
+  return rowText(
+    newReactions.map((reaction) =>
       textOf("inboxRowText.reacted", { name: reaction.identity, symbol: reactionSymbols[reaction.reaction] }),
-    )
-    .join(", ");
+    ),
+  );
 }
 
 interface WhyOf {

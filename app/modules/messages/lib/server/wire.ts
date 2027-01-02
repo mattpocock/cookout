@@ -24,10 +24,10 @@ import {
   plainNamePattern,
 } from "../../../identities/index.ts";
 import { isMessageId, messageTextLength, pageSize, reactionNames, shownRepliers } from "../../index.ts";
+import { matchesWire, ruleMessage } from "../../../http/index.ts";
 import type { Attachment } from "../../../attachments/index.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
 import { isScheduledMessageId } from "../../../scheduled-messages/index.ts";
-import { matchesWire } from "../../../http/index.ts";
 
 const NO_REPLIES = 0;
 const LOWEST_ID = 1;
@@ -62,8 +62,8 @@ const LOWEST_TITLE_LENGTH = 1;
 const LONGEST_TITLE_LENGTH = 100;
 const ONE_LINE = /^[^\r\n]*$/u;
 const titleRules = [
-  Schema.isMaxLength(LONGEST_TITLE_LENGTH, { message: "Use at most 100 characters." }),
-  Schema.isPattern(ONE_LINE, { message: "Keep the title on one line." }),
+  Schema.isMaxLength(LONGEST_TITLE_LENGTH, { message: ruleMessage("server.messages.titleLength") }),
+  Schema.isPattern(ONE_LINE, { message: ruleMessage("server.messages.titleOneLine") }),
 ] as const;
 const ThreadTitleSchema = Schema.String.check(
   Schema.isTrimmed(),

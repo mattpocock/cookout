@@ -16,6 +16,7 @@ import { expect, it } from "@effect/vitest";
 import type { MessageId } from "../../../sdk/index.ts";
 import type { Scope } from "effect";
 import { TestClock } from "effect/testing";
+import packageJson from "../../../../../package.json" with { type: "json" };
 
 type Needs = CommandLineNeeds | TestCookout | Scope.Scope;
 
@@ -64,7 +65,15 @@ const brigidMidRun: Effect.Effect<MidRun, never, Needs> = Effect.gen(function* f
   return { first, on, release: Effect.orDie(fs.writeFileString(files.release, "go")), runner };
 });
 
-function updatingMidRun(installed: boolean): Effect.Effect<Updating, never, Needs> {
+interface Given {
+  readonly installed?: boolean;
+  readonly stdoutTerminal?: boolean;
+}
+
+function updatingMidRun({
+  installed = false,
+  stdoutTerminal = false,
+}: Given = {}): Effect.Effect<Updating, never, Needs> {
   return Effect.gen(function* updateWhileRunning() {
     const midRun = yield* brigidMidRun;
     const host = yield* serviceHost({ installedWithNpm: true, osRelease: "6.8.0-45-generic\n", platform: "linux" });
@@ -77,6 +86,7 @@ function updatingMidRun(installed: boolean): Effect.Effect<Updating, never, Need
         args: ["update"],
         env: { ...host.env, COOKOUT_STATE_DIR: midRun.on.folder, NPM_CONFIG_REGISTRY: registry },
         runnerHost: host.host,
+        stdoutTerminal,
       }),
     );
     yield* untilRunnerEvents({ agent: BRIGID, on: midRun.on, type: "runner-stop" });
@@ -94,7 +104,7 @@ function untilWakeRun(runner: StartedRunner): Effect.Effect<readonly unknown[]> 
 
 it.effect("update restarts a running runner after its wake run ends in time, on the old version", () =>
   Effect.gen(function* inTime() {
-    const { midRun, updating } = yield* updatingMidRun(false);
+    const { midRun, updating } = yield* updatingMidRun();
     yield* midRun.release;
     const result = yield* Fiber.join(updating);
     yield* untilRunnerEvents({ agent: BRIGID, count: TWO, on: midRun.on, type: "runner-start" });
@@ -115,7 +125,7 @@ it.effect("update restarts a running runner after its wake run ends in time, on 
 
 it.effect("update stops a wake run still going after 15 minutes, and its mention wakes after the restart", () =>
   Effect.gen(function* atDeadline() {
-    const { midRun, updating } = yield* updatingMidRun(false);
+    const { midRun, updating } = yield* updatingMidRun();
     yield* TestClock.adjust("15 minutes");
     const result = yield* Fiber.join(updating);
     yield* untilRunnerEvents({ agent: BRIGID, count: TWO, on: midRun.on, type: "runner-start" });
@@ -137,7 +147,7 @@ it.effect("update stops a wake run still going after 15 minutes, and its mention
 
 it.effect("update drains an installed runner, then restarts it through the service manager", () =>
   Effect.gen(function* installedRunner() {
-    const { calls, midRun, updating } = yield* updatingMidRun(true);
+    const { calls, midRun, updating } = yield* updatingMidRun({ installed: true });
     yield* midRun.release;
     const result = yield* Fiber.join(updating);
     const ran = yield* calls;
@@ -165,5 +175,32 @@ it.effect("update with no runner running says so and restarts nothing", () =>
       exitCode: EXIT_SUCCESS,
       stdoutJson: { runner: "not_running", stoppedAtDeadline: [], updated: true, waitedFor: [] },
     });
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("in a terminal, update names the wake run it waited for, then says it restarted the runner", () =>
+  Effect.gen(function* waitedText() {
+    const { midRun, updating } = yield* updatingMidRun({ stdoutTerminal: true });
+    yield* midRun.release;
+    const { stdout } = yield* Fiber.join(updating);
+
+    expect(stdout).toBe(
+      `Updated cookout from ${packageJson.version} to ${NEWER}.\n` +
+        `Waited for brigid's wake run (messages ${String(midRun.first)}).\nRestarted the runner.`,
+    );
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("in a terminal, update names the wake run it stopped after 15 minutes", () =>
+  Effect.gen(function* stoppedText() {
+    const { midRun, updating } = yield* updatingMidRun({ stdoutTerminal: true });
+    yield* TestClock.adjust("15 minutes");
+    const { stdout } = yield* Fiber.join(updating);
+    yield* midRun.release;
+
+    expect(stdout).toBe(
+      `Updated cookout from ${packageJson.version} to ${NEWER}.\n` +
+        `Stopped brigid's wake run (messages ${String(midRun.first)}).\nRestarted the runner.`,
+    );
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

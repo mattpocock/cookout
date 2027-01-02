@@ -97,6 +97,7 @@ it.effect.each(["bytes=10-", "bytes=10-20", "bytes=-0"])(
         error: {
           code: "range_not_satisfiable",
           message: "The attachment has no bytes in that range: it holds 10.",
+          messageText: { key: "server.attachments.rangeNotSatisfiable", values: { size: 10 } },
         },
       });
     }).pipe(Effect.provide(testCookout())),

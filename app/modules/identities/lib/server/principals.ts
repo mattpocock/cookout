@@ -10,23 +10,23 @@ import type { MessageId } from "../../../messages/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import { isoTimeOf } from "../../../time/server.ts";
 import { loginExpired } from "../../../logins/index.ts";
+import { serverText } from "../../../http/index.ts";
 
 const tokenUnknown: Refusal = {
   code: "token_unknown",
-  message:
-    "This token is not known to this cookout. A person's Identity token no longer works: a person logs in with Approve from another device, or `cookout login`, and a script runs as an agent, with an agent key: make one with `cookout agent-key create <agent> <key-name>`.",
+  messageText: serverText("server.identities.tokenUnknown"),
   status: 401,
 };
 
 const tokenExpired: Refusal = {
   code: "token_expired",
-  message: "This command token expired 24 h after its call.",
+  messageText: serverText("server.identities.tokenExpired"),
   status: 401,
 };
 
 const loginExpiredRefusal: Refusal = {
   code: loginExpired,
-  message: "This login ended after 90 days unused. Log in again.",
+  messageText: serverText("server.identities.loginExpiredRefusal"),
   status: 401,
 };
 
@@ -94,7 +94,7 @@ function webhookCommandTokenPrincipal(lookup: LoginLookup) {
 
 const agentKeyExpiredRefusal: Refusal = {
   code: "agent_key_expired",
-  message: "This agent key passed its expiry. Ask the agent's owner for a new one: cookout agent-key create.",
+  messageText: serverText("server.identities.agentKeyExpiredRefusal"),
   status: 401,
 };
 

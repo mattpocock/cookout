@@ -1,6 +1,7 @@
 import { Effect, Option, Predicate } from "effect";
 import type { Refusal } from "../../../http/index.ts";
 import { allowLocalTriggers } from "../../../config/server.ts";
+import { serverText } from "../../../http/index.ts";
 import { triggerUrlInvalid } from "../../index.ts";
 
 const BAD_REQUEST = 400;
@@ -8,7 +9,7 @@ const LOCAL_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1", "[::
 
 const urlInvalid: Refusal = {
   code: triggerUrlInvalid,
-  message: "A trigger URL must be an https URL.",
+  messageText: serverText("server.triggers.urlInvalid"),
   status: BAD_REQUEST,
 };
 

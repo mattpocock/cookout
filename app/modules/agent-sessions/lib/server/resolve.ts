@@ -15,6 +15,7 @@ import {
 import type { Refusal } from "../../../http/index.ts";
 import { isIdentityName } from "../../../identities/index.ts";
 import { isoTimeOf } from "../../../time/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 type Fails<Value> = Effect.Effect<Value, Refusal | StorageUnavailable>;
 
@@ -51,7 +52,11 @@ const CONFLICT = 409;
 function createRefusals(name: IdentityName): Readonly<Record<Exclude<CreateResult, "created">, Refusal>> {
   return {
     name_not_owned: joinNotOwned(name),
-    name_taken: { code: "identity_exists", message: `The name ${name} is taken.`, status: CONFLICT },
+    name_taken: {
+      code: "identity_exists",
+      messageText: serverText("server.identities.taken", { name }),
+      status: CONFLICT,
+    },
     owner_not_human: joinNotOwned(name),
   };
 }

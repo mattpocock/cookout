@@ -3,6 +3,7 @@ import type { At, BookState, Connection, Reach } from "./book.ts";
 import type { LiveConnectionId, Presence } from "../../index.ts";
 import { heldAs, heldBy, presenceIn } from "./book.ts";
 import type { TriggerResult } from "../../../triggers/index.ts";
+import { withErrorText } from "../../../triggers/no-answer.ts";
 
 type WakeRunSaid = { readonly running: true } | { readonly running: false; readonly failed?: TriggerResult };
 
@@ -25,7 +26,10 @@ function withReach({ identity, reach, state }: Reaching): BookState {
 }
 
 function failedResult(reach: Reach): Option.Option<NonNullable<Reach["lastResult"]>> {
-  return Option.filter(Option.fromUndefinedOr(reach.lastResult), ({ ok }) => !ok);
+  return Option.map(
+    Option.filter(Option.fromUndefinedOr(reach.lastResult), ({ ok }) => !ok),
+    withErrorText,
+  );
 }
 
 function runnerWhile(running: boolean): Connection["runner"] {

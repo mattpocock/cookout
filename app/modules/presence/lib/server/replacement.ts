@@ -2,6 +2,7 @@ import { Effect, Stream, SubscriptionRef } from "effect";
 import type { Identity, IdentityName } from "../../../identities/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Scope } from "effect";
+import { serverText } from "../../../http/index.ts";
 import { watchReplaced } from "../../index.ts";
 
 interface LiveConnection {
@@ -24,7 +25,7 @@ const NEVER_REPLACED: LiveConnection = { replaced: Effect.never };
 
 const watchReplacedRefusal: Refusal = {
   code: watchReplaced,
-  message: "replaced by another watch",
+  messageText: serverText("server.presence.watchReplaced"),
   status: CONFLICT,
 };
 
