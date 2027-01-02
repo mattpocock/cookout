@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, String as Str } from "effect";
+import { Array as Arr, Effect, Schedule, String as Str } from "effect";
 import {
   answer,
   backgroundAgent,
@@ -15,11 +15,11 @@ import type { MessageId } from "../../../messages/index.ts";
 import { TestClock } from "effect/testing";
 
 const BRIGID = "brigid";
-const TWO = 2;
+const POLL = Schedule.spaced("20 millis");
 
 interface Case {
   readonly how: string;
-  readonly mark: "deaf" | "nameless";
+  readonly mark: "deaf" | "nameless" | "unpromptable" | "unstoppable-idle";
   readonly resume: string;
   readonly says: string;
 }
@@ -30,6 +30,14 @@ function refusedMention({ claude, on }: BackgroundAgent, mark: Case["mark"]): Ef
     yield* claude.until("deaf");
     return yield* mention({ ada: on.ada, text: "@brigid are you stuck?" });
   });
+}
+
+function firstReply({ on }: BackgroundAgent, id: MessageId): Effect.Effect<string> {
+  const polled = Effect.repeat(repliesTo({ ada: on.ada, id }), {
+    schedule: POLL,
+    until: Arr.isReadonlyArrayNonEmpty,
+  });
+  return TestClock.withLive(Effect.map(polled, ([first = ""]) => first));
 }
 
 const cases: readonly Case[] = [
@@ -45,6 +53,18 @@ const cases: readonly Case[] = [
     resume: "--resume",
     says: "couldn't find the session ID Claude Code gave it",
   },
+  {
+    how: "isn't replaced by a fresh one that won't stop to take the mention",
+    mark: "unstoppable-idle",
+    resume: "--resume",
+    says: "couldn't stop it to give it the mentions waiting for me",
+  },
+  {
+    how: "isn't replaced by a fresh one that won't take the mention",
+    mark: "unpromptable",
+    resume: "--resume",
+    says: "My wake run exited 1.",
+  },
 ];
 
 it.effect.each(cases)("a stuck session $how: it stays Unreachable, saying why", ({ mark, resume, says }: Case) =>
@@ -54,9 +74,8 @@ it.effect.each(cases)("a stuck session $how: it stays Unreachable, saying why", 
     const id = yield* Effect.andThen(wokenOnce(live), refusedMention(live, mark));
     yield* untilEventsNow({ live, type: "live-retry" });
     yield* TestClock.adjust("60 seconds");
-    yield* untilEventsNow({ count: TWO, live, type: "exit" });
+    const first = yield* firstReply(live, id);
     const { presence } = yield* answer(() => live.on.ada.client.presence());
-    const [first = ""] = yield* repliesTo({ ada: live.on.ada, id });
 
     expect(first).toContain(says);
     expect(Arr.filter(presence, ({ identity }) => identity === BRIGID)).toMatchObject([{ online: false }]);

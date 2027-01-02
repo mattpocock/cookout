@@ -14,7 +14,7 @@ interface Woken {
   readonly background: Option.Option<BackgroundSessions>;
   readonly items: readonly InboxItem[];
   readonly place: RunPlace;
-  readonly preface: string;
+  readonly promptOf: (inbox: string) => string;
   readonly recovery: Option.Option<Recovery>;
   readonly refusedAsBusy: (output: string) => boolean;
   readonly registration: Registration;
@@ -69,17 +69,18 @@ function argvOf(woken: Woken): Effect.Effect<WakeCommand, never, LiveDeliveryNee
 }
 
 function commandOf(woken: Woken): Effect.Effect<ChildProcess.Command, never, LiveDeliveryNeeds> {
-  const { items, preface, registration } = woken;
+  const { items, promptOf, registration } = woken;
   return Effect.gen(function* makeWakeCommand() {
     const env = yield* runEnvironment(woken);
     const line = yield* Effect.orDie(encodeLine({ items }));
     const [command, ...args] = yield* argvOf(woken);
+    const prompt = Stream.make(promptOf(`${line}\n`));
     return ChildProcess.make(command, args, {
       cwd: registration.directory,
       env,
       extendEnv: false,
       forceKillAfter: FORCE_KILL_AFTER,
-      stdin: { stream: Stream.encodeText(Stream.make(`${preface}${line}\n`)) },
+      stdin: { stream: Stream.encodeText(prompt) },
     });
   });
 }
