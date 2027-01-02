@@ -11,6 +11,7 @@ type Published = Readonly<Record<string, string>> | { readonly failing: true };
 interface ReleaseRegistryFakeService {
   readonly publish: (track: ReleaseTrack, version: string) => Effect.Effect<void>;
   readonly fail: Effect.Effect<void>;
+  readonly failUpdates: (reason: ServerText) => Effect.Effect<void>;
   readonly reads: Effect.Effect<number>;
   readonly install: (version: string) => Effect.Effect<void>;
   readonly running: Effect.Effect<Context.Context<never>>;
@@ -22,9 +23,7 @@ class ReleaseRegistryFake extends Context.Service<ReleaseRegistryFake, ReleaseRe
   "@ai-hero/cookout/testing/lib/server/release-registry/ReleaseRegistryFake",
 ) {}
 
-const UNREACHABLE = serverText("server.releases.notStarted", {
-  reason: "the test's registry has nothing published",
-});
+const UNREACHABLE = serverText("server.releases.registryUnreachable");
 const NO_READS = 0;
 const A_READ = 1;
 const FAILING: Published = { failing: true };
@@ -41,6 +40,7 @@ const fakeFrom = Effect.fnUntraced(function* startReleaseRegistryFake(running: s
   const reads = yield* Ref.make(NO_READS);
   const installed = yield* Ref.make(running);
   const started = yield* Ref.make<readonly string[]>([]);
+  const refusedStart = yield* Ref.make(Option.none<ServerText>());
   const failure = yield* Ref.make(Option.none<FailedUpdate>());
   const registry = ReleaseRegistry.of({
     trackVersion: (track) =>
@@ -51,6 +51,7 @@ const fakeFrom = Effect.fnUntraced(function* startReleaseRegistryFake(running: s
   });
   const fake = ReleaseRegistryFake.of({
     fail: Ref.set(published, FAILING),
+    failUpdates: (reason) => Ref.set(refusedStart, Option.some(reason)),
     install: (version) => Ref.set(installed, version),
     leaveFailure: (failed) => Ref.set(failure, Option.some(failed)),
     publish: (track, version) => Ref.update(published, (tracks) => ({ ...tracks, [track]: version })),
@@ -59,7 +60,11 @@ const fakeFrom = Effect.fnUntraced(function* startReleaseRegistryFake(running: s
     updatesStarted: Ref.get(started),
   });
   const updates = BoardUpdates.of({
-    start: (version) => Ref.update(started, Arr.append(version)),
+    start: (version) =>
+      Effect.flatMap(
+        Ref.get(refusedStart),
+        Option.match({ onNone: () => Ref.update(started, Arr.append(version)), onSome: Effect.fail }),
+      ),
     takeFailure: Ref.getAndSet(failure, Option.none()),
   });
   return Context.make(ReleaseRegistry, registry).pipe(

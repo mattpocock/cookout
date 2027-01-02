@@ -2,9 +2,9 @@
  * The `cookout` command tree. `board start` starts the server and `board setup-link` and `board login-link <name>` work on
  * the server's own store, with no running server or session (mattpocock/cookout#913); every other verb
  * calls the server through the SDK. `watch` prints one stdout line per new
- * inbox item, and everything else on stderr. Answers are JSON on stdout; refusals are
- * `{ error: { code, message } }` on stderr with exit code 1, or, on a terminal outside a harness session and without
- * `--json`, `Error: <message> (<code>)` (ADR 0196). `Secrets` comes
+ * inbox item, and everything else on stderr. Answers are JSON on stdout and refusals are
+ * `{ error: { code, message } }` on stderr with exit code 1; on a terminal outside a harness session and without
+ * `--json`, every answer prints as text and a refusal as `Error: <message> (<code>)` (ADR 0196). `Secrets` comes
  * from the caller: `board start` issues tokens with it, and `join`
  * names its agent session state file with it.
  *

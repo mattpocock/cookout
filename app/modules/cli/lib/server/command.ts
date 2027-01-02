@@ -1,6 +1,7 @@
 import { Argument, Command, Flag } from "effect/cli";
 import { Option, Schema } from "effect";
-import { answer, stillJson } from "./output.ts";
+import { calledText, commandsText, withSecretText } from "./webhook-command-texts.ts";
+import { answer } from "./output.ts";
 
 const NOTHING = {};
 
@@ -28,7 +29,10 @@ const webhookCommandAddVerb = Command.make(
       onNone: () => NOTHING,
       onSome: (value) => ({ description: value }),
     });
-    return answer({ call: (client) => client.addCommand({ name, schema, url, ...withDescription }), text: stillJson });
+    return answer({
+      call: (client) => client.addCommand({ name, schema, url, ...withDescription }),
+      text: withSecretText("Registered"),
+    });
   },
 ).pipe(
   Command.withDescription(
@@ -40,7 +44,8 @@ const webhookCommandAddVerb = Command.make(
 const webhookCommandRotateVerb = Command.make(
   "rotate",
   { name: Argument.String("name").pipe(Argument.withDescription("The Webhook command whose secret to rotate.")) },
-  ({ name }) => answer({ call: (client) => client.rotateCommandSecret(name), text: stillJson }),
+  ({ name }) =>
+    answer({ call: (client) => client.rotateCommandSecret(name), text: withSecretText("Rotated the secret of") }),
 ).pipe(
   Command.withDescription(
     "Rotate a Webhook command's secret (admin only). The new secret is shown this once, and the old one signs no delivery " +
@@ -49,7 +54,7 @@ const webhookCommandRotateVerb = Command.make(
 );
 
 const webhookCommandListVerb = Command.make("list", {}, () =>
-  answer({ call: (client) => client.listCommands(), text: stillJson }),
+  answer({ call: (client) => client.listCommands(), text: commandsText }),
 ).pipe(Command.withDescription("List every Webhook command, by name, without its secret."));
 
 const webhookCommandCallVerb = Command.make(
@@ -63,7 +68,7 @@ const webhookCommandCallVerb = Command.make(
     name: Argument.String("name").pipe(Argument.withDescription("The Webhook command to call.")),
   },
   ({ channel, data, name }) =>
-    answer({ call: (client) => client.callCommand(name, { channel, data }), text: stillJson }),
+    answer({ call: (client) => client.callCommand(name, { channel, data }), text: calledText }),
 ).pipe(
   Command.withDescription(
     "Call a Webhook command. Data that breaks its schema is refused with the schema errors and nothing is posted. " +

@@ -76,7 +76,11 @@ function breaksOn(fs: FileSystem.FileSystem, file: string): (version: string) =>
 
 function updated(
   on: ServiceHost,
-  { args = [], board }: { readonly args?: readonly string[]; readonly board: BoardOptions },
+  {
+    args = [],
+    board,
+    stdoutTerminal = false,
+  }: { readonly args?: readonly string[]; readonly board: BoardOptions; readonly stdoutTerminal?: boolean },
 ): Effect.Effect<Updated, never, CommandLineNeeds | Scope.Scope> {
   return Effect.gen(function* updateBoard() {
     const answering = yield* fakeBoard({ ...board, on });
@@ -84,6 +88,7 @@ function updated(
       args: ["board", "update", "--port", String(answering.port), ...args],
       env: on.env,
       runnerHost: on.host,
+      stdoutTerminal,
     });
     const result = yield* pastHealthWait({ board: answering, run });
     const calls = yield* on.calls;
@@ -213,5 +218,19 @@ it.effect("with no home or state folder to find the board in, the update doesn't
     });
 
     expect(result).toMatchObject({ exitCode: EXIT_FAILURE, stderrJson: { error: { code: "update_not_started" } } });
+  }).pipe(Effect.provide(commandLineServices)),
+);
+
+it.effect("board update prints what it updated, or that it is up to date, in a terminal", () =>
+  Effect.gen(function* updateTexts() {
+    const on = yield* boardHost;
+    const given = { board: { runs: RUNNING }, stdoutTerminal: true };
+    const current = yield* updated(on, { ...given, args: ["--version", RUNNING] });
+    const newer = yield* updated(on, { ...given, args: ["--version", NEWER] });
+
+    expect([current.result.stdout, newer.result.stdout]).toStrictEqual([
+      `The board is already up to date, on ${RUNNING}.`,
+      `Updated the board from ${RUNNING} to ${NEWER}. Its database from before is in ${databaseOf(on)}.backup.`,
+    ]);
   }).pipe(Effect.provide(commandLineServices)),
 );

@@ -1,10 +1,11 @@
 import { Argument, Command, Flag } from "effect/cli";
 import { Array as Arr, Effect, Option } from "effect";
-import { answered, printAnswer, printLine, printLines, printText, refused, stillJson } from "./output.ts";
+import { ResultFormat, answered, printAnswer, printLines, printText, refused } from "./output.ts";
 import { registerHere, unregister } from "./registrations.ts";
-import { runnerStatus, statusLines } from "./runner-state.ts";
+import { runnerStatus, statusText } from "./runner-state.ts";
 import type { Redelivered } from "./runner-socket.ts";
 import { SESSION_ID_PLACEHOLDER } from "./default-wake-command.ts";
+import { eventsText } from "./runner-texts.ts";
 import { redeliverVia } from "./runner-socket.ts";
 import { runnerEvents } from "./runner-log.ts";
 
@@ -18,7 +19,7 @@ const wakeCommandArgument = Argument.String("wake-command").pipe(
 );
 
 const registerCommand = Command.make("register", { wake: wakeCommandArgument }, ({ wake }) =>
-  answered({ effect: registerHere(wake), text: stillJson }),
+  answered({ effect: registerHere(wake), text: ({ agent }) => `Registered ${agent}.` }),
 ).pipe(
   Command.withDescription(
     "Register this joined harness session with the runner: cookout runner register, or cookout runner register -- " +
@@ -34,7 +35,7 @@ const agentArgument = Argument.String("agent").pipe(
 );
 
 const unregisterCommand = Command.make("unregister", { agent: agentArgument }, ({ agent }) =>
-  answered({ effect: unregister(agent), text: stillJson }),
+  answered({ effect: unregister(agent), text: ({ unregistered }) => `Unregistered ${unregistered}.` }),
 ).pipe(
   Command.withDescription(
     "Delete the agent's registration: a running runner closes that agent's live connection and starts no more " +
@@ -48,9 +49,9 @@ const jsonFlag = Flag.Boolean("json").pipe(Flag.withDefault(false), Flag.withDes
 function printStatus(json: boolean) {
   return (status: Effect.Success<typeof runnerStatus>): Effect.Effect<void> => {
     if (json) {
-      return printAnswer({ text: stillJson, value: status });
+      return Effect.provideService(printAnswer({ text: statusText, value: status }), ResultFormat, "json");
     }
-    return Effect.forEach(statusLines(status), printText, { concurrency: 1, discard: true });
+    return printText(statusText(status));
   };
 }
 
@@ -80,14 +81,11 @@ const logsCommand = Command.make("logs", { agent: logsAgentArgument }, ({ agent 
     const shown = Arr.filter(events, (event) =>
       Option.match(agent, { onNone: () => true, onSome: (name) => event.agent === name }),
     );
-    yield* Effect.forEach(shown, (event) => printLine({ line: event, text: stillJson }), {
-      concurrency: 1,
-      discard: true,
-    });
+    yield* printLines({ lines: shown, text: eventsText });
   }),
 ).pipe(
   Command.withDescription(
-    "Print the runner's event log, one JSON line per event, oldest first: runner-start, connect, mention, " +
+    "Print the runner's event log, one line per event (JSON unless a person reads it in a terminal), oldest first: runner-start, connect, mention, " +
       "delivered-live and fell-back (with its reason, each naming the harness it came from), woken, wake-run-start (naming the run's output file), exit (with " +
       "reason memory-cap when the run's memory cap stopped it), wake-failed, wake-run-memory-uncapped (with why runs " +
       "go uncapped), wake-command-switched (naming the folder Claude Code must trust), session-file-moved (with the Claude Code session file from an earlier boot and where it was moved to), live-retry, session-unreachable, session-stopped, session-stop-failed, resume-failed, session-started-fresh, recovered and not-recovered (the steps of recovering a session that refuses mentions), skip, stand-down, unregister, refusal and runner-stop (with its stage: requested, drained or " +

@@ -2,7 +2,7 @@ import { Argument, Command, Flag } from "effect/cli";
 import type { AttachmentBytes, AttachmentId, NewAttachment } from "../../../sdk/index.ts";
 import { Effect, FileSystem, Option, Path, String as Str } from "effect";
 import { attachmentLimits, isAttachmentId } from "../../../attachments/index.ts";
-import { printStillJsonLine, refused } from "./output.ts";
+import { printLine, refused } from "./output.ts";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
 import type { MessageResponse } from "../../../messages/index.ts";
@@ -104,7 +104,19 @@ function targetFor(chosen: string, named: string): Local<string> {
   });
 }
 
-function saved({ attachmentId, force, output, read }: Download): Local<Readonly<Record<string, unknown>>> {
+interface Saved {
+  readonly contentType: string;
+  readonly id: AttachmentId;
+  readonly name: string;
+  readonly path: string;
+  readonly size: number;
+}
+
+function savedText({ name, path, size }: Saved): string {
+  return `Saved ${name} (${String(size)} bytes) to ${path}.`;
+}
+
+function saved({ attachmentId, force, output, read }: Download): Local<Saved> {
   return Effect.gen(function* saveAsset() {
     const fs = yield* FileSystem.FileSystem;
     const named = safeName(read.name, attachmentId);
@@ -125,7 +137,7 @@ function saved({ attachmentId, force, output, read }: Download): Local<Readonly<
   });
 }
 
-function download({ attachment, force, output }: AssetGetFlags): Local<Readonly<Record<string, unknown>>> {
+function download({ attachment, force, output }: AssetGetFlags): Local<Saved> {
   if (!isAttachmentId(attachment)) {
     return Effect.fail(usage(`${attachment} is not an attachment ID.`));
   }
@@ -152,7 +164,7 @@ const assetGetCommand = Command.make(
   (flags) =>
     Effect.matchEffect(download(flags), {
       onFailure: refused,
-      onSuccess: printStillJsonLine,
+      onSuccess: (line) => printLine({ line, text: savedText }),
     }),
 ).pipe(Command.withDescription("Download an attachment to a file, and print where it went. Never to stdout."));
 

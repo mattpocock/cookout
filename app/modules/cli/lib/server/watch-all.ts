@@ -2,12 +2,12 @@ import type { CallFailure, ClientWithAgentSessionState } from "./adapters/sdk.ts
 import { Effect, Option, String as Str, Stream, pipe } from "effect";
 import { printLine, textLine } from "./watch-lines.ts";
 import { quietly, sayWatching, source, start, whileUnavailable } from "./watch-connection.ts";
-import type { Format } from "./watch-lines.ts";
 import type { Heard } from "./watch-heard.ts";
+import type { OutputFormat } from "./output.ts";
 import type { StopCondition } from "./watch-stages.ts";
 import { callClient } from "./adapters/sdk.ts";
 import { isWatched } from "./watch-heard.ts";
-import { jsonLine } from "./output-lines.ts";
+import { pairs } from "./text-shapes.ts";
 import { untilStopped } from "./watch-stages.ts";
 
 const SHOWN_CHARACTERS = 120;
@@ -26,30 +26,30 @@ function shown(text: string): string {
   return pipe(text, Str.replaceAll(/\s+/gu, " "), Str.takeLeft(SHOWN_CHARACTERS));
 }
 
-function restOf({ type, ...rest }: Heard): Effect.Effect<string> {
-  return Effect.map(jsonLine(rest), (data) => `${type} ${shown(data)}`);
+function restOf({ type, ...rest }: Heard): string {
+  return `${type} ${shown(pairs(rest))}`;
 }
 
-function allChannelsLine(event: Heard): Effect.Effect<string> {
+function allChannelsLine(event: Heard): string {
   if (event.type === "connected") {
     const newest = Option.match(Option.fromNullishOr(event.latestMessageId), {
       onNone: () => "no messages yet",
       onSome: (id) => `newest msg ${String(id)}`,
     });
-    return Effect.succeed(`connected, ${newest}: resync what you show`);
+    return `connected, ${newest}: resync what you show`;
   }
   if (event.type === "message") {
     const { author, channel, id, text } = event.message;
-    return Effect.succeed(`#${channel} @${author.name}: ${shown(text)} (msg ${String(id)})`);
+    return `#${channel} @${author.name}: ${shown(text)} (msg ${String(id)})`;
   }
   if (event.type === "nudge" || isWatched(event)) {
-    return Effect.succeed(textLine(event));
+    return textLine(event);
   }
   return restOf(event);
 }
 
-function printEach(format: Format): (event: Heard) => Effect.Effect<void> {
-  return (event) => Effect.flatMap(allChannelsLine(event), (text) => printLine({ format, json: event, text }));
+function printEach(format: OutputFormat): (event: Heard) => Effect.Effect<void> {
+  return (event) => printLine({ format, json: event, text: allChannelsLine(event) });
 }
 
 function asPerson(opened: ClientWithAgentSessionState): Effect.Effect<void, CallFailure> {
@@ -62,7 +62,7 @@ function asPerson(opened: ClientWithAgentSessionState): Effect.Effect<void, Call
 }
 
 interface WatchingAll {
-  readonly format: Format;
+  readonly format: OutputFormat;
   readonly stop: StopCondition;
 }
 

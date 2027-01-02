@@ -1,25 +1,19 @@
 import { Command, Flag } from "effect/cli";
 import { Effect, Option } from "effect";
-import { answered, stillJson } from "./output.ts";
+import type { LoggedOut, LogoutAnswer } from "./session-texts.ts";
 import { loginFor, removeLogin } from "./logins.ts";
-import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
 import type { CallFailure } from "./adapters/sdk.ts";
 import type { LoginNeeds } from "./login.ts";
+import { answered } from "./output.ts";
 import { boardToLogOutOf } from "./board-url.ts";
 import { logOutEverywhere } from "./login-sessions.ts";
+import { logoutText } from "./session-texts.ts";
 import { proxied } from "./login.ts";
 import { revokedOnServer } from "./browser-login.ts";
 
-interface LoggedOut {
-  readonly loggedOut: boolean;
-  readonly message?: string;
-  readonly revoked?: boolean;
-  readonly url: string;
-}
-
 const noBoard: LoggedOut = { loggedOut: false, message: "This machine has no default board to log out of.", url: "" };
 
-function logOut(flag: Option.Option<string>): Effect.Effect<LoggedOut, CallFailure, AgentSessionStateNeeds> {
+function logOut(flag: Option.Option<string>): Effect.Effect<LoggedOut, CallFailure, LoginNeeds> {
   return Effect.gen(function* forgetLogin() {
     const board = yield* boardToLogOutOf(flag);
     if (Option.isNone(board)) {
@@ -66,7 +60,7 @@ const everywhereWithUrl: CallFailure = {
   message: "--everywhere acts on the board every command uses: set COOKOUT_URL rather than --url.",
 };
 
-function logOutWith({ everywhere, url, yes }: LogoutFlags): Effect.Effect<unknown, CallFailure, LoginNeeds> {
+function logOutWith({ everywhere, url, yes }: LogoutFlags): Effect.Effect<LogoutAnswer, CallFailure, LoginNeeds> {
   if (!everywhere) {
     return logOut(url).pipe(proxied);
   }
@@ -79,7 +73,7 @@ function logOutWith({ everywhere, url, yes }: LogoutFlags): Effect.Effect<unknow
 const logoutCommand = Command.make(
   "logout",
   { everywhere: everywhereFlag, url: logoutUrlFlag, yes: yesFlag },
-  (flags) => answered({ effect: logOutWith(flags), text: stillJson }),
+  (flags) => answered({ effect: logOutWith(flags), text: logoutText }),
 ).pipe(
   Command.withDescription(
     "Remove this machine's Login for a board, and revoke it on the server if it came from a browser login. With " +

@@ -1,14 +1,14 @@
 import { Array as Arr, Duration, Effect, Option, Ref, Stream } from "effect";
 import type { CallFailure, ClientWithAgentSessionState } from "./adapters/sdk.ts";
-import { CommandFailed, refused } from "./output.ts";
+import { CommandFailed, printNote, refused } from "./output.ts";
 import type { ConnectedEvent, MessageId } from "../../../sdk/index.ts";
 import type { Heard, WatchedEvent } from "./watch-heard.ts";
 import { agentSessionExpired, agentSessionRevoked } from "../../../agent-sessions/index.ts";
-import { note, printLine } from "./watch-lines.ts";
 import { sayWatching, whileUnavailable } from "./watch-connection.ts";
-import type { Format } from "./watch-lines.ts";
+import type { OutputFormat } from "./output.ts";
 import { callClient } from "./adapters/sdk.ts";
 import { isWatched } from "./watch-heard.ts";
+import { printLine } from "./watch-lines.ts";
 import { watchReplaced } from "../../../presence/index.ts";
 
 interface StopCondition {
@@ -52,7 +52,7 @@ function unreadUpTo(opened: ClientWithAgentSessionState, latest: MessageId | nul
   );
 }
 
-function sayUnread(format: Format, { count }: Unread): Effect.Effect<void> {
+function sayUnread(format: OutputFormat, { count }: Unread): Effect.Effect<void> {
   if (count === NO_UNREAD) {
     return Effect.void;
   }
@@ -76,7 +76,7 @@ function isNewerThan(counted: Option.Option<number>, event: WatchedEvent): boole
 
 interface Counting {
   readonly opened: ClientWithAgentSessionState;
-  readonly format: Format;
+  readonly format: OutputFormat;
   readonly stop: StopCondition;
 }
 
@@ -156,11 +156,14 @@ function fatalExitCode(code: string): Option.Option<number> {
   return Option.fromNullishOr(FATAL_EXIT_CODES.get(code));
 }
 
-function stopped(format: Format): (failure: CallFailure) => Effect.Effect<never, CommandFailed> {
+function stopped(format: OutputFormat): (failure: CallFailure) => Effect.Effect<never, CommandFailed> {
   return (failure) => {
     const { code, message } = failure;
     if (code === "timeout") {
-      return Effect.andThen(note({ timeout: message }), CommandFailed.make({ code, exitCode: exitCodes.timeout }));
+      return Effect.andThen(
+        printNote({ line: { timeout: message }, text: () => message }),
+        CommandFailed.make({ code, exitCode: exitCodes.timeout }),
+      );
     }
     return Option.match(fatalExitCode(code), {
       onNone: () => refused(failure),

@@ -23,6 +23,7 @@ import {
 import { expect, it } from "@effect/vitest";
 import type { MessageId } from "../../../sdk/index.ts";
 import type { Scope } from "effect";
+import { StdoutTerminal } from "../../server.ts";
 import { TestClock } from "effect/testing";
 
 type Needs = CommandLineNeeds | TestCookout | Scope.Scope;
@@ -224,4 +225,14 @@ it.effect("a runner the service manager runs drains, then holds while the servic
 
     expect(seen).toStrictEqual(["requested", "drained", `systemctl --user stop ${UNIT}`]);
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("in a terminal, a stopping runner names each wake run it waits for as a sentence", () =>
+  Effect.gen(function* waitingSentence() {
+    const midRun = yield* brigidMidRun;
+    yield* stoppedWhileRunning(midRun);
+    const [waiting] = yield* midRun.runner.stdoutLines(ONE);
+
+    expect(waiting).toBe(`Waiting for ${BRIGID}'s wake run (messages ${String(midRun.first)}) to end.`);
+  }).pipe(Effect.provideService(StdoutTerminal, true), Effect.provide([testCookout(), commandLineServices])),
 );

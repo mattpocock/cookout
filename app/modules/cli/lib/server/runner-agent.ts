@@ -3,6 +3,7 @@ import type { During, Spawner, WakeQueue } from "./wake-queue.ts";
 import { Effect, Function, Option } from "effect";
 import { REGISTRATION_SUFFIX, latestRegistration, opened } from "./registrations.ts";
 import { dropRegistration, forgetRunnerState, keeperOf, stoppedWaking } from "./runner-state.ts";
+import { sayStoppedWaking, sayUnregistered } from "./runner-notes.ts";
 import type { Keeper } from "./runner-state.ts";
 import type { RegisteredSession } from "./registrations.ts";
 import type { RunPlace } from "./run-place.ts";
@@ -10,7 +11,6 @@ import type { Scope } from "effect";
 import { callClient } from "./adapters/sdk.ts";
 import { heedMentions } from "./runner-listening.ts";
 import { notJoined } from "./adapters/call-failure.ts";
-import { printErrorLine } from "./output.ts";
 import { saidFailed } from "./wake-run-failure.ts";
 import { wakeQueue } from "./wake-queue.ts";
 
@@ -104,7 +104,7 @@ function wakeUntilUnregistered(listening: Listening): Effect.Effect<void, CallFa
       yield* ended;
       yield* Effect.andThen(
         listening.place.log.record(registration.agent, { type: "unregister" }),
-        printErrorLine({ agent: registration.agent, unregistered: true }),
+        sayUnregistered(registration.agent),
       );
     }),
   );
@@ -127,7 +127,7 @@ function onStop({ connected, place, registered }: Listening) {
       const kept = Effect.orElseSucceed(registered.file.beside(REGISTRATION_SUFFIX).exists, Function.constFalse);
       yield* Effect.when(stoppedWaking(error)(registered.file), kept);
       yield* place.log.record(registered.registration.agent, { dropped, error, type: "refusal" });
-      yield* printErrorLine({ agent: registered.registration.agent, dropped, error });
+      yield* sayStoppedWaking({ agent: registered.registration.agent, dropped, error });
       yield* connected;
     });
 }

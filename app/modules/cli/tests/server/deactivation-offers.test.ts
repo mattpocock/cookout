@@ -8,6 +8,7 @@ import {
   freshStateFolder,
   runCookout,
   testCookout,
+  textsInTerminal,
   watchCookout,
 } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
@@ -135,5 +136,19 @@ it.effect("cookout watch --until-mention exits 0 at start-up when an open deacti
     const result = yield* runCookout({ args: ["watch", "--until-mention"], env });
 
     expect(result).toMatchObject({ exitCode: EXIT_SUCCESS, stdout: "1 unread, run cookout inbox" });
+  }).pipe(Effect.provide(services)),
+);
+
+it.effect("keep prints one line in a terminal naming the agent kept", () =>
+  Effect.gen(function* keepLine() {
+    const { ada, env } = yield* adaOwnsAQuietAgent;
+    yield* lastQuietSecond;
+    const { deactivationOffers } = yield* answer(() => ada.client.inbox());
+    const shown = yield* textsInTerminal({
+      commands: [["keep", String(Arr.map(deactivationOffers, (offer) => offer.id))]],
+      env,
+    });
+
+    expect(shown).toStrictEqual(["Kept @ada/scout."]);
   }).pipe(Effect.provide(services)),
 );

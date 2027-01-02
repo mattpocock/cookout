@@ -47,6 +47,7 @@ export function InboxBody(props: InboxBodyProps): ReactNode {
         onMarkRead={props.onMarkAlertRead}
         onRevoke={props.onRevokeSession}
         onUpdate={props.onUpdateBoard}
+        updateRefusal={unread.updateRefusal}
       />
       <InboxSections
         actions={props.actions}

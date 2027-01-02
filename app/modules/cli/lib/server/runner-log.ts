@@ -242,4 +242,13 @@ function lastRuns(events: readonly RunnerEvent[]): ReadonlyMap<string, LastRun> 
   return Arr.reduce(events, new Map<string, LastRun>(), withEvent);
 }
 
-export { type EventToLog, type LastRun, type RunOutput, type RunnerLog, lastRuns, runnerEvents, runnerLog };
+export {
+  type EventToLog,
+  type LastRun,
+  type RunOutput,
+  type RunnerEvent,
+  type RunnerLog,
+  lastRuns,
+  runnerEvents,
+  runnerLog,
+};

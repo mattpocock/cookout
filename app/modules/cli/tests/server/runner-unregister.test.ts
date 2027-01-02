@@ -25,6 +25,7 @@ import {
 } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 import type { Scope } from "effect";
+import { StderrTerminal } from "../../server.ts";
 
 type Needs = CommandLineNeeds | TestCookout | Scope.Scope;
 type Feed = AsyncIterator<CookoutEvent, unknown>;
@@ -52,6 +53,8 @@ const EXIT_SUCCESS = 0;
 const EXIT_FAILURE = 1;
 const ONE_RUN = 1;
 const TWO_LINES = 2;
+const THREE_LINES = 3;
+const FOUR_LINES = 4;
 const NO_ENV: Env = {};
 const SOME_TEXT: unknown = expect.any(String);
 
@@ -219,4 +222,24 @@ it.effect("a revoked agent session drops its registration, and runner status sho
       },
     });
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("in a terminal, the runner says an unregistered agent is no longer woken", () =>
+  Effect.gen(function* unregisteredSentences() {
+    const on = yield* wakeBoard;
+    const { runner } = yield* runnerWaking(on, ["brigid", "cormac"]);
+    yield* runner.stderrLines(THREE_LINES);
+    const unregistered = yield* runCookout({
+      args: ["runner", "unregister", "brigid"],
+      env: stateFolderOnly(on),
+      stdoutTerminal: true,
+    });
+    const errors = yield* runner.stderrLines(FOUR_LINES);
+
+    expect(unregistered.stdout).toBe("Unregistered brigid.");
+    expect(Arr.drop(errors, TWO_LINES)).toStrictEqual([
+      expect.stringMatching(/^Waking on mentions: (?:brigid, cormac|cormac, brigid)\.$/u),
+      "brigid is unregistered, so the runner no longer wakes it.",
+    ]);
+  }).pipe(Effect.provideService(StderrTerminal, true), Effect.provide([testCookout(), commandLineServices])),
 );

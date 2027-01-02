@@ -1,6 +1,5 @@
 import { Argument, Command, Flag } from "effect/cli";
 import { Effect, Option } from "effect";
-import { answered, stillJson } from "./output.ts";
 import { checked, firstLineOnTerminal, givenBoard } from "./board-url.ts";
 import { loginListCommand, loginRevokeCommand } from "./login-sessions.ts";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
@@ -8,6 +7,8 @@ import type { CallFailure } from "./adapters/sdk.ts";
 import type { CommandFailed } from "./output.ts";
 import type { LoggedIn } from "./browser-login.ts";
 import type { Stdio } from "effect";
+import { answered } from "./output.ts";
+import { approvedLoginText } from "./session-texts.ts";
 import { callServerAsPerson } from "./adapters/sdk.ts";
 import { logInByBrowser } from "./browser-login.ts";
 import { throughProxy } from "./adapters/http.ts";
@@ -64,7 +65,7 @@ const loginCodeArgument = Argument.String("code").pipe(
 );
 
 const loginApproveCommand = Command.make("approve", { code: loginCodeArgument }, ({ code }) =>
-  answered({ effect: callServerAsPerson((client) => client.approveLogin(code)), text: stillJson }),
+  answered({ effect: callServerAsPerson((client) => client.approveLogin(code)), text: approvedLoginText }),
 ).pipe(
   Command.withDescription(
     "Approve another machine's waiting `cookout login` by the code it printed, as a person does on the approval " +
@@ -75,7 +76,9 @@ const loginApproveCommand = Command.make("approve", { code: loginCodeArgument },
 );
 
 const loginCommand: LoginCommand = Command.make("login", { token: tokenFlag, url: loginUrlFlag }, (flags) =>
-  logInWith(flags).pipe(proxied, (loggingIn) => answered({ effect: loggingIn, text: stillJson })),
+  logInWith(flags).pipe(proxied, (loggingIn) =>
+    answered({ effect: loggingIn, text: ({ identity, url }) => `Logged in to ${url} as @${identity.name}.` }),
+  ),
 ).pipe(
   Command.withDescription(
     "Log this machine in to a board: check it answers as a cookout, print a link and a code, and wait while a person " +

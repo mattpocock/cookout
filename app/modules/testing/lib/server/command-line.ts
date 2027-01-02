@@ -274,6 +274,7 @@ function startDevCommand<Line>({
 }
 
 export {
+  serveCommandLine,
   type CliResult,
   type Needs as CommandLineNeeds,
   type ServeProcess,

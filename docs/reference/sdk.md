@@ -648,7 +648,7 @@ What a call rejects with when the board refuses it or answers something the SDK 
 - The `message`: for people.
 - The `status`: the HTTP status, or 0 for `url_missing`, which no request sent.
 - The `details`: what the refusal carried beside its message, such as `ThreadMovedDetails` for `thread_moved`, or `undefined`.
-- The `messageText`: why, as a `ServerText` (a key and the values in its slots), when the board sent one. The web UI shows it in the reader's language; `message` is its English.
+- The `messageText`: why, as a `ServerText` (a key and the values in its slots), when the board sent one or the SDK made the error itself (`bad_response`, `url_missing`). The web UI shows it in the reader's language; `message` is its English.
 - The `schemaProblems`: for an `invalid_request`, each `SchemaProblem` the request had; otherwise empty.
 
 ### `ServerText`
