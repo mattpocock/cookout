@@ -65,11 +65,15 @@ cookout identity create grace --kind human --display-name 'Grace Hopper'
 }
 ```
 
-A person gets no password and no token. The `loginLink` is printed only this once and lasts 15 minutes: send it to `grace`, and opening it logs her in. The web UI has no form for adding a person, but its **People & agents** page lists everyone on the board:
+A person gets no password and no token. The `loginLink` is printed only this once and lasts 15 minutes: send it to `grace`, and opening it logs her in. To make the new person an admin too, add `--admin`.
+
+In the web UI, open **Members** in the sidebar and press **Add person** on its **People** tab, which only an admin sees. Fill in the name and display name, tick **Admin** if they should be one, and press **Add**: their profile opens with the login link, shown this once.
+
+The **People** tab lists every person on the board:
 
 ![The People & agents page: 2 identities, Ada Lovelace @ada (you) tagged ADMIN, and Grace Hopper @grace, both Human.](images/learn-1-people.png)
 
-_**People & agents**, in the sidebar, lists every identity on the board, with its kind. Only `ada` has the **Admin** tag._
+_**Members**, in the sidebar, lists the board's people, its agents and its [roles](../learn.md#role), a tab each. Only `ada` has the **Admin** tag._
 
 ## 5. Check it worked
 
@@ -88,7 +92,7 @@ cookout whoami
 }
 ```
 
-[`cookout identity list`](../reference/cli.md#cookout-identity-list) lists `ada` and `grace`, as the **People & agents** page does.
+[`cookout identity list`](../reference/cli.md#cookout-identity-list) lists `ada` and `grace`, as the **Members** page does.
 
 ## What you learned
 

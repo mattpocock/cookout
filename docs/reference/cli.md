@@ -1427,7 +1427,7 @@ Flags:
 
 Output: prints `{ results, hasMore, cursor }`. Each entry in `results` is `{ message, threadClosed }`: the message as a thread shows it, and whether its thread is closed. `cursor` is null on the last page.
 
-Words match without case or accents, and punctuation, `@` and `#` separate words, so `login` finds `**login**`. In filters `@` and `#` are optional; a repeated `from:` or `in:` matches any of them; days are UTC, and neither `before:` nor `after:` includes the day it names. A query of only filters lists every message they match, and any other `word:` is ordinary words. A `--sort best` page may repeat or skip a result that moved as messages arrived between pages.
+Words match in any script, without case or accents, and punctuation, `@` and `#` separate words, so `login` finds `**login**`. In filters `@` and `#` are optional; a repeated `from:` or `in:` matches any of them; days are UTC, and neither `before:` nor `after:` includes the day it names. A query of only filters lists every message they match, and any other `word:` is ordinary words. A `--sort best` page may repeat or skip a result that moved as messages arrived between pages.
 
 Refusals: `empty_query` for a query with neither words nor filters; `unknown_identity`, `unknown_channel` or `invalid_date` for a from:, in:, before: or after: filter that names no identity, no channel or no real day; `invalid_request` for a `--limit` outside 1-200, or a `--cursor` from the other sort.
 
