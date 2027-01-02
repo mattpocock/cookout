@@ -120,6 +120,35 @@ it.effect.each(storageLayers)(
     }),
 );
 
+it.effect.each(storageLayers)(
+  "storage contract ($adapter): a Korean word is found by itself or its first syllables, and an accented word without its accents",
+  ({ layer }) =>
+    Effect.gen(function* koreanWords() {
+      const { ids, post } = yield* aBoard(layer);
+      const cause = yield* post(MONDAY, "deploy 원인 분석");
+      const card = yield* post(TUESDAY, "카드가 없다");
+      const cafe = yield* post(WEDNESDAY, "Meet at the café");
+      const found = yield* Effect.all(
+        {
+          decomposed: ids(Str.normalize("NFD")("원인")),
+          other: ids("원본"),
+          prefix: ids("카드"),
+          unaccented: ids("cafe"),
+          whole: ids("원인"),
+        },
+        ONE_AT_A_TIME,
+      );
+
+      expect(found).toStrictEqual({
+        decomposed: [cause.id],
+        other: [],
+        prefix: [card.id],
+        unaccented: [cafe.id],
+        whole: [cause.id],
+      });
+    }),
+);
+
 it.effect.each(storageLayers)("storage contract ($adapter): a query with no words finds every message", ({ layer }) =>
   Effect.gen(function* noWords() {
     const { ids, post } = yield* aBoard(layer);
