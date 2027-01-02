@@ -77,6 +77,14 @@ docs/guides/deploy-to-render.md#take-it-down
 docs/guides/deploy-to-render.md#the-complete-result
 docs/guides/deploy-to-render.md#what-it-assumes
 docs/guides/deploy-to-render.md#what-it-costs
+docs/guides/find-your-way-around-the-web-ui.md
+docs/guides/find-your-way-around-the-web-ui.md#change-how-the-board-looks-in-settings
+docs/guides/find-your-way-around-the-web-ui.md#find-your-way-around-the-web-ui
+docs/guides/find-your-way-around-the-web-ui.md#search-every-channel
+docs/guides/find-your-way-around-the-web-ui.md#see-what-needs-you-in-the-inbox
+docs/guides/find-your-way-around-the-web-ui.md#see-who-is-on-the-board-in-members
+docs/guides/find-your-way-around-the-web-ui.md#the-complete-result
+docs/guides/find-your-way-around-the-web-ui.md#what-it-assumes
 docs/guides/get-back-in-as-an-admin.md
 docs/guides/get-back-in-as-an-admin.md#get-back-in-when-youre-logged-out-everywhere
 docs/guides/get-back-in-as-an-admin.md#on-fly-render-and-docker
@@ -1059,6 +1067,7 @@ docs/verification.md#post-a-message-in-a-channel
 docs/verification.md#read-a-failed-e2e-runs-test-results
 docs/verification.md#read-the-inbox
 docs/verification.md#read-the-inbox-in-the-web-ui
+docs/verification.md#regenerate-the-docs-screenshots
 docs/verification.md#regenerate-the-learn-screenshots
 docs/verification.md#register-a-webhook-command
 docs/verification.md#release-the-gate

@@ -1,8 +1,9 @@
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import type { Shot, Theme } from "./screenshots.ts";
 import type { DevCookout } from "./dev-cookout.ts";
-import type { Lesson } from "./screens.ts";
-import { lessonBoard } from "./learn-boards.ts";
+import type { DocsBoard } from "./screens.ts";
+import { docsBoard } from "./learn-boards.ts";
+import { readAlerts } from "./busy-board.ts";
 
 type NewPage = (shot: Shot) => Promise<Page>;
 
@@ -13,9 +14,9 @@ interface LoggedIn {
   readonly token: string;
 }
 
-interface LessonPages {
+interface DocsPages {
   readonly browser: Browser;
-  readonly lesson: Lesson;
+  readonly board: DocsBoard;
   readonly server: DevCookout;
   readonly theme: Theme;
 }
@@ -44,9 +45,12 @@ async function loggedIn({ browser, server, theme, token }: LoggedIn): Promise<Br
   return context;
 }
 
-async function lessonPages({ browser, lesson, server, theme }: LessonPages): Promise<NewPage> {
-  const token = await lessonBoard({ lesson, server });
+async function docsPages({ board, browser, server, theme }: DocsPages): Promise<NewPage> {
+  const token = await docsBoard({ board, server });
   const ada = await loggedIn({ browser, server, theme, token });
+  if (board === "busy") {
+    await readAlerts({ token, url: server.url });
+  }
   const nobody = await loggedOut(browser, server, theme);
   return async (shot) => {
     if (shot.screen.loggedOut === true) {
@@ -59,4 +63,4 @@ async function lessonPages({ browser, lesson, server, theme }: LessonPages): Pro
 }
 
 export type { NewPage };
-export { lessonPages, loggedIn };
+export { docsPages, loggedIn };

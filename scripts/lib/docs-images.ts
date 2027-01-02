@@ -4,7 +4,7 @@ interface Images {
   readonly docs: ReadonlyMap<string, string>;
   readonly exists: (file: string) => boolean;
   readonly images: readonly string[];
-  readonly screens: readonly string[];
+  readonly made: readonly string[];
 }
 
 interface Reference {
@@ -16,7 +16,8 @@ interface Reference {
 const MARKDOWN_IMAGE = /!\[[^\]]*\]\((?<target>[^)\s]+)\)/gu;
 const IMG_TAG = /<img\s[^>]*?src="(?<target>[^"]+)"/gu;
 const EXTERNAL = /^[a-z]+:/u;
-const LEARN_IMAGES = "docs/learn/images";
+const REGENERATE = "run pnpm docs:screenshots";
+const DECLARE = "add a screen for it to scripts/lib/docs-screens.ts";
 
 function withoutAnchor(target: string): string {
   const [file = ""] = target.split("#");
@@ -32,14 +33,14 @@ function referencesIn(doc: string, markdown: string): readonly Reference[] {
     .map((target) => ({ doc, file: path.join(path.dirname(doc), withoutAnchor(target)), target }));
 }
 
-function missingFailures(references: readonly Reference[], exists: Images["exists"]): readonly string[] {
-  return references
-    .filter((reference) => !exists(reference.file))
-    .map((reference) => `${reference.doc}: image ${reference.target} doesn't exist`);
-}
-
-function screenOf(image: string): string {
-  return path.basename(image, path.extname(image));
+function referenceFailure({ exists, made }: Images, { doc, file, target }: Reference): readonly string[] {
+  if (!made.includes(file)) {
+    return [`${doc}: image ${target} isn't one pnpm docs:screenshots makes; ${DECLARE}`];
+  }
+  if (!exists(file)) {
+    return [`${doc}: image ${target} doesn't exist; ${REGENERATE}`];
+  }
+  return [];
 }
 
 function unreferenced(image: string, referenced: ReadonlySet<string>): readonly string[] {
@@ -49,21 +50,22 @@ function unreferenced(image: string, referenced: ReadonlySet<string>): readonly 
   return [`${image}: no doc references it`];
 }
 
-function unproduced(image: string, screens: readonly string[]): readonly string[] {
-  const screen = screenOf(image);
-  if (screens.includes(screen)) {
+function unmade(image: string, made: readonly string[]): readonly string[] {
+  if (made.includes(image)) {
     return [];
   }
-  return [`${image}: no named screen produces it; add a Learn screen named ${screen} to scripts/lib/screens.ts`];
+  return [`${image}: no screen makes it; ${DECLARE}`];
 }
 
-function imageFailures({ docs, exists, images, screens }: Images): readonly string[] {
-  const references = [...docs].flatMap(([doc, markdown]: readonly [string, string]) => referencesIn(doc, markdown));
+function imageFailures(checked: Images): readonly string[] {
+  const references = [...checked.docs].flatMap(([doc, markdown]: readonly [string, string]) =>
+    referencesIn(doc, markdown),
+  );
   const referenced = new Set(references.map((reference) => reference.file));
   return [
-    ...missingFailures(references, exists),
-    ...images.flatMap((image) => [...unreferenced(image, referenced), ...unproduced(image, screens)]),
+    ...references.flatMap((reference) => referenceFailure(checked, reference)),
+    ...checked.images.flatMap((image) => [...unreferenced(image, referenced), ...unmade(image, checked.made)]),
   ];
 }
 
-export { LEARN_IMAGES, imageFailures };
+export { imageFailures };

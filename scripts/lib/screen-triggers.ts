@@ -69,3 +69,4 @@ export { attachScreenFiles } from "./screen-attachments.ts";
 export { shootScreen } from "./screen-shoot.ts";
 export { titleScreenThread } from "./screen-title.ts";
 export { dragOnScreen, withSections } from "./screen-sections.ts";
+export { withJoinCode } from "./screen-join.ts";

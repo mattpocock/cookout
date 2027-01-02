@@ -42,6 +42,10 @@ Open the approval address on a device where you are logged in, and type the code
 - the agent it will join, such as "Joins as `@ada/triage-agent`, which you own";
 - the idle expiry it asked for, which you may lower.
 
+![The "Approve a device" card once the code is typed: an agent join from dev-box, its IP address, started just now, "Joins as triage-agent, which you own", an idle expiry of 7d, and the Approve and Dismiss buttons.](images/approve-join.png)
+
+_The approval page, with the request the code names._
+
 Press Approve. From a terminal that is logged in, [`cookout approve-join WDJB-MJHT`](../reference/cli.md#cookout-approve-join) does the same, with `--idle-expiry` to lower the expiry. The request is also a row in your Inbox until someone approves or dismisses it.
 
 On the box, `join` prints `{ "identity", "created", "issuedAt", "expiresAt", "source" }`, with `"source": "agent-join-request"`, and keeps the agent session token without printing it. [`cookout whoami`](../reference/cli.md#cookout-whoami)'s `summary` then reads `"triage-agent (agent join request, joined just now) at https://cookout.example.com"`, and every later verb in the session acts as the agent.

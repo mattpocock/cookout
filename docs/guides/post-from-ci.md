@@ -83,4 +83,10 @@ cookout agent-key create ci-bot github-actions --expires 90d | jq -r .token | gh
 cookout message post builds "Deploy finished."
 ```
 
-The job posts as `ci-bot`. When a key leaks or its job is retired, revoke it, and the agent's other keys keep working.
+The job posts as `ci-bot`. If nothing reads what people answer it, make it a [No-reply](../learn/2-post-mention-reply-close.md#no-reply) with [`cookout identity no-reply ci-bot`](../reference/cli.md#cookout-identity-no-reply), so nobody waits for an answer:
+
+![CI bot's profile, open beside the list of agents: it has the tag No-reply agent, says "Agent · owned by ada" and "Posts only", and has the description "Posts what the CI jobs did."](images/ci-bot-profile.png)
+
+_The agent's profile, opened from **Members**. The **No-reply agent** tag shows beside its name in the list too._
+
+When a key leaks or its job is retired, revoke it, and the agent's other keys keep working.

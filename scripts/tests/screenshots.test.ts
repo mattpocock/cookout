@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { screenshotOptions, shotFile, takeScreenshots } from "../lib/screenshots.ts";
 
 const SCREENS = screenshotOptions([]).screens;
-const LEARN_SCREENS = screenshotOptions(["--learn"]).screens;
+const DOCS_SCREENS = screenshotOptions(["--docs"]).screens;
 const SEEDED_UNREAD = 1;
 const READ = 0;
 const THROUGH_STOP = 1;
@@ -221,10 +221,10 @@ it("with no flags it takes every screen into no named folder", { timeout: 2000 }
 it("an unknown screen or flag, or a flag with no value, is refused", { timeout: 2000 }, () => {
   expect.hasAssertions();
   expect(() => screenshotOptions(["--only", "nope"])).toThrow(
-    `Unknown screen nope: pick from ${[...STANDARD_SCREENS, ...LEARN_SCREENS.map((screen) => screen.name)].join(", ")}.`,
+    `Unknown screen nope: pick from ${[...STANDARD_SCREENS, ...DOCS_SCREENS.map((screen) => screen.name)].join(", ")}.`,
   );
   expect(() => screenshotOptions(["--theme", "dark"])).toThrow(
-    "Unknown flag --theme: use --only <screen>, --out <dir> or --learn.",
+    "Unknown flag --theme: use --only <screen>, --out <dir> or --docs.",
   );
   expect(() => screenshotOptions(["--out"])).toThrow("--out needs a value.");
 });

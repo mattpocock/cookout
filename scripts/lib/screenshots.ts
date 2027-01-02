@@ -1,10 +1,12 @@
-import { LEARN_SCREENS, SCREENS } from "./screens.ts";
-import type { Lesson, Screen } from "./screens.ts";
+import type { DocsBoard, Screen } from "./screens.ts";
+import { DOCS_SCREENS } from "./docs-screens.ts";
 import type { Page } from "@playwright/test";
+import { SCREENS } from "./screens.ts";
+import path from "node:path";
 
 type Theme = "light" | "dark";
 
-type Scenario = Lesson | "seed";
+type Scenario = DocsBoard | "seed";
 
 interface Shot {
   readonly screen: Screen;
@@ -12,12 +14,13 @@ interface Shot {
 }
 
 interface ScreenshotOptions {
+  readonly beside?: true;
   readonly out?: string;
   readonly screens: readonly Screen[];
 }
 
 interface Flags {
-  readonly learn: boolean;
+  readonly docs: boolean;
   readonly only: readonly string[];
   readonly out?: string;
 }
@@ -34,10 +37,9 @@ interface TakeScreenshots {
 }
 
 const THEMES: readonly Theme[] = ["light", "dark"];
-const LEARN_THEME: Theme = "light";
-const LEARN_FLAG = "--learn";
-const LEARN_IMAGES = "docs/learn/images";
-const NAMED = [...SCREENS, ...LEARN_SCREENS];
+const DOCS_THEME: Theme = "light";
+const DOCS_FLAG = "--docs";
+const NAMED = [...SCREENS, ...DOCS_SCREENS];
 
 const NONE = 0;
 const NOW = 0;
@@ -53,7 +55,7 @@ function screenNamed(name: string): Screen {
 
 function withFlag(flags: Flags, flag: string, value: string | null): Flags {
   if (flag !== "--only" && flag !== "--out") {
-    throw new Error(`Unknown flag ${flag}: use --only <screen>, --out <dir> or ${LEARN_FLAG}.`);
+    throw new Error(`Unknown flag ${flag}: use --only <screen>, --out <dir> or ${DOCS_FLAG}.`);
   }
   if (value === null) {
     throw new Error(`${flag} needs a value.`);
@@ -69,51 +71,55 @@ function flagsOf(args: readonly string[], flags: Flags): Flags {
   if (typeof flag !== "string") {
     return flags;
   }
-  if (flag === LEARN_FLAG) {
-    return flagsOf(rest, { ...flags, learn: true });
+  if (flag === DOCS_FLAG) {
+    return flagsOf(rest, { ...flags, docs: true });
   }
   const [value, ...after] = rest;
   return flagsOf(after, withFlag(flags, flag, value ?? null));
 }
 
-function screensNamed({ learn, only }: Flags): readonly Screen[] {
+function screensNamed({ docs, only }: Flags): readonly Screen[] {
   if (only.length > NONE) {
     return NAMED.filter((screen) => only.includes(screen.name));
   }
-  if (learn) {
-    return LEARN_SCREENS;
+  if (docs) {
+    return DOCS_SCREENS;
   }
   return SCREENS;
 }
 
-function outOf({ learn, out }: Flags): Pick<ScreenshotOptions, "out"> {
+function outOf({ docs, out }: Flags): Pick<ScreenshotOptions, "beside" | "out"> {
   if (typeof out === "string") {
     return { out };
   }
-  if (learn) {
-    return { out: LEARN_IMAGES };
+  if (docs) {
+    return { beside: true };
   }
   return {};
 }
 
 function screenshotOptions(args: readonly string[]): ScreenshotOptions {
-  const flags = flagsOf(args, { learn: false, only: [] });
+  const flags = flagsOf(args, { docs: false, only: [] });
   return { ...outOf(flags), screens: screensNamed(flags) };
 }
 
-function isLearn(screen: Screen): boolean {
-  return LEARN_SCREENS.includes(screen);
+function isDocs(screen: Screen): boolean {
+  return DOCS_SCREENS.includes(screen);
 }
 
 function shotFile({ screen, theme }: Shot): string {
-  if (isLearn(screen)) {
+  if (isDocs(screen)) {
     return `${screen.name}.png`;
   }
   return `${screen.name}-${theme}.png`;
 }
 
+function besideItsPage(shot: Shot): string {
+  return path.join(shot.screen.images ?? "", shotFile(shot));
+}
+
 function takenIn(screen: Screen, theme: Theme): boolean {
-  return !isLearn(screen) || theme === LEARN_THEME;
+  return !isDocs(screen) || theme === DOCS_THEME;
 }
 
 function reasonOf(error: unknown): string {
@@ -155,7 +161,7 @@ async function failuresOf({ moved, pass }: Taking, shots: readonly Shot[]): Prom
 }
 
 function scenarioOf(shot: Shot): Scenario {
-  return shot.screen.lesson ?? "seed";
+  return shot.screen.board ?? "seed";
 }
 
 interface OnBoard {
@@ -243,4 +249,4 @@ async function withOlderHistory({ history, page }: OlderHistory): Promise<void> 
 
 export type { Scenario, Shot, Theme, ThemePass };
 export type { Screen } from "./screens.ts";
-export { screenshotOptions, shotFile, takeScreenshots, withOlderHistory };
+export { besideItsPage, screenshotOptions, shotFile, takeScreenshots, withOlderHistory };

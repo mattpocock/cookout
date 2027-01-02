@@ -8,12 +8,13 @@ import {
   setScreenPresences,
   shootScreen,
   titleScreenThread,
+  withJoinCode,
   withSections,
 } from "./lib/screen-triggers.ts";
+import { besideItsPage, screenshotOptions, shotFile, takeScreenshots, withOlderHistory } from "./lib/screenshots.ts";
 import { clipWebm, hillsPng, moveClockForward, toneWav } from "../app/modules/testing/index.ts";
-import { lessonPages, loggedIn } from "./lib/screen-logins.ts";
+import { docsPages, loggedIn } from "./lib/screen-logins.ts";
 import { mkdirSync, mkdtempSync } from "node:fs";
-import { screenshotOptions, shotFile, takeScreenshots, withOlderHistory } from "./lib/screenshots.ts";
 import type { NewPage } from "./lib/screen-logins.ts";
 import { chromium } from "@playwright/test";
 import path from "node:path";
@@ -25,6 +26,7 @@ type Login = "admin" | "member";
 const ARGUMENTS_FROM = 2;
 const EXIT_FAILURE = 1;
 const NONE = 0;
+const DOCS = "docs";
 const RENDER_MS = 15_000;
 const WIDE = { height: 800, width: 1280 };
 const NARROW = { height: 900, width: 600 };
@@ -53,6 +55,9 @@ async function sendAndFill(page: Page, screen: Screen): Promise<void> {
     await box.press("Enter");
   }
   await fillAll(page, screen.fill ?? []);
+  if (typeof screen.submit === "string") {
+    await page.getByRole("button", { exact: true, name: screen.submit }).click({ timeout: RENDER_MS });
+  }
 }
 
 async function interact(page: Page, shot: Shot): Promise<void> {
@@ -73,6 +78,7 @@ async function interact(page: Page, shot: Shot): Promise<void> {
 
 async function sized(page: Page, shot: Shot): Promise<void> {
   await withLinkFor({ page, person: shot.screen.linkFor ?? null });
+  await withJoinCode({ code: shot.screen.joinCode ?? null, page });
   await page.setViewportSize(viewportOf(shot));
   await withSections({ page, sections: shot.screen.sections ?? null });
 }
@@ -119,11 +125,13 @@ function errorsOn(page: Page): readonly string[] {
   return errors;
 }
 
-async function screenshot(page: Page, shot: Shot, out: string): Promise<void> {
+type FileOf = (shot: Shot) => string;
+
+async function screenshot(page: Page, shot: Shot, file: string): Promise<void> {
   const errors = errorsOn(page);
   try {
     await render(page, shot);
-    await shootScreen({ file: path.join(out, shotFile(shot)), page, screen: shot.screen, timeout: RENDER_MS });
+    await shootScreen({ file, page, screen: shot.screen, timeout: RENDER_MS });
   } finally {
     await page.close();
   }
@@ -139,9 +147,9 @@ function loginOf(shot: Shot): Login {
   return "member";
 }
 
-function shooter(newPage: NewPage, out: string): (shot: Shot) => Promise<void> {
+function shooter(newPage: NewPage, fileOf: FileOf): (shot: Shot) => Promise<void> {
   return async (shot) => {
-    await screenshot(await newPage(shot), shot, out);
+    await screenshot(await newPage(shot), shot, fileOf(shot));
   };
 }
 
@@ -212,16 +220,16 @@ async function pagesFor({ browser, scenario, server, theme }: Pages): Promise<Ne
     const newPage = await loggedInBoth(browser, await prepared(server), theme);
     return newPage;
   }
-  const newPage = await lessonPages({ browser, lesson: scenario, server, theme });
+  const newPage = await docsPages({ board: scenario, browser, server, theme });
   return newPage;
 }
 
-function freshBoards(browser: Browser, out: string): (theme: Theme, scenario: Scenario) => Promise<ThemePass> {
+function freshBoards(browser: Browser, fileOf: FileOf): (theme: Theme, scenario: Scenario) => Promise<ThemePass> {
   return async (theme, scenario) => {
     const server = await startScreenCookout();
     try {
       const newPage = await pagesFor({ browser, scenario, server, theme });
-      return { moveClock: clockMover(server.clockUrl), shoot: shooter(newPage, out), stop: server.stop };
+      return { moveClock: clockMover(server.clockUrl), shoot: shooter(newPage, fileOf), stop: server.stop };
     } catch (error) {
       await server.stop();
       throw error;
@@ -229,10 +237,10 @@ function freshBoards(browser: Browser, out: string): (theme: Theme, scenario: Sc
   };
 }
 
-async function shootFreshBoards(screens: readonly Screen[], out: string): Promise<readonly string[]> {
+async function shootFreshBoards(screens: readonly Screen[], fileOf: FileOf): Promise<readonly string[]> {
   const browser = await chromium.launch();
   try {
-    const failures = await takeScreenshots({ freshBoard: freshBoards(browser, out), screens });
+    const failures = await takeScreenshots({ freshBoard: freshBoards(browser, fileOf), screens });
     return failures;
   } finally {
     await browser.close();
@@ -241,9 +249,13 @@ async function shootFreshBoards(screens: readonly Screen[], out: string): Promis
 
 async function main(): Promise<void> {
   const options = screenshotOptions(process.argv.slice(ARGUMENTS_FROM));
+  if (options.beside === true) {
+    report(await shootFreshBoards(options.screens, besideItsPage), DOCS);
+    return;
+  }
   const out = options.out ?? mkdtempSync(path.join(tmpdir(), "cookout-screenshots-"));
   mkdirSync(out, { recursive: true });
-  report(await shootFreshBoards(options.screens, out), out);
+  report(await shootFreshBoards(options.screens, (shot) => path.join(out, shotFile(shot))), out);
 }
 
 await main();

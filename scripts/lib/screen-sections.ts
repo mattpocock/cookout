@@ -4,7 +4,7 @@ import type { Screen } from "./screens.ts";
 const SECTIONS = {
   collapsed: [
     { channels: ["deploys"], collapsed: true, id: 1, name: "Projects" },
-    { channels: ["general"], collapsed: true, id: 2, name: "Team" },
+    { channels: ["general"], collapsed: true, id: 2, name: "Cast" },
   ],
   expanded: [
     { channels: ["deploys"], collapsed: false, id: 1, name: "Projects" },
