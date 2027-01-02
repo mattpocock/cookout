@@ -166,6 +166,7 @@ export const loginText = {
   "updateAlert.rolledBack": "cookout {version} 未能启动，因此讨论板已恢复到 {running} 以及更新前的数据",
   "updateAlertButtons.update": "更新",
   "updateAlertButtons.whatsNew": "新功能",
+  "updateAlertRow.couldntUpdate": "无法更新讨论板（{code}）：{message}",
   "updateAlertRow.update": "使用 {command} 更新",
   "webLoginExpired.again": "重新开始",
   "webLoginExpired.back": "返回",

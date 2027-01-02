@@ -621,6 +621,33 @@
       }
     },
     {
+      "files": ["app/modules/sdk/**/*.ts"],
+      "excludeFiles": ["app/modules/sdk/tests/**"],
+      "rules": {
+        "web-rules/no-bare-server-text": "error"
+      }
+    },
+    {
+      "files": [
+        "app/web.tsx",
+        "app/modules/board/**",
+        "app/modules/composer/**",
+        "app/modules/design-system/**",
+        "app/modules/format/**",
+        "app/modules/landing/**",
+        "app/modules/language/lib/store.ts",
+        "app/modules/layout/**",
+        "app/modules/live/**",
+        "app/modules/routes/**",
+        "app/modules/unread/**",
+        "app/modules/views/**"
+      ],
+      "excludeFiles": ["app/modules/*/tests/**"],
+      "rules": {
+        "web-rules/no-bare-error-text": "error"
+      }
+    },
+    {
       "files": [
         "app/web.tsx",
         "app/modules/board/**",

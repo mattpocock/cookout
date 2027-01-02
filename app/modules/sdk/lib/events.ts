@@ -47,6 +47,7 @@ import {
 } from "../../presence/index.ts";
 import type { ClientConnection } from "./request.ts";
 import type { MessageId } from "../../messages/index.ts";
+import { sdkText } from "../../text/sdk-text.ts";
 
 type EventType = CookoutEvent["type"];
 
@@ -146,8 +147,8 @@ function badEvent(event: string, details: unknown): CookoutError {
   return new CookoutError({
     code: "bad_response",
     details,
-    message: `GET ${eventsPath} sent a ${event} event that doesn't match the protocol.`,
     status: OK,
+    ...sdkText("sdk.badEvent", { event, path: eventsPath }),
   });
 }
 

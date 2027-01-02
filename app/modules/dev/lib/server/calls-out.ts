@@ -4,9 +4,7 @@ import type { TriggerCaller } from "../../../triggers/server.ts";
 import { serverText } from "../../../text/server-text.ts";
 import { triggerCallerLive } from "../../../triggers/server.ts";
 
-const NOTHING_PUBLISHED = serverText("server.releases.notStarted", {
-  reason: "the dev board doesn't read the npm registry",
-});
+const NOTHING_PUBLISHED = serverText("server.releases.registryUnread");
 
 const published = Effect.orDie(Config.option(Config.String("COOKOUT_DEV_RELEASE_VERSION")));
 

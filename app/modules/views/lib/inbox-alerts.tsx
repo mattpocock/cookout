@@ -1,5 +1,5 @@
 import { FeedHeading, FeedList } from "../../design-system/feed.tsx";
-import type { InboxAlert, OfflineAlertId, PublicId } from "../../sdk/index.ts";
+import type { InboxAlert, OfflineAlertId, PublicId, Refusal } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
 import { UnreadAlertRow } from "./unread-alert-row.tsx";
 import { textOf } from "../../text/index.ts";
@@ -11,6 +11,7 @@ interface InboxAlertsProps {
   readonly onMarkRead: (id: OfflineAlertId) => void;
   readonly onRevoke: (session: PublicId) => void;
   readonly onUpdate: () => void;
+  readonly updateRefusal: Refusal | null;
 }
 
 export function InboxAlerts(props: InboxAlertsProps): ReactNode {
@@ -27,6 +28,7 @@ export function InboxAlerts(props: InboxAlertsProps): ReactNode {
               onMarkRead={onMarkRead}
               onRevoke={onRevoke}
               onUpdate={onUpdate}
+              updateRefusal={props.updateRefusal}
             />
           ))}
         </FeedList>

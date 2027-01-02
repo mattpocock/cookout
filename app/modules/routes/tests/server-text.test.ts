@@ -1,8 +1,9 @@
-import { expect, it, onTestFinished } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 import { languages, sentTextOf, serverTextOf, speak } from "../../text/index.ts";
 import { refusalOf, schemaProblemsOf } from "../../text/refusals.ts";
 import { CookoutError } from "../../sdk/index.ts";
 import { serverText } from "../../text/server-text.ts";
+import { testClient } from "../../testing/index.ts";
 
 const [ENGLISH] = languages;
 const TAKEN = serverText("server.identities.taken", { name: "ada" });
@@ -28,7 +29,9 @@ it("a refusal is in the person's language, and in English when the server sent n
   ]);
 });
 
-it("a call that never reached the server keeps its message, and has no schema problems", { timeout: 5000 }, () => {
+it("in English, a call that never reached the server keeps its message, and has no schema problems", {
+  timeout: 5000,
+}, () => {
   expect.hasAssertions();
 
   const lost = new TypeError("Failed to fetch");
@@ -36,6 +39,55 @@ it("a call that never reached the server keeps its message, and has no schema pr
   expect([refusalOf(lost), schemaProblemsOf(lost)]).toStrictEqual([
     { code: "unreachable", message: "TypeError: Failed to fetch" },
     [],
+  ]);
+});
+
+it("a call that never reached the server says so in the person's language", { timeout: 5000 }, () => {
+  expect.hasAssertions();
+
+  inChinese();
+
+  expect(refusalOf(new TypeError("Failed to fetch"))).toStrictEqual({
+    code: "unreachable",
+    message: "未收到讨论板的响应。请检查网络连接，然后重试。",
+  });
+});
+
+it("a schema library's own message names the field in the person's language, and stays as it came in English", {
+  timeout: 5000,
+}, () => {
+  expect.hasAssertions();
+
+  const details = [
+    { message: "Expected string", path: ["data", "branch"] },
+    { message: "Expected object", path: [] },
+  ];
+  const malformed = new CookoutError({ code: "invalid_request", details, message: "No.", status: 400 });
+  const english = schemaProblemsOf(malformed).map(({ message }) => message);
+  inChinese();
+
+  expect([english, schemaProblemsOf(malformed).map(({ message }) => message)]).toStrictEqual([
+    ["Expected string", "Expected object"],
+    ["data.branch 的值无效。", "请求的格式无效。"],
+  ]);
+});
+
+it("an answer the SDK can't read is refused in the person's language", { timeout: 5000 }, async () => {
+  expect.hasAssertions();
+
+  const answers = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("Bad gateway", { status: 502 }));
+  onTestFinished(() => {
+    answers.mockRestore();
+  });
+  const refused = await testClient({ env: {}, url: "http://127.0.0.1:1" })
+    .health()
+    .catch((error: unknown) => error);
+  const english = refusalOf(refused);
+  inChinese();
+
+  expect([english, refusalOf(refused)]).toStrictEqual([
+    { code: "bad_response", message: "GET /v1/health failed with 502 and no error body." },
+    { code: "bad_response", message: "GET /v1/health 失败，状态码为 502，且没有错误正文。" },
   ]);
 });
 

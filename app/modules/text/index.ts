@@ -13,7 +13,8 @@
  * each glossary term has is in `lib/chinese/terms.json`, and the Simplified Chinese uses it everywhere.
  * `rowText(parts)` puts details in a row with no "and". `serverTextOf(text)` is a string the server also says
  * (`server-text.ts`), in the language; `sentTextOf({ english, text })` is one it sent, or its English when it came with
- * no key or one this build lacks. `refusals.ts` gives a refusal's the same way.
+ * no key or one this build lacks. `refusals.ts` gives a refusal's the same way. `unkeyedTextOf({ english, general })` is
+ * for text that never has a key, such as the browser's own "Failed to fetch": a general sentence in every other language.
  * `labelled(key)` is the CSS selector for what that string names, for finding a part of the page by its `aria-label`.
  * Call them while drawing or handling an event, never at a module's top level, so the text follows the language.
  */
@@ -246,6 +247,26 @@ export function sentTextOf(sent: FromServer): string {
     ([slot, value]: readonly [string, ServerTextValue]) => [slot, serverSlotText(slot, value)] as const,
   );
   return filled<string>({ given: [Object.fromEntries(values)], key: text.key }).join("");
+}
+
+/** Text with no key, as it came, and what it says in general. */
+export interface Unkeyed {
+  readonly english: string;
+  readonly general: string;
+}
+
+/**
+ * Text that comes only in English, such as the browser's own "Failed to fetch", for a person to read.
+ * @param unkeyed What to choose between.
+ * @param unkeyed.english The English, as it came.
+ * @param unkeyed.general A general sentence from this module to stand in for it.
+ * @returns The English when every string is in English, else the general sentence.
+ */
+export function unkeyedTextOf({ english: raw, general }: Unkeyed): string {
+  if (speaking.language === ENGLISH) {
+    return raw;
+  }
+  return general;
 }
 
 /**

@@ -1,6 +1,6 @@
-import { ItemRow, Muted } from "../../design-system/content.tsx";
+import { Alert, ItemRow, Muted } from "../../design-system/content.tsx";
+import type { Refusal, UpdateAlert } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
-import type { UpdateAlert } from "../../sdk/index.ts";
 import { UpdateAlertButtons } from "./update-alert-buttons.tsx";
 import { textOf } from "../../text/index.ts";
 import { useTimeAgo } from "./use-time-ago.ts";
@@ -8,6 +8,7 @@ import { useTimeAgo } from "./use-time-ago.ts";
 interface UpdateAlertRowProps {
   readonly alert: UpdateAlert;
   readonly onUpdate: (() => void) | undefined;
+  readonly refusal: Refusal | null;
   readonly children?: ReactNode;
 }
 
@@ -23,6 +24,7 @@ function lineOf({ update }: UpdateAlert): string {
 }
 
 export function UpdateAlertRow(props: UpdateAlertRowProps): ReactNode {
+  const { refusal } = props;
   const { update } = props.alert;
   const raised = useTimeAgo(props.alert.raisedAt);
   return (
@@ -34,6 +36,9 @@ export function UpdateAlertRow(props: UpdateAlertRowProps): ReactNode {
       <UpdateAlertButtons onUpdate={props.onUpdate} update={update}>
         {props.children}
       </UpdateAlertButtons>
+      {refusal !== null && (
+        <Alert>{textOf("updateAlertRow.couldntUpdate", { code: refusal.code, message: refusal.message })}</Alert>
+      )}
     </ItemRow>
   );
 }
