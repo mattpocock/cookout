@@ -167,11 +167,16 @@ function startedOrRecovered(woken: Woken, woke: Woke): Starting {
     onNone: () => resumed,
     onSome: (recovery) =>
       recovering({
+        adoptedBy: ({ ended }, { background, registration }) => ({
+          ended,
+          woken: { ...woken, background: Option.some(background), registration },
+        }),
         isUp,
+        outputOf: ({ ended }) => ended.output,
         recovery,
         resumed,
-        startFresh: ({ background, preface, registration }) =>
-          startedBy({ ...woken, background: Option.some(background), preface, registration }, woke),
+        startFresh: ({ background, preface }) =>
+          startedBy({ ...woken, background: Option.some(background), preface }, woke),
       }),
   });
 }

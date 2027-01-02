@@ -1,27 +1,44 @@
-import { Array as Arr, Effect, FileSystem, Function, Option, Path, Predicate, Schema, String as Str } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Function,
+  Option,
+  Path,
+  Predicate,
+  Schedule,
+  Schema,
+  String as Str,
+} from "effect";
 import type {
   BackgroundSessions,
   MovedFile,
+  NewSession,
   OpenSession,
   RunBeside,
   StoppedSession,
   WakeCommand,
 } from "./live-delivery-seam.ts";
 import { claudeHome, lookUp } from "./claude-code-sessions.ts";
+import type { HarnessSessionId } from "../../../config/index.ts";
 import type { Registration } from "./registrations.ts";
+import { isHarnessSessionId } from "../../../config/index.ts";
 import { stateJson } from "./agent-session-state.ts";
 import { turnProblem } from "./claude-code-turn.ts";
 
 const PROGRAM = "claude";
 const SETTINGS_FLAG = "--settings";
 const RESUME_FLAG = "--resume";
-const NEW_SESSION_FLAG = "--session-id";
 const NEXT = 1;
+const RESUME_WORDS = 2;
 const PRIVATE_FOLDER = 0o700;
 const JOB_ID_LENGTH = 8;
 const BACKGROUND = "bg";
 const BUSY = "busy";
 const COPIED = /started a (?:restricted )?copy as (?<copy>[\da-f][\da-f-]*)/u;
+const STARTED = /backgrounded · (?<job>[\da-f]{8})(?![\da-f-])/u;
+const ID_WITHIN = "10 seconds";
+const ID_POLL = Schedule.spaced("200 millis");
 const MOVED_FOLDER = "sessions-from-earlier-boots";
 const UNTRUSTED = /Workspace not trusted/u;
 const backgroundFlags: ReadonlySet<string> = new Set(["--bg", "--background"]);
@@ -48,21 +65,34 @@ function launcherOf(wakeCommand: WakeCommand): readonly string[] {
   return Arr.take(wakeCommand, Option.getOrElse(end, Function.constant(NEXT)));
 }
 
-function isKnownToClaude({
-  sessionId = "",
-}: Registration): Effect.Effect<boolean, never, FileSystem.FileSystem | Path.Path> {
+function sessionOfJob(
+  job: string,
+): Effect.Effect<Option.Option<HarnessSessionId>, never, FileSystem.FileSystem | Path.Path> {
   return Effect.gen(function* findJob() {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const folder = yield* claudeHome;
     if (Option.isNone(folder)) {
-      return false;
+      return Option.none();
     }
-    const file = path.join(folder.value, "jobs", Str.takeLeft(sessionId, JOB_ID_LENGTH), "state.json");
+    const file = path.join(folder.value, "jobs", job, "state.json");
     const text = yield* Effect.orElseSucceed(fs.readFileString(file), Function.constant(""));
-    const job = yield* decodeJob(text);
-    return Option.exists(job, (known) => known.sessionId === sessionId);
+    const found = yield* decodeJob(text);
+    return Option.filter(
+      Option.map(found, ({ sessionId }) => sessionId),
+      isHarnessSessionId,
+    );
   });
+}
+
+function isKnownToClaude({
+  sessionId = "",
+}: Registration): Effect.Effect<boolean, never, FileSystem.FileSystem | Path.Path> {
+  const job = Str.takeLeft(sessionId, JOB_ID_LENGTH);
+  return Effect.map(
+    sessionOfJob(job),
+    Option.exists((known) => known === sessionId),
+  );
 }
 
 function withEnvironment(settings: Readonly<Record<string, unknown>>, environment: Environment): Effect.Effect<string> {
@@ -210,24 +240,35 @@ function startingNew(wakeCommand: WakeCommand, resumed: string): Option.Option<W
     Arr.findFirstIndex(wakeCommand, (word) => word === RESUME_FLAG),
     (at) => wakeCommand[at + NEXT] === resumed,
   );
-  return Option.map(resumes, (at) =>
-    Arr.map(wakeCommand, (word, index) => {
-      if (index === at) {
-        return NEW_SESSION_FLAG;
-      }
-      return word;
-    }),
-  );
+  return Option.flatMap(resumes, (at) => {
+    const without: readonly string[] = Arr.appendAll(
+      Arr.take(wakeCommand, at),
+      Arr.drop(wakeCommand, at + RESUME_WORDS),
+    );
+    return Option.liftPredicate(without, Arr.isReadonlyArrayNonEmpty);
+  });
 }
 
-function freshOf(registration: Registration): Option.Option<BackgroundSessions> {
+function startedIn(
+  output: string,
+): Effect.Effect<Option.Option<HarnessSessionId>, never, FileSystem.FileSystem | Path.Path> {
+  return Option.match(Option.flatMap(Str.match(STARTED)(output), Arr.get(NEXT)), {
+    onNone: () => Effect.succeedNone,
+    onSome: (job) => {
+      const found = Effect.repeat(sessionOfJob(job), { schedule: ID_POLL, until: Option.isSome });
+      return Effect.map(Effect.timeoutOption(found, ID_WITHIN), Option.flatten);
+    },
+  });
+}
+
+function freshOf(registration: Registration): Option.Option<NewSession> {
   const { sessionId = "", wakeCommand } = registration;
   return Option.zipWith(
     backgroundOf(registration),
     startingNew(wakeCommand, sessionId),
-    (background, command): BackgroundSessions => ({
-      ...background,
-      command: (environment) => withSettings(command, environment),
+    (background, command): NewSession => ({
+      background: { ...background, command: (environment) => withSettings(command, environment) },
+      startedIn,
     }),
   );
 }
