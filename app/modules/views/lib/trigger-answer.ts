@@ -11,13 +11,13 @@ function unansweredText({ answer: { error, errorText: text }, silent }: Shown): 
 }
 
 function answerTextOf(shown: Shown): string {
-  const { error, status } = shown.answer;
+  const { error: answered, status } = shown.answer;
   if (typeof status !== "number") {
     return unansweredText(shown);
   }
   const code = textOf("triggerAnswer.http", { status });
-  if (typeof error === "string") {
-    return `${code}: ${error}`;
+  if (typeof answered === "string") {
+    return `${code}: ${answered}`;
   }
   return code;
 }
