@@ -28,6 +28,8 @@ ruleTester.run("cli-time-owner", cliTimeOwner, {
     { code: `const line = \`\${agent} \${format}\`;` },
     { code: "const since = DateTime.toEpochMillis(now);" },
     { code: "const sum = count + 1;" },
+    { code: "const next = args[at + 1];" },
+    { code: `const line = \`\${text} \${at}\`;` },
     { code: 'const value = names["at"];' },
     { code: "const text = formatter.format(number);" },
   ],

@@ -1,4 +1,5 @@
-const TIME_NAME = /(?:At|^at|^due|^time)$/u;
+const TIME_NAME = /(?:At|^due|^time)$/u;
+const EVENT_TIME = "at";
 const DATE_FORMATS = /^(?:toISOString|toLocale(?:Date|Time)?String)$/u;
 const DATE_TIME_FORMATS = /^format\w/u;
 const DATE_TIMES = new Set(["DateTime"]);
@@ -19,6 +20,9 @@ function nameOf(node) {
 function isUtcTime(node) {
   if (node.type === "CallExpression") {
     return nameOf(node.callee) === ISO_TIME_MAKER;
+  }
+  if (node.type === "MemberExpression" && nameOf(node) === EVENT_TIME) {
+    return true;
   }
   return TIME_NAME.test(nameOf(node));
 }
