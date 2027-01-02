@@ -34,7 +34,7 @@ On the machine that is already logged in, approve the code the waiting `login` p
 cookout login approve WDJB-MJHT
 ```
 
-It prints `{ "loginRequest" }`, the request as approved, with its `userCode`, `host` and `expiresAt` ([`cookout login approve`](../reference/cli.md#cookout-login-approve)). Check the `host` is the machine you are logging in. Only approve a code your own new machine shows you: the approval address never holds a code, so nobody can send you a link that picks a request for you.
+Piped or with `--json`, this and the commands below print the JSON shown here; in a terminal they print the same as text. It prints `{ "loginRequest" }`, the request as approved, with its `userCode`, `host` and `expiresAt` ([`cookout login approve`](../reference/cli.md#cookout-login-approve)). Check the `host` is the machine you are logging in. Only approve a code your own new machine shows you: the approval address never holds a code, so nobody can send you a link that picks a request for you.
 
 Back on the new machine, `login` prints `{ "identity", "url" }`, your name and the board, and exits 0. You could approve from the web UI instead, by opening the approval address on any device you are logged in on and typing the code.
 

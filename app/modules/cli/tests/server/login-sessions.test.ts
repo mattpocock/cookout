@@ -7,9 +7,11 @@ import {
   runCookout,
   runCookoutWhile,
   testCookout,
+  textsInTerminal,
 } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 import type { Scope } from "effect";
+import { StdoutTerminal } from "../../server.ts";
 import { isUserCode } from "../../../logins/index.ts";
 
 type Env = Readonly<Record<string, string>>;
@@ -184,5 +186,52 @@ it.effect("login --help lists list and revoke, and logout --help lists --everywh
     expect(login.stdout).toMatch(/revoke\s+Revoke one of this person's sessions/u);
     expect(logout.stdout).toContain("--everywhere");
     expect(logout.stdout).toContain("--yes");
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("login, login approve, login list and login revoke print text in a terminal", () =>
+  Effect.gen(function* loginTexts() {
+    const { ada, cookout, laptop } = yield* twoMachines;
+    const again = yield* logInByBrowser(laptop, ada);
+    const request = yield* answer(() => cookout.clientFor().startLogin({ host: "tablet" }));
+    const { other, own } = yield* Effect.flatMap(run(laptop, "login", "list"), ownAndOther);
+    const shown = yield* textsInTerminal({
+      commands: [
+        ["login", "approve", request.userCode],
+        ["login", "list"],
+        ["login", "revoke", other],
+        ["login", "revoke", own],
+      ],
+      env: laptop,
+    });
+
+    expect([again.stdout, ...shown]).toStrictEqual([
+      `Logged in to ${cookout.url} as @ada.`,
+      "Approved: tablet logs in as you.",
+      expect.stringMatching(
+        new RegExp(
+          `^ID +KIND +WHERE +MADE +LAST USED +EXPIRES +APPROVED BY +CURRENT\\n.*${own} +cli .* this one`,
+          "su",
+        ),
+      ),
+      "Ended 1 session.",
+      expect.stringMatching(/^Ended \d+ sessions?\. This machine is logged out of http\S+\.$/u),
+    ]);
+  }).pipe(Effect.provideService(StdoutTerminal, true), Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("identity sessions prints a person's sessions, and how many a revoke ended, in a terminal", () =>
+  Effect.gen(function* personSessions() {
+    const { laptop } = yield* twoMachines;
+    const { other } = yield* Effect.flatMap(run(laptop, "login", "list"), ownAndOther);
+    const shown = yield* textsInTerminal({
+      commands: [
+        ["identity", "sessions", "ada"],
+        ["identity", "sessions", "ada", "--revoke", other],
+      ],
+      env: laptop,
+    });
+
+    expect(shown).toStrictEqual([expect.stringMatching(new RegExp(`\n${other} +cli `, "u")), "Ended 1 session."]);
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

@@ -11,6 +11,7 @@ import {
   runnerEventsIn,
   runnerWritten,
   testCookout,
+  textsInTerminal,
   untilRunnerEvents,
   wakingAgents,
 } from "../../../testing/server.ts";
@@ -207,5 +208,25 @@ it.effect("across every event, no file the runner wrote holds a token, and its e
     expect(written).toContain(PRINTED);
     expect(Arr.filter(tokens, (token) => Str.includes(token)(written))).toStrictEqual([]);
     expect(eventLog).not.toContain(MENTION_TEXT);
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("runner logs prints one text line per event in a terminal, or that there are none", () =>
+  Effect.gen(function* logLines() {
+    const { on } = yield* wakingAgents([{ name: "brigid" }]);
+    const id = yield* mention({ ada: on.ada, text: `@brigid ${MENTION_TEXT}` });
+    yield* untilRunnerEvents({ agent: "brigid", on, type: "exit" });
+    const env = { COOKOUT_STATE_DIR: on.folder };
+    const [logged, none] = yield* textsInTerminal({
+      commands: [
+        ["runner", "logs"],
+        ["runner", "logs", "nobody"],
+      ],
+      env,
+    });
+
+    expect(logged).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d [+-]\d\d:\d\d {2}brigid {2}runner-start$/mu);
+    expect(logged).toMatch(new RegExp(`  brigid  exit  exitCode 0, messages ${String(id)}$`, "mu"));
+    expect(none).toBe("No runner events.");
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

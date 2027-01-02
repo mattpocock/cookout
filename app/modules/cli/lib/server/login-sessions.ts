@@ -1,19 +1,15 @@
 import { Argument, Command } from "effect/cli";
 import { Array as Arr, Effect, Option, Stdio, String as Str, Stream } from "effect";
 import type { CallFailure, ClientWithAgentSessionState } from "./adapters/sdk.ts";
-import type { LogOutEverywhereCounts, LogOutEverywhereResponse, PublicId } from "../../../logins/index.ts";
-import { answered, printStderrText, stillJson } from "./output.ts";
+import type { LogOutEverywhereResponse, PublicId } from "../../../logins/index.ts";
+import { answered, printStderrText } from "./output.ts";
 import { callClient, callServer, toFailure, withClient } from "./adapters/sdk.ts";
+import { countsText, revokedText, sessionsText } from "./session-texts.ts";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
+import type { Revoked } from "./session-texts.ts";
 import { baseUrlOf } from "../../../http/client.ts";
 import { isPublicId } from "../../../logins/index.ts";
 import { removeLogin } from "./logins.ts";
-
-interface Revoked {
-  readonly ended: number;
-  readonly loggedOut: boolean;
-  readonly url: string;
-}
 
 const YES = new Set(["y", "yes"]);
 
@@ -54,10 +50,6 @@ function revoke(given: string): Effect.Effect<Revoked, CallFailure, AgentSession
   });
 }
 
-function counted({ agentSessions, joinCodes, sessions }: LogOutEverywhereCounts): string {
-  return `${String(sessions)} sessions, ${String(agentSessions)} agent sessions and ${String(joinCodes)} join codes`;
-}
-
 const confirmedOnTerminal: Effect.Effect<void, CallFailure, Stdio.Stdio> = Effect.gen(function* askToConfirm() {
   const stdio = yield* Stdio.Stdio;
   const isTerminal = yield* stdio.stdinIsTerminal;
@@ -85,7 +77,7 @@ function logOutEverywhere(
     withClient((opened) =>
       Effect.gen(function* endEverywhere() {
         const { willEnd } = yield* callClient((client) => client.previewLogOutEverywhere())(opened);
-        yield* printStderrText(`Log out everywhere ends ${counted(willEnd)}, and keeps this machine's session.`);
+        yield* printStderrText(`Log out everywhere ends ${countsText(willEnd)}, and keeps this machine's session.`);
         if (!yes) {
           yield* Effect.provideService(confirmedOnTerminal, Stdio.Stdio, stdio);
         }
@@ -96,7 +88,7 @@ function logOutEverywhere(
 }
 
 const loginListCommand = Command.make("list", {}, () =>
-  answered({ effect: callServer((client) => client.listSessions()), text: stillJson }),
+  answered({ effect: callServer((client) => client.listSessions()), text: sessionsText }),
 ).pipe(
   Command.withDescription(
     "List this person's live sessions, oldest first: each one's id, kind (web or cli), where, madeAt, lastUsedAt, " +
@@ -110,7 +102,7 @@ const sessionIdArgument = Argument.String("id").pipe(
 );
 
 const loginRevokeCommand = Command.make("revoke", { id: sessionIdArgument }, ({ id }) =>
-  answered({ effect: revoke(id), text: stillJson }),
+  answered({ effect: revoke(id), text: revokedText }),
 ).pipe(
   Command.withDescription(
     "Revoke one of this person's sessions by its id, and every session it approved. Prints how many it ended. When " +

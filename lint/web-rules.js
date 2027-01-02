@@ -1,4 +1,5 @@
 import { boardStoreOwner } from "./rules/board-store-owner.js";
+import { cliJsonOwner } from "./rules/cli-json-owner.js";
 import { cliOutputOwner } from "./rules/cli-output-owner.js";
 import { cliTimeOwner } from "./rules/cli-time-owner.js";
 import { keymapOwner } from "./rules/keymap-owner.js";
@@ -11,6 +12,7 @@ const webRules = {
   meta: { name: "web-rules" },
   rules: {
     "board-store-owner": boardStoreOwner,
+    "cli-json-owner": cliJsonOwner,
     "cli-output-owner": cliOutputOwner,
     "cli-time-owner": cliTimeOwner,
     "keymap-owner": keymapOwner,

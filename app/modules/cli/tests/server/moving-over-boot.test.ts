@@ -1,5 +1,5 @@
 import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str } from "effect";
-import { answer, freshDatabasePath, startServe } from "../../../testing/server.ts";
+import { answer, boardStartText, freshDatabasePath, startServe } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 import { loginLinkWebPath, redeemLoginLinkPath } from "../../../logins/index.ts";
 import type { CommandLineNeeds } from "../../../testing/server.ts";
@@ -85,4 +85,13 @@ it.effect(
       });
       expect(Arr.map(boots.first, ({ again }) => again === OK)).toStrictEqual([false, false]);
     }).pipe(Effect.provide([NodeServices.layer, secretsLive])),
+);
+
+it.effect("that first boot names each admin beside their login link in a terminal", () =>
+  Effect.gen(function* adminLinkText() {
+    const database = yield* copiedDatabase;
+    const shown = yield* boardStartText({ database });
+
+    expect(shown).toMatch(/^Login link for @grace, until .*: http\S+\nLogin link for @matt, until .*: http\S+\n/u);
+  }).pipe(Effect.scoped, Effect.provide([NodeServices.layer, secretsLive])),
 );

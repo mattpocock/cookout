@@ -1,11 +1,12 @@
 import { Array as Arr, Deferred, Effect, FileSystem, Option, Order, Path, Ref, Schema } from "effect";
 import { answerOnLocalSocket, askOnLocalSocket } from "../../../http/server.ts";
-import { printErrorLine, printLine, stillJson } from "./output.ts";
+import { printErrorLine, printLine } from "./output.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
 import type { MessageId } from "../../../sdk/index.ts";
 import type { RunnerLog } from "./runner-log.ts";
 import type { Scope } from "effect";
 import { stateFolderPath } from "./state-folder.ts";
+import { waitingForRunText } from "./runner-texts.ts";
 
 const RUNNER_SOCKET = "runner.sock";
 
@@ -133,7 +134,7 @@ function hasRun({ messages }: Run): boolean {
 }
 
 function sayWaitingFor(run: Run): Effect.Effect<void> {
-  return printLine({ line: { ...run, type: "runner-stop-waiting" }, text: stillJson });
+  return printLine({ line: { ...run, type: "runner-stop-waiting" }, text: waitingForRunText });
 }
 
 function drained(asked: Asked, all: readonly WokenAgent[], runs: readonly Run[]): Effect.Effect<void> {

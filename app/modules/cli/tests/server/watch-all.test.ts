@@ -124,13 +124,13 @@ it.effect("cookout watch --all in a terminal prints one short text line per even
 
     expect([connected, presence]).toStrictEqual([
       "connected, no messages yet: resync what you show",
-      'presence {"presence":{"connection":{"via":"watch"},"identity":"ann","online":true}}',
+      "presence presence (connection (via watch), identity ann, online true)",
     ]);
     expect(new Set(events)).toStrictEqual(
       new Set([
         `#grill @${message.author.name}: @ann the grill is lit ${at}`,
         `#grill thread:${String(message.id)} @${message.author.name}: @ann the grill is lit ${at}`,
-        `reaction {"channel":"grill","messageId":${String(message.id)},"reactions":[{"by":["ann"],"count":1,"reaction":"thumbs_up"}]}`,
+        `reaction channel grill, messageId ${String(message.id)}, reactions (by ann, count 1, reaction thumbs_up)`,
       ]),
     );
   }).pipe(Effect.provide(commandLineServices)),

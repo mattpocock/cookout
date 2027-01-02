@@ -6,12 +6,12 @@ import { fields, shown, timeText } from "./text-shapes.ts";
 import type { AgentSessionState } from "./agent-session-state.ts";
 import { Command } from "effect/cli";
 import type { IdentityResponse } from "../../../identities/index.ts";
-import type { IsoTime } from "../../../time/index.ts";
 import { cookoutToken } from "../../../config/server.ts";
 import { identityWithPresence } from "./presence.ts";
+import { kindText } from "./identity-texts.ts";
 
 interface WhoamiAnswer extends IdentityResponse {
-  readonly joinedAt?: IsoTime;
+  readonly joinedAt?: AgentSessionState["issuedAt"];
   readonly source: CredentialSource;
   readonly summary: string;
   readonly url: string;
@@ -72,16 +72,6 @@ function noteIgnoredToken({ joined }: ClientWithAgentSessionState): Effect.Effec
     }
     yield* printStderrText(`COOKOUT_TOKEN ignored: this session joined as ${joined.value.state.identity}`);
   });
-}
-
-function kindText(identity: IdentityResponse["identity"]): string {
-  if (identity.kind === "agent") {
-    return `agent, owned by ${identity.owner}`;
-  }
-  if (identity.admin) {
-    return "human, admin";
-  }
-  return "human";
 }
 
 function whoamiText({ identity, joinedAt, source, url }: WhoamiAnswer): string {

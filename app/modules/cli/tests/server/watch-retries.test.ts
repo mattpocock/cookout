@@ -71,9 +71,14 @@ const board: Effect.Effect<Watch, never, TestCookout | CommandLineNeeds | Scope.
 function watchedWhileDown({
   env,
   link,
-}: Omit<Watch, "ann">): Effect.Effect<CliResult, never, CommandLineNeeds | Scope.Scope> {
+  stderrTerminal = false,
+}: Omit<Watch, "ann"> & { readonly stderrTerminal?: boolean }): Effect.Effect<
+  CliResult,
+  never,
+  CommandLineNeeds | Scope.Scope
+> {
   return Effect.gen(function* watchWhileDown() {
-    const watching = yield* Effect.forkScoped(runCookout({ args: ["watch", "--timeout", "600"], env }));
+    const watching = yield* Effect.forkScoped(runCookout({ args: ["watch", "--timeout", "600"], env, stderrTerminal }));
     yield* Effect.raceFirst(link.relayed("event: connected"), passTime);
     yield* link.takeDown;
     return yield* Effect.raceFirst(Fiber.join(watching), Effect.andThen(passTime, Effect.never));
@@ -178,4 +183,25 @@ it.effect.each([UNAUTHORIZED, FORBIDDEN, NOT_FOUND])(
       expect(result).toMatchObject({ exitCode: EXIT_REFUSED, stderrJson: { error: { code: "bad_response" } } });
       expect(retryDelaysIn(result.stderr)).toStrictEqual([]);
     }).pipe(Effect.provide(commandLineServices)),
+);
+
+it.effect("in a terminal, cookout watch says each retry and its timeout as sentences", () =>
+  Effect.gen(function* retrySentences() {
+    const { env, link } = yield* board;
+    const { stderr } = yield* watchedWhileDown({ env, link, stderrTerminal: true });
+    const [first, ...rest] = Str.split(stderr, NEWLINE);
+
+    expect(first).toMatch(/^Reconnecting: board unavailable \(.*\), retrying in 1s$/u);
+    expect(Option.getOrNull(Arr.last(rest))).toBe("No item in 600 s.");
+  }).pipe(Effect.scoped, Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("in a terminal, cookout watch says what it watches as a sentence", () =>
+  Effect.gen(function* watchingSentence() {
+    const { ann, env } = yield* board;
+    yield* answer(() => ann.client.createMessage({ channel: "grill", text: "@bob hello" }));
+    const { stderr } = yield* runCookout({ args: ["watch", "--once"], env, stderrTerminal: true });
+
+    expect(stderr).toMatch(/^Watching http\S+\/v1\/events$/u);
+  }).pipe(Effect.scoped, Effect.provide([testCookout(), commandLineServices])),
 );

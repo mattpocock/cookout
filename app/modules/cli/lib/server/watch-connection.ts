@@ -6,7 +6,7 @@ import type { Heard } from "./watch-heard.ts";
 import type { Scope } from "effect";
 import { eventsPath } from "../../../events/index.ts";
 import { heardOn } from "./watch-heard.ts";
-import { note } from "./watch-lines.ts";
+import { printNote } from "./output.ts";
 
 type OnRetry = (failure: CallFailure) => Effect.Effect<void>;
 
@@ -132,9 +132,9 @@ function secondsBefore(attempt: number): number {
 function sayRetrying({ attempt, input }: Retry): Effect.Effect<Duration.Input> {
   const seconds = secondsBefore(attempt);
   const why = whyUnavailable(input);
-  return Effect.as(note({ reconnecting: `board unavailable (${why}), retrying in ${String(seconds)}s` }), {
-    seconds,
-  });
+  const reconnecting = `board unavailable (${why}), retrying in ${String(seconds)}s`;
+  const said = printNote({ line: { reconnecting }, text: () => `Reconnecting: ${reconnecting}` });
+  return Effect.as(said, { seconds });
 }
 
 function quietly(): Effect.Effect<void> {
@@ -172,7 +172,8 @@ function start({
 }
 
 function sayWatching(opened: ClientWithAgentSessionState): Effect.Effect<void> {
-  return note({ watching: `${opened.connection.url}${eventsPath}` });
+  const watching = `${opened.connection.url}${eventsPath}`;
+  return printNote({ line: { watching }, text: () => `Watching ${watching}` });
 }
 
 function lastSeenAfter(event: Heard): (seen: Option.Option<MessageId>) => Option.Option<MessageId> {

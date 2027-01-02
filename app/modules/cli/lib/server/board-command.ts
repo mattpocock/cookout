@@ -1,10 +1,11 @@
 import { Command, Flag } from "effect/cli";
-import { answered, stillJson } from "./output.ts";
 import { boardInstall, boardUninstall } from "./board-service.ts";
+import { boardInstalledText, boardUninstalledText, boardUpdatedText } from "./service-texts.ts";
 import { loginLinkCommand, setupLinkCommand } from "./board-links.ts";
 import { port, publicUrl, releaseTrack } from "../../../config/server.ts";
 import { startCommand, startSyntax } from "./serve.ts";
 import type { ServeLayers } from "./serve-stores.ts";
+import { answered } from "./output.ts";
 import { updateBoard } from "./board-update.ts";
 
 const installCommand = Command.make(
@@ -20,7 +21,7 @@ const installCommand = Command.make(
       Flag.withDescription("The Release track it follows (COOKOUT_RELEASE_TRACK): latest or next."),
     ),
   },
-  (settings) => answered({ effect: boardInstall(settings), text: stillJson }),
+  (settings) => answered({ effect: boardInstall(settings), text: boardInstalledText }),
 ).pipe(
   Command.withDescription(
     "Run the board as a service that starts at boot: write and enable one that runs `cookout board start` with " +
@@ -52,7 +53,7 @@ const boardUpdateCommand = Command.make(
       ),
     ),
   },
-  (settings) => answered({ effect: updateBoard(settings), text: stillJson }),
+  (settings) => answered({ effect: updateBoard(settings), text: boardUpdatedText }),
 ).pipe(
   Command.withDescription(
     "Update a board installed with cookout board install in place, as its update alert's Update button does: back " +
@@ -64,7 +65,7 @@ const boardUpdateCommand = Command.make(
 );
 
 const uninstallCommand = Command.make("uninstall", {}, () =>
-  answered({ effect: boardUninstall, text: stillJson }),
+  answered({ effect: boardUninstall, text: boardUninstalledText }),
 ).pipe(
   Command.withDescription(
     "Stop and remove the service board install made, keeping the board's data. With none there, it does nothing.",

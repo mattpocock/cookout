@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Fiber, Function, Option, Stream } from "effect";
 import type { BackgroundSessions, LiveDeliveryNeeds } from "./live-delivery-seam.ts";
 import type { RunOutput, RunnerLog } from "./runner-log.ts";
-import { printErrorLine, printLine, stillJson } from "./output.ts";
+import { sayRunEnded, sayRunFailed } from "./runner-notes.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
 import { ChildProcessSpawner } from "effect/process";
 import type { Woken } from "./wake-run-command.ts";
@@ -31,7 +31,7 @@ function wakeFailed(woke: Woke, { place, recovery, settle }: Woken) {
       yield* place.log.record(woke.agent, { error, messages: woke.messages, type: "wake-failed" });
       const failure = { exitCode: FAILED, memoryCap: Option.none(), problem: Option.some(failed.message) };
       yield* settle(Option.as(recovery, failure));
-      yield* printErrorLine({ ...woke, error });
+      yield* sayRunFailed({ ...woke, error });
     });
 }
 
@@ -71,10 +71,7 @@ function exited(woke: Woke, { place, refusedAsBusy, settle }: Woken) {
       const memoryCap = Option.filter(place.memory.cap, () => capped);
       yield* place.log.record(agent, { exitCode, messages, ...reason, ...errorOf(problem), type: "exit" });
       yield* settle(Option.liftPredicate({ exitCode, memoryCap, problem }, () => failed && !busy));
-      yield* printLine({
-        line: { ...woke, exitCode, ...reason, ...errorOf(problem), type: "wake-run" },
-        text: stillJson,
-      });
+      yield* sayRunEnded({ ...woke, exitCode, ...reason, ...errorOf(problem) });
     });
 }
 
@@ -167,16 +164,22 @@ function startedOrRecovered(woken: Woken, woke: Woke): Starting {
     onNone: () => resumed,
     onSome: (recovery) =>
       recovering({
-        adoptedBy: ({ ended }, { background, registration }) => ({
-          ended,
-          woken: { ...woken, background: Option.some(background), registration },
-        }),
         isUp,
         outputOf: ({ ended }) => ended.output,
+        prompt: ({ background, preface, registration }) =>
+          startedBy(
+            {
+              ...woken,
+              background: Option.some(background),
+              promptOf: (inbox) => `${preface}${inbox}`,
+              registration,
+            },
+            woke,
+          ),
         recovery,
         resumed,
-        startFresh: ({ background, preface }) =>
-          startedBy({ ...woken, background: Option.some(background), preface }, woke),
+        startIdle: ({ background }) =>
+          startedBy({ ...woken, background: Option.some(background), promptOf: Function.constant("") }, woke),
       }),
   });
 }

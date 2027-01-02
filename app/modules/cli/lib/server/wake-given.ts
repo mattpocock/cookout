@@ -74,7 +74,7 @@ function runAndRetry(
         background,
         items,
         place,
-        preface: "",
+        promptOf: Function.identity,
         recovery,
         refusedAsBusy: refusedAsBusy(registration),
         registration,

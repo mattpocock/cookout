@@ -84,9 +84,10 @@ const board: Effect.Effect<Board, never, Needs> = Effect.gen(function* postOnBoa
 function assetStore(
   { server }: Pick<Board, "server">,
   verb: "check" | "usage",
+  stdoutTerminal = false,
 ): Effect.Effect<CliResult, never, Needs> {
   const env = { COOKOUT_TOKEN: server.adminSession, COOKOUT_URL: server.url };
-  return runCookout({ args: ["asset-store", verb], env });
+  return runCookout({ args: ["asset-store", verb], env, stdoutTerminal });
 }
 
 it.effect(
@@ -160,4 +161,28 @@ it.effect.each(["check", "usage"] as const)("cookout asset-store %s is refused f
 
     expect(refused).toMatchObject({ exitCode: 1, stderrJson: { error: { code: "admin_only" } }, stdout: "" });
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("asset-store check and usage print what is missing, what is unreferenced and the sizes in a terminal", () =>
+  Effect.gen(function* assetStoreTexts() {
+    const fs = yield* FileSystem.FileSystem;
+    const made = yield* board;
+    const usage = yield* assetStore(made, "usage", true);
+    const gone = [keyOf(made.grill), made.avatar];
+    yield* Effect.forEach(gone, (key) => Effect.orDie(fs.remove(`${made.folder}/${key}`)), { concurrency: 1 });
+    yield* Effect.orDie(fs.writeFile(`${made.folder}/old-avatar`, new Uint8Array(SMALL)));
+    const check = yield* assetStore(made, "check", true);
+
+    expect(check.stdout).toBe(
+      `Missing from the asset store: 2\n` +
+        `  small.bin (${keyOf(made.grill)}), 3 bytes, msg ${String(made.grill.id)} in #grill\n` +
+        `  avatar ${made.avatar} of @admin\n` +
+        `In the asset store but unreferenced: 2\n` +
+        `  gone.bin (${keyOf(made.gone)}), 5 bytes, msg ${String(made.gone.id)} in #lounge\n` +
+        `  old-avatar, 3 bytes`,
+    );
+    expect(usage.stdout).toMatch(
+      /^Total: +4 files, \d+ bytes\nAvatars: +1 files, .*\nUnreferenced: 1 files, 5 bytes\n\nCHANNEL +FILES +BYTES\n#lounge +1 +8\n#grill +1 +3\n\nLargest attachments:\n {2}big\.bin \(/u,
+    );
+  }).pipe(Effect.provide([NodeServices.layer, secretsLive])),
 );

@@ -34,4 +34,4 @@ function printStderrJsonLine(value: unknown): Effect.Effect<void> {
   return Effect.flatMap(jsonLine(value), Console.error);
 }
 
-export { jsonLine, printJsonLine, printPrettyJson, printStderrJsonLine, printStderrText, printText };
+export { printJsonLine, printPrettyJson, printStderrJsonLine, printStderrText, printText };
