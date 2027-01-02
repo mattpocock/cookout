@@ -42,7 +42,7 @@ docker inspect cookout --format '{{.State.Health.Status}}'
 docker inspect cookout --format '{{.Config.User}}'
 ```
 
-- The health check prints `{ "status": "ok", "time" }`.
+- The health check prints `{ "status": "ok", "time", "version" }`, `version` being the version of cookout the board runs.
 - Docker's own `HEALTHCHECK` polls the same `/v1/health` every 10 s, so the status reads `starting` for the first few seconds, then `healthy`.
 - The user is `node`.
 
