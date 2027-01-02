@@ -40,7 +40,8 @@
  * more environment and `runner start` arguments if given, and `runnerEventsIn` and
  * `untilRunnerEvents` read its event log through `cookout runner logs`. `claudeCodeHome` makes a fake Claude Code
  * config folder: a session file and a real inbox socket the test reads from, its `runningAs` rewrites the session file
- * with another pid, as a session that opens or closes does, and `sentLine` and `inboxJson` read a line it got.
+ * with another pid, as a session that opens or closes does, and `sentLine` reads a line it got, and
+ * `sentInbox` the items in the text a runner sent an agent, wherever it was sent.
  * `backgroundAgent` joins an agent whose wake command is a fake `claude --bg` and starts its runner: the fake starts a
  * session that outlives its turn, in a config folder of its own, whose turn and background job the test ends with `mark`,
  * and logs what it was given and what came in live. `wokenOnce` takes it through one turn, and `untilEvents` and
@@ -164,9 +165,9 @@ export {
   type FakeClaudeSession,
   type SentLine,
   claudeCodeHome,
-  inboxJson,
   sentLine,
 } from "./lib/server/claude-code-home.ts";
+export { sentInbox } from "./lib/server/sent-inbox.ts";
 export {
   type LeftSession,
   HOUR,

@@ -1,6 +1,7 @@
 import { Array as Arr, Config, Effect, FileSystem, Option, Record, Schema, Stdio, String as Str, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { CookoutRunSchema, recorded } from "./fake-wake-runs.ts";
+import type { SentInbox as Inbox, SentItem as Item } from "./sent-inbox.ts";
 import type { CookoutClient } from "../../../sdk/index.ts";
 import type { MessageId } from "../../../messages/index.ts";
 import { createCookoutClient } from "../../../sdk/index.ts";
@@ -8,6 +9,7 @@ import { isMessageId } from "../../../messages/index.ts";
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { parseLine } from "./cli.ts";
 import { runMain } from "@effect/platform-node/NodeRuntime";
+import { sentInbox } from "./sent-inbox.ts";
 
 const FIRST_ARGUMENT = 2;
 const ONE_AT_A_TIME = { concurrency: 1, discard: true } as const;
@@ -31,17 +33,6 @@ const SettingsSchema = Schema.Struct({
 
 type Settings = typeof SettingsSchema.Type;
 
-const ItemSchema = Schema.Struct({
-  channel: Schema.Struct({ name: Schema.String }),
-  message: Schema.Struct({ id: Schema.Int }),
-});
-
-const InboxSchema = Schema.Struct({ items: Schema.NonEmptyArray(ItemSchema) });
-
-type Item = typeof ItemSchema.Type;
-
-type Inbox = typeof InboxSchema.Type;
-
 interface Woken {
   readonly item: Item;
   readonly settings: Settings;
@@ -50,7 +41,6 @@ interface Woken {
 type Needs = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem;
 
 const isSettings = Schema.is(SettingsSchema);
-const isInbox = Schema.is(InboxSchema);
 const encodeLine = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 const [sessionId = "", settingsText = ""] = process.argv.slice(FIRST_ARGUMENT);
@@ -221,8 +211,8 @@ function printed(text: string): Effect.Effect<void> {
 }
 
 function inboxOf(stdin: string): Effect.Effect<Inbox> {
-  const inbox = parseLine(stdin);
-  if (isInbox(inbox)) {
+  const inbox = sentInbox(stdin);
+  if (Arr.isReadonlyArrayNonEmpty(inbox.items)) {
     return Effect.succeed(inbox);
   }
   return Effect.die(`not an inbox: ${stdin}`);

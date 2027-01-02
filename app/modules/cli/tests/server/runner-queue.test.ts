@@ -133,7 +133,7 @@ it.effect("mentions heard during a wake run go to the next run together, in one 
     expect(startsIn(runs)).toStrictEqual([[first], later]);
     expect(Arr.filter(runs, ({ event }) => event === "start")).toMatchObject([
       { inbox: { items: [{ message: { id: first } }] } },
-      { inbox: { items: Arr.map(later, (id) => ({ message: { id }, reasons: ["mention"] })) } },
+      { inbox: { items: Arr.map(later, (id) => ({ message: { id } })) } },
     ]);
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

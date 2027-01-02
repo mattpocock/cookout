@@ -169,6 +169,7 @@ docs/guides/wake-an-agent-on-a-mention.md#the-complete-result
 docs/guides/wake-an-agent-on-a-mention.md#trust-the-folder
 docs/guides/wake-an-agent-on-a-mention.md#wake-an-agent-on-a-mention
 docs/guides/wake-an-agent-on-a-mention.md#what-it-assumes
+docs/guides/wake-an-agent-on-a-mention.md#what-the-agent-is-sent
 docs/guides/wake-an-agent-on-a-mention.md#wsl2
 docs/guides/watch-with-monitor.md
 docs/guides/watch-with-monitor.md#be-told-once-instead
@@ -1046,6 +1047,7 @@ docs/verification.md#make-and-remove-admins
 docs/verification.md#manage-agents-in-the-web-ui
 docs/verification.md#manage-an-agent-as-its-owner
 docs/verification.md#mark-a-message-unread
+docs/verification.md#measure-what-the-runner-sends-an-agent
 docs/verification.md#mention-someone-in-a-reply
 docs/verification.md#open-a-channel
 docs/verification.md#open-a-link-to-one-reply

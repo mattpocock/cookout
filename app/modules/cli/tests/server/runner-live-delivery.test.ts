@@ -1,4 +1,4 @@
-import { Array as Arr, Duration, Effect, FileSystem, Option, Path, String as Str } from "effect";
+import { Array as Arr, Duration, Effect, FileSystem, Path, String as Str, pipe } from "effect";
 import type {
   BoardAgent,
   ClaudeCodeHome,
@@ -14,9 +14,9 @@ import {
   answer,
   claudeCodeHome,
   commandLineServices,
-  inboxJson,
   joinWaking,
   registerAs,
+  sentInbox,
   sentLine,
   startRunner,
   startsIn,
@@ -127,11 +127,8 @@ function innerOf(content: string): string {
 }
 
 function itemsIn(inner: string): readonly (readonly [number, string])[] {
-  const json = Option.flatMap(Arr.findFirst(Str.split(inner, "\n"), Str.startsWith("{")), inboxJson);
-  return Option.match(json, {
-    onNone: Arr.empty,
-    onSome: ({ items }) => Arr.map(items, ({ message }) => [message.id, message.text] as const),
-  });
+  const { items } = sentInbox(pipe(inner, Str.replaceAll("&lt;", "<"), Str.replaceAll("&amp;", "&")));
+  return Arr.map(items, ({ message }) => [message.id, message.text] as const);
 }
 
 const deliveredLive: Effect.Effect<Delivered, never, Needs> = Effect.gen(function* mentionAnOpenSession() {
