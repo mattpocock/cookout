@@ -1,11 +1,11 @@
 import { Argument, Command, Flag } from "effect/cli";
 import { Array as Arr, Effect, Option } from "effect";
 import { ResultFormat, answered, printAnswer, printLines, printText, refused } from "./output.ts";
-import { eventsText, registeredText } from "./runner-texts.ts";
 import { registerHere, unregister } from "./registrations.ts";
 import { runnerStatus, statusText } from "./runner-state.ts";
 import type { Redelivered } from "./runner-socket.ts";
 import { SESSION_ID_PLACEHOLDER } from "./default-wake-command.ts";
+import { eventsText } from "./runner-texts.ts";
 import { redeliverVia } from "./runner-socket.ts";
 import { runnerEvents } from "./runner-log.ts";
 
@@ -19,7 +19,7 @@ const wakeCommandArgument = Argument.String("wake-command").pipe(
 );
 
 const registerCommand = Command.make("register", { wake: wakeCommandArgument }, ({ wake }) =>
-  answered({ effect: registerHere(wake), text: registeredText }),
+  answered({ effect: registerHere(wake), text: ({ agent }) => `Registered ${agent}.` }),
 ).pipe(
   Command.withDescription(
     "Register this joined harness session with the runner: cookout runner register, or cookout runner register -- " +

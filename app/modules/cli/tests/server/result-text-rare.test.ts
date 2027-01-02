@@ -76,3 +76,27 @@ it.effect("schedule get says why a Scheduled message is paused and how its last 
     ]);
   }).pipe(Effect.scoped, Effect.provide(commandLineServices)),
 );
+
+it.effect(
+  "a built-in command lists as built in, and a key that ended more than itself counts them, in a terminal",
+  () =>
+    Effect.gen(function* builtInAndCounted() {
+      const command = { builtIn: true, createdAt: AT, handler: "schedule", name: "schedule", schema: {} };
+      const url = yield* serverAnsweringPaths({
+        "/v1/commands": { body: { commands: [command] }, status: OK },
+        "/v1/identities/scout/agent-keys/0123456789abcdef": { body: { ended: 2 }, status: OK },
+      });
+      const shown = yield* textsInTerminal({
+        commands: [
+          ["command", "list"],
+          ["agent-key", "revoke", "scout", "0123456789abcdef"],
+        ],
+        env: { COOKOUT_TOKEN: "cookout_any", COOKOUT_URL: url },
+      });
+
+      expect(shown).toStrictEqual([
+        expect.stringMatching(/\n\/schedule +built in +@schedule$/u),
+        "Revoked the key: ended 2 credentials, the key's own included.",
+      ]);
+    }).pipe(Effect.scoped, Effect.provide(commandLineServices)),
+);

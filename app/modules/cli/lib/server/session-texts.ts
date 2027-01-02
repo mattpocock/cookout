@@ -1,6 +1,5 @@
 import type {
   AgentJoinRequestResponse,
-  AgentSessionResponse,
   DenyAgentJoinResponse,
   LeaveResponse,
   ListAgentSessionsResponse,
@@ -137,14 +136,6 @@ function logoutText(answer: LogoutAnswer): string {
   return `${message} The board didn't revoke the Login, so end its session in Settings if it is still listed there.`;
 }
 
-function joinedText({ created, expiresAt, identity }: Omit<AgentSessionResponse, "agentSessionToken">): string {
-  const how = Option.getOrElse(
-    Option.liftPredicate("Created and joined", () => created),
-    () => "Joined",
-  );
-  return `${how} as @${identity}, until ${timeText(expiresAt)} if unused.`;
-}
-
 function leftText(_left: LeaveResponse): string {
   return "Left: the agent session token is revoked.";
 }
@@ -202,7 +193,6 @@ export {
   countsText,
   deniedJoinText,
   identitySessionsText,
-  joinedText,
   leftText,
   logoutText,
   revokedKeyText,

@@ -10,7 +10,6 @@ import { joinByBrowser, joinByCode } from "./agent-join.ts";
 import type { CommandFailed } from "./output.ts";
 import type { IdentityName } from "../../../identities/index.ts";
 import { cookoutUrl } from "../../../config/server.ts";
-import { joinedText } from "./session-texts.ts";
 
 interface JoinFlags {
   readonly as: IdentityName;
@@ -286,7 +285,7 @@ function joinCommandRun({
     );
     return Effect.matchEffect(forEnvironment, { onFailure: refused, onSuccess: printExport });
   }
-  return answered({ effect: join(options), text: joinedText });
+  return answered({ effect: join(options), text: ({ identity }) => `Joined as @${identity}.` });
 }
 
 const leave: Effect.Effect<LeaveResponse, CallFailure, AgentSessionStateNeeds> = withClient(leaveAndForget);

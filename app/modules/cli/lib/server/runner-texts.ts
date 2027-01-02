@@ -1,7 +1,6 @@
 import { Array as Arr, Option, Struct } from "effect";
 import { pairs, timeText } from "./text-shapes.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
-import type { Registration } from "./registrations.ts";
 import type { RunnerEvent } from "./runner-log.ts";
 
 interface Run {
@@ -56,10 +55,6 @@ function unregisteredText({ agent }: Pick<Run, "agent">): string {
   return `${agent} is unregistered, so the runner no longer wakes it.`;
 }
 
-function registeredText({ agent, directory, wakeCommand }: Registration): string {
-  return `Registered ${agent} in ${directory}, woken by: ${Arr.join(wakeCommand, " ")}`;
-}
-
 function eventText(event: RunnerEvent): string {
   const details = pairs(Struct.omit(event, ["agent", "at", "type"]));
   return Arr.join(Arr.filter([timeText(event.at), event.agent, event.type, details], Boolean), "  ");
@@ -78,7 +73,6 @@ export {
   endedRunText,
   eventsText,
   reconnectedText,
-  registeredText,
   replacedText,
   skippedRunText,
   unregisteredText,
