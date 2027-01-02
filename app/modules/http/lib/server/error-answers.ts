@@ -8,20 +8,10 @@ const standardIssues = SchemaIssue.makeFormatterStandardSchemaV1();
 
 type StandardIssue = ReturnType<typeof standardIssues>["issues"][number];
 
-type Segment = NonNullable<StandardIssue["path"]>[number];
-
-function keyOf(segment: Segment): string | number {
-  if (typeof segment === "object") {
-    return keyOf(segment.key);
-  }
-  if (typeof segment === "symbol") {
-    return String(segment);
-  }
-  return segment;
-}
+const isPathPart = Predicate.or(Predicate.isString, Predicate.isNumber);
 
 function problemOf({ message, path = [] }: StandardIssue): SchemaProblem {
-  const problem = { message, path: Arr.map(path, keyOf) };
+  const problem = { message, path: Arr.filter(path, isPathPart) };
   return Option.match(Option.fromNullOr(serverTextIn(message)), {
     onNone: () => problem,
     onSome: (messageText) => ({ ...problem, messageText }),

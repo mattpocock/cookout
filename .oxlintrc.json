@@ -586,7 +586,7 @@
       }
     },
     {
-      "files": ["app/modules/**/*.ts", "app/modules/**/*.tsx"],
+      "files": ["app/modules/**/*.{ts,tsx}"],
       "excludeFiles": [
         "app/modules/*/tests/**",
         "app/modules/asset-store/**",
