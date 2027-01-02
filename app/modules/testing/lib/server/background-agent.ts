@@ -1,5 +1,5 @@
+import { Array as Arr, Duration, Effect, FileSystem, Path, Ref, Schedule, String as Str } from "effect";
 import type { BoardAgent, WakeBoard } from "./wake-board.ts";
-import { Duration, Effect, Path } from "effect";
 import { eventsOfKind, untilRunnerEvents } from "./runner-events.ts";
 import { joinWaking, mention } from "./wake-agents.ts";
 import type { CommandLineNeeds } from "./command-line.ts";
@@ -20,12 +20,14 @@ const ONE = 1;
 const TICK = "1 second";
 const PAUSE_MILLIS = 5;
 const PAUSE = Duration.millis(PAUSE_MILLIS);
+const POLL = Schedule.spaced("20 millis");
 
 interface BackgroundAgent {
   readonly brigid: BoardAgent;
   readonly claude: FakeClaude;
   readonly on: WakeBoard;
   readonly runner: Effect.Success<ReturnType<typeof startRunnerWith>>;
+  readonly seenRunning: (pid: number) => Effect.Effect<void>;
 }
 
 interface Starting extends Pick<RunnerStart, "runnerHost"> {
@@ -41,6 +43,33 @@ function whilePassingTime<Value, Requirements>(
   return Effect.raceFirst(effect, Effect.andThen(Effect.forever(tick), Effect.never));
 }
 
+interface ProcessReads {
+  readonly fs: FileSystem.FileSystem;
+  readonly seenRunning: BackgroundAgent["seenRunning"];
+}
+
+const processReads: Effect.Effect<ProcessReads, never, FileSystem.FileSystem | Path.Path> = Effect.gen(
+  function* recordProcessReads() {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const read = yield* Ref.make<ReadonlySet<string>>(new Set());
+    function readFileString(file: string, encoding?: string): ReturnType<typeof fs.readFileString> {
+      return Effect.andThen(
+        Ref.update(read, (files) => new Set([...files, file])),
+        fs.readFileString(file, encoding),
+      );
+    }
+    return {
+      fs: { ...fs, readFileString },
+      seenRunning: (pid) => {
+        const status = Str.endsWith(path.join(path.sep, String(pid), "status"));
+        const isRead = Effect.map(Ref.get(read), (files) => Arr.some([...files], status));
+        return TestClock.withLive(Effect.asVoid(Effect.repeat(isRead, { schedule: POLL, until: (found) => found })));
+      },
+    };
+  },
+);
+
 function backgroundAgent({
   command = (claude) => claude.command,
   env = {},
@@ -52,12 +81,14 @@ function backgroundAgent({
     const claude = yield* fakeClaude;
     const settings = { log: path.join(on.folder, "wake.log") };
     const brigid = yield* joinWaking({ command: command(claude), name: BRIGID, on, settings });
-    const runner = yield* startRunnerWith({
+    const { fs, seenRunning } = yield* processReads;
+    const starting = startRunnerWith({
       args: [],
       env: { CLAUDE_CONFIG_DIR: claude.folder, COOKOUT_STATE_DIR: on.folder, ...env },
       runnerHost,
     });
-    return { brigid, claude, on, runner };
+    const runner = yield* Effect.provideService(starting, FileSystem.FileSystem, fs);
+    return { brigid, claude, on, runner, seenRunning };
   });
 }
 
