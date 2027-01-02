@@ -149,6 +149,32 @@ it.effect.each(storageLayers)(
     }),
 );
 
+it.effect.each(storageLayers)(
+  "storage contract ($adapter): a word is found whichever Unicode form the message and the query are in",
+  ({ layer }) =>
+    Effect.gen(function* unicodeForms() {
+      const { ids, post } = yield* aBoard(layer);
+      const stored = yield* Effect.forEach(
+        ["원인", "ガイド", "йод", "café"],
+        (word) =>
+          Effect.gen(function* inBothForms() {
+            const composed = yield* post(MONDAY, `see ${Str.normalize("NFC")(word)} here`);
+            const decomposed = yield* post(TUESDAY, `see ${Str.normalize("NFD")(word)} here`);
+            const newestFirst = [decomposed.id, composed.id];
+            return [newestFirst, newestFirst];
+          }),
+        ONE_AT_A_TIME,
+      );
+      const found = yield* Effect.forEach(
+        ["원인", "ガイド", "й", "cafe"],
+        (query) => Effect.all([ids(Str.normalize("NFC")(query)), ids(Str.normalize("NFD")(query))], ONE_AT_A_TIME),
+        ONE_AT_A_TIME,
+      );
+
+      expect(found).toStrictEqual(stored);
+    }),
+);
+
 it.effect.each(storageLayers)("storage contract ($adapter): a query with no words finds every message", ({ layer }) =>
   Effect.gen(function* noWords() {
     const { ids, post } = yield* aBoard(layer);

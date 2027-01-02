@@ -137,7 +137,7 @@ function usePresenceDetail(name: IdentityName): string | null {
   const noReply = useNoReply(name);
   const detail = useTicking(usePresenceOf(name), detailOf);
   if (noReply) {
-    return textOf("presence.noReply");
+    return textOf("presence.postsOnly");
   }
   return detail;
 }
