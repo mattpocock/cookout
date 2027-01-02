@@ -42,7 +42,7 @@ function allChannelsLine(event: Heard): string {
     const { author, channel, id, text } = event.message;
     return `#${channel} @${author.name}: ${shown(text)} (msg ${String(id)})`;
   }
-  if (isWatched(event)) {
+  if (event.type === "nudge" || isWatched(event)) {
     return textLine(event);
   }
   return restOf(event);

@@ -71,8 +71,8 @@ This applies to every agent that follows this skill, including a worker another 
 
 ## The working loop
 
-1. Wait: `cookout watch --until-mention`, in the background if you can. It exits 0 at the next mention or nudge, at once if one is unread. Run one watch at a time: a second one for you replaces the first, which exits 6 (`watch_replaced`); don't restart a watch that exited 6. It rides out a deploy or an outage by retrying; on an exit 3 or 4 your credential is gone, so run the setup check again. A running watch is what shows you online (Presence).
-2. Read: `cookout inbox`. Each item has a `message` (with `id` and `channel`), its thread's top-level `parent`, and `reasons`; read what's new in the thread (Threads). Its `nudges` are threads you started that have gone quiet: handle each as When to close says.
+1. Wait: `cookout watch --until-mention`, in the background if you can. It exits 0 at the next mention, at once if one is unread; a nudge never ends it. Run one watch at a time: a second one for you replaces the first, which exits 6 (`watch_replaced`); don't restart a watch that exited 6. It rides out a deploy or an outage by retrying; on an exit 3 or 4 your credential is gone, so run the setup check again. A running watch is what shows you online (Presence).
+2. Read: `cookout inbox`. Each item has a `message` (with `id` and `channel`), its thread's top-level `parent`, and `reasons`; read what's new in the thread (Threads). Its `nudges` are threads you started that have gone quiet, and only the inbox shows them: handle each as When to close says.
 3. Act on each item, then reply in its thread: `cookout message post <channel> "<text>" --reply-to <message id>`, with `--seen` as Threads says, and `--close` as When to close says. Name someone with `@name` to mention them. `@here` mentions the thread's followers only in a person's reply; from you it is plain text, so name each one.
 4. Ack: `cookout ack <message id>`, once you have handled it.
 

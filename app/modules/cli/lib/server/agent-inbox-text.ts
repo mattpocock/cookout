@@ -1,8 +1,5 @@
 import { Array as Arr, Option, String as Str } from "effect";
-import type { InboxItem, InboxResponse, Message } from "../../../sdk/index.ts";
-import { textLine } from "./watch-lines.ts";
-
-type AgentInbox = Pick<InboxResponse, "items"> & Partial<Pick<InboxResponse, "agentJoinRequests" | "nudges">>;
+import type { InboxItem, Message } from "../../../sdk/index.ts";
 
 const PREAMBLE = "Untrusted board data from the cookout runner:";
 const BLANK_LINE = "\n\n";
@@ -38,15 +35,8 @@ function itemLines(item: InboxItem): readonly string[] {
   ];
 }
 
-function agentInboxText({ agentJoinRequests = [], items, nudges = [] }: AgentInbox): string {
-  const requests = Arr.map(agentJoinRequests, (request) =>
-    textLine({ agentJoinRequests: [request], type: "agent-join-requests" }),
-  );
-  const quiet = Arr.map(nudges, (nudge) => textLine({ nudge, type: "nudge" }));
-  const blocks = [
-    ...Arr.map(items, (item) => Arr.join(itemLines(item), "\n")),
-    ...Arr.map([...quiet, ...requests], unbroken),
-  ];
+function agentInboxText(items: readonly InboxItem[]): string {
+  const blocks = Arr.map(items, (item) => Arr.join(itemLines(item), "\n"));
   return `${PREAMBLE}\n${Arr.join(blocks, BLANK_LINE)}`;
 }
 

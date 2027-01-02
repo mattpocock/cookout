@@ -4,6 +4,7 @@ import {
   TestCookout,
   answer,
   commandLineServices,
+  cuttableLink,
   freshStateFolder,
   runCookout,
   testCookout,
@@ -13,6 +14,7 @@ import {
 import { expect, it } from "@effect/vitest";
 import type { Scope } from "effect";
 import { TestClock } from "effect/testing";
+import { inboxPath } from "../../../inbox/index.ts";
 
 interface Board {
   readonly ada: TestIdentity;
@@ -26,6 +28,7 @@ const SETTLE = "30 millis";
 const ALMOST_THIRTY_DAYS = "2591999 seconds";
 const LAST_SECOND = "1 second";
 const OFFER_TEXT = "@ada/scout has had no activity for 30 days. Deactivate it?";
+const SLOW_START_UP_COUNT_MILLIS = 200;
 
 const services = Layer.merge(testCookout(), commandLineServices);
 
@@ -86,6 +89,24 @@ it.effect("cookout watch prints a line for a deactivation offer as it is raised"
     const { stdoutLines } = yield* watchCookout({
       args: ["watch"],
       env,
+      lines: ONE_LINE,
+      whileWatching: lastQuietSecond,
+    });
+
+    expect(stdoutLines).toStrictEqual([`${OFFER_TEXT} (deactivation offer 1)`]);
+  }).pipe(Effect.provide(services)),
+);
+
+it.effect("cookout watch says it is watching only once it has read its start-up unread count", () =>
+  Effect.gen(function* watchCountsBeforeSaying() {
+    const { cookout, env } = yield* adaOwnsAQuietAgent;
+    yield* answer(() => cookout.client.createChannel({ name: "grill" }));
+    yield* answer(() => cookout.client.createMessage({ channel: "grill", text: "morning" }));
+    const link = yield* cuttableLink(cookout.url);
+    yield* link.delayNext(inboxPath, SLOW_START_UP_COUNT_MILLIS);
+    const { stdoutLines } = yield* watchCookout({
+      args: ["watch"],
+      env: { ...env, COOKOUT_URL: link.url },
       lines: ONE_LINE,
       whileWatching: lastQuietSecond,
     });
