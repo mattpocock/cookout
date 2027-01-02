@@ -10,12 +10,12 @@ import type {
   Nudge,
   Refusal,
 } from "../../sdk/index.ts";
+import type { InboxCallsState, MarkAllState } from "./inbox-calls.ts";
 import type { InboxEntries, Loaded } from "./inbox-entries.ts";
 import { itemsNewestFirst, keptOn } from "./inbox-joined.ts";
 import { movesBackAt, readPositionAt } from "./read-positions-slice.ts";
 import type { Failure } from "./failure.ts";
 import type { InboxHeld } from "./inbox-part.ts";
-import type { MarkAllState } from "./inbox-calls.ts";
 import type { MessagesHeld } from "./messages-table.ts";
 
 type InboxShown =
@@ -29,6 +29,7 @@ type InboxShown =
       readonly deactivatedQuietAgents: readonly DeactivatedQuietAgent[];
       readonly agentJoinRequests: readonly InboxAgentJoinRequest[];
       readonly markAll: MarkAllState;
+      readonly updateRefusal: Refusal | null;
     }
   | Failure;
 
@@ -84,24 +85,31 @@ function quietOf(
   return { deactivatedQuietAgents: newestFirst(entries.deactivatedQuietAgents).filter(({ read }) => !read) };
 }
 
-function loadedOf(entries: InboxEntries, markAll: MarkAllState, items: readonly InboxItem[]): InboxShown {
+interface Loading {
+  readonly entries: InboxEntries;
+  readonly calls: InboxCallsState;
+  readonly items: readonly InboxItem[];
+}
+
+function loadedOf({ calls, entries, items }: Loading): InboxShown {
   return {
     ...quietOf(entries),
     agentJoinRequests: entries.agentJoinRequests,
     alerts: newestFirst(entries.alerts).filter(({ read }) => !read),
     deactivationOffers: newestFirst(entries.deactivationOffers).filter(({ cleared }) => !cleared),
     items: items.toReversed(),
-    markAll,
+    markAll: calls.markAll,
     nudges: newestFirst(entries.nudges)
       .filter(({ read }) => !read)
       .map((nudge) => withoutRead(nudge)),
     status: "loaded",
+    updateRefusal: calls.updateRefusal,
   };
 }
 
-const inboxShown = keptOn((entries: InboxEntries, markAll: MarkAllState, items: readonly InboxItem[]): InboxShown => {
+const inboxShown = keptOn((entries: InboxEntries, calls: InboxCallsState, items: readonly InboxItem[]): InboxShown => {
   if (entries.inbox.status === "loaded") {
-    return loadedOf(entries, markAll, items);
+    return loadedOf({ calls, entries, items });
   }
   return entries.inbox;
 });
@@ -110,11 +118,7 @@ type InboxShowing = InboxHeld & { readonly messages: MessagesHeld };
 
 function inboxOf(state: InboxShowing): InboxShown {
   const { entries } = state.inbox;
-  return inboxShown(
-    entries,
-    state.inboxCalls.markAll,
-    itemsNewestFirst({ held: entries.items, table: state.messages.table }),
-  );
+  return inboxShown(entries, state.inboxCalls, itemsNewestFirst({ held: entries.items, table: state.messages.table }));
 }
 
 const earlierShown = keptOn(

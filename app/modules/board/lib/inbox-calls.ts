@@ -148,7 +148,7 @@ function unreadCalls({ apply, client, put }: Calling): Pick<InboxCalls, "markUnr
   };
 }
 
-const NO_INBOX_CALLS: InboxCallsState = { markAll: IDLE, markChannel: null, menu: null };
+const NO_INBOX_CALLS: InboxCallsState = { markAll: IDLE, markChannel: null, menu: null, updateRefusal: null };
 
 interface CreatedInboxCalls {
   readonly calls: InboxCalls;

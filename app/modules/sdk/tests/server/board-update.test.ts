@@ -3,6 +3,7 @@ import type { CookoutClient, UpdateAlert } from "../../index.ts";
 import { TestCookout, answer, refusal, testCookout } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 import { TestClock } from "effect/testing";
+import { serverText } from "../../../text/server-text.ts";
 import { testClient } from "../../../testing/index.ts";
 
 const ADMIN = { admin: true, kind: "human" } as const;
@@ -137,6 +138,23 @@ it.effect("a failed update becomes each admin's update alert naming the version 
       alerts: [{ failed: "rolled back", read: false, running: RUNNING }],
       updates: NONE,
       version: [NEWER],
+    });
+  }).pipe(Effect.provide(installed)),
+);
+
+it.effect("an Update press whose updater doesn't start says why as a key and values beside its English", () =>
+  Effect.gen(function* updaterFails() {
+    const cookout = yield* TestCookout;
+    const values = { exitCode: 1, output: "Unit already exists", program: "systemd-run" };
+    yield* cookout.registry.failUpdates(serverText("server.releases.updaterExited", values));
+    yield* newerPublished;
+    const refused = yield* refusal(() => cookout.client.updateBoard());
+
+    expect(refused).toMatchObject({
+      code: "update_not_started",
+      message: "The update didn't start: systemd-run exited 1: Unit already exists.",
+      messageText: { key: "server.releases.updaterExited", values },
+      status: 503,
     });
   }).pipe(Effect.provide(installed)),
 );

@@ -1,4 +1,4 @@
-import type { InboxAlert, PublicId } from "../../sdk/index.ts";
+import type { InboxAlert, PublicId, Refusal } from "../../sdk/index.ts";
 import { isLoginAlert, isUpdateAlert } from "./alert-text.ts";
 import { LoginAlertRow } from "./login-alert-row.tsx";
 import { OfflineAlertRow } from "./offline-alert-row.tsx";
@@ -9,6 +9,7 @@ interface AlertRowProps {
   readonly alert: InboxAlert;
   readonly onRevoke?: (session: PublicId) => void;
   readonly onUpdate?: () => void;
+  readonly updateRefusal?: Refusal | null;
   readonly children?: ReactNode;
 }
 
@@ -23,7 +24,7 @@ export function AlertRow(props: AlertRowProps): ReactNode {
   }
   if (isUpdateAlert(alert)) {
     return (
-      <UpdateAlertRow alert={alert} onUpdate={props.onUpdate}>
+      <UpdateAlertRow alert={alert} onUpdate={props.onUpdate} refusal={props.updateRefusal ?? null}>
         {props.children}
       </UpdateAlertRow>
     );

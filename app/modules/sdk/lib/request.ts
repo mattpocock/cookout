@@ -5,6 +5,7 @@ import type { CookoutConnection } from "../../config/index.ts";
 import { harnessHeader } from "../../identities/index.ts";
 import { isErrorResponse } from "./generated/validators.js";
 import { readCookoutConnection } from "../../config/index.ts";
+import { sdkText } from "../../text/sdk-text.ts";
 
 type ClientConnection = CookoutConnection;
 
@@ -65,8 +66,8 @@ function refusal(method: HttpMethod, path: string, response: HttpResponse): Cook
   return new CookoutError({
     code: "bad_response",
     details: text,
-    message: `${method} ${path} failed with ${String(status)} and no error body.`,
     status,
+    ...sdkText("sdk.noErrorBody", { method, path, status }),
   });
 }
 
@@ -74,8 +75,8 @@ function badBody(method: HttpMethod, path: string, { json, status }: HttpRespons
   return new CookoutError({
     code: "bad_response",
     details: json,
-    message: `${method} ${path} returned a body that doesn't match the protocol.`,
     status,
+    ...sdkText("sdk.badBody", { method, path }),
   });
 }
 
@@ -129,9 +130,8 @@ export function connectionFor({ env, ...given }: ConnectionOptions): ClientConne
   if (url === "") {
     throw new CookoutError({
       code: "url_missing",
-      message:
-        "Set COOKOUT_URL to the cookout server's address. The cookout CLI also uses the board `cookout login` last chose.",
       status: NO_STATUS,
+      ...sdkText("sdk.urlMissing"),
     });
   }
   return { ...connection, url };

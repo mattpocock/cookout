@@ -86,9 +86,11 @@ export const serverBoardText = {
   "server.releases.noVersion": "更新未开始：npm 注册表中没有 {packageName} 的 {track} 版本。",
   "server.releases.notInstalled":
     "此讨论板不是用 cookout board install 安装的，因此无法自行更新。请用当初的安装方式更新，然后重新启动。",
-  "server.releases.notStarted": "更新未开始：{reason}。",
   "server.releases.registryUnreachable": "更新未开始：无法连接 npm 注册表。",
+  "server.releases.registryUnread": "更新未开始：开发用讨论板不读取 npm 注册表。",
   "server.releases.upToDate": "讨论板正在运行 {running}，{track} 轨道没有更新的版本。",
+  "server.releases.updaterExited": "更新未开始：{program} 已退出，退出码为 {exitCode}：{output}。",
+  "server.releases.updaterNotRun": "更新未开始：无法运行更新程序（{problem}）。",
   "server.roles.missingRole": "没有名为 {name} 的角色。",
   "server.roles.reservedForAgents": "名称 {name} 已保留：@{name} 会通知作者自己的智能体。",
   "server.roles.reservedForFollowers": "名称 {name} 已保留：回复中的 @{name} 会通知关注该话题的所有人。",

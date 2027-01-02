@@ -1,6 +1,10 @@
 import type { CookoutClient, InboxAlert, UpdateAlert, UpdateAlertRelease } from "../../sdk/index.ts";
-import { expect, it } from "vitest";
+import { englishOf, serverText } from "../../text/server-text.ts";
+import { expect, it, vi } from "vitest";
 import { fireEvent, waitFor, within } from "@testing-library/react";
+import { CookoutError } from "../../sdk/index.ts";
+import type { LanguageStore } from "../../layout/index.ts";
+import { browserLanguage } from "./browser-language.ts";
 import { inPane } from "./regions.ts";
 import { newIdentity } from "./identities.ts";
 import { openAt } from "./render.tsx";
@@ -124,9 +128,13 @@ function counting(client: CookoutClient, onPress: () => void): CookoutClient {
   };
 }
 
-async function openedInbox(client: CookoutClient, watching: CookoutClient): Promise<() => Promise<void>> {
+async function openedInbox(
+  client: CookoutClient,
+  watching: CookoutClient,
+  language: LanguageStore = browserLanguage(),
+): Promise<() => Promise<void>> {
   const { live, stream } = watched(watching);
-  const unmount = openAt({ client, hash: "#/inbox", live });
+  const unmount = openAt({ client, hash: "#/inbox", language, live });
   const events = await stream;
   return async () => {
     unmount();
@@ -153,6 +161,40 @@ it("pressing an update alert's Update button asks the board to update itself", {
     expect(presses).toBe(ONE_PRESS);
   });
   await close();
+});
+
+const STARTING = serverText("server.releases.updaterExited", {
+  exitCode: 1,
+  output: "Unit already exists",
+  program: "systemd-run",
+});
+
+function refusingUpdate(client: CookoutClient): CookoutClient {
+  const refused = new CookoutError({
+    code: "update_not_started",
+    message: englishOf(STARTING),
+    messageText: STARTING,
+    status: 503,
+  });
+  return {
+    ...withUpdate(client, updateAlert("sqlite", { inPlace: true })),
+    updateBoard: vi.fn<CookoutClient["updateBoard"]>().mockRejectedValue(refused),
+  };
+}
+
+it("a refused Update press says why on the alert, in the reader's language", { timeout: 5000 }, async () => {
+  expect.hasAssertions();
+
+  const { client } = await newIdentity({ kind: "human", name: "web-update-refused" });
+  const close = await openedInbox(refusingUpdate(client), client, browserLanguage({ browser: ["zh-CN"] }));
+  const alerts = within(await inPane().findByRole("list", { name: "提醒" }));
+  fireEvent.click(await alerts.findByRole("button", { name: "更新" }));
+  const { textContent } = await alerts.findByRole("alert");
+  await close();
+
+  expect(textContent).toBe(
+    "无法更新讨论板（update_not_started）：更新未开始：systemd-run 已退出，退出码为 1：Unit already exists。",
+  );
 });
 
 const failures = [

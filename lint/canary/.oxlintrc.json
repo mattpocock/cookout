@@ -11,6 +11,10 @@
       "rules": { "web-rules/cli-time-owner": "error" }
     },
     {
+      "files": ["app/modules/canary/lib/no-bare-error-text.ts"],
+      "rules": { "web-rules/no-bare-error-text": "error" }
+    },
+    {
       "files": ["app/modules/canary/lib/no-bare-server-text.ts"],
       "rules": { "web-rules/no-bare-server-text": "error" }
     },

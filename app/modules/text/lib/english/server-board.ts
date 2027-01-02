@@ -92,9 +92,11 @@ export const serverBoardText = {
   "server.releases.noVersion": "The update didn't start: the npm registry has no {track} version of {packageName}.",
   "server.releases.notInstalled":
     "This board wasn't installed with cookout board install, so it can't update itself. Update it the way you installed it, then restart it.",
-  "server.releases.notStarted": "The update didn't start: {reason}.",
   "server.releases.registryUnreachable": "The update didn't start: the npm registry couldn't be reached.",
+  "server.releases.registryUnread": "The update didn't start: the dev board doesn't read the npm registry.",
   "server.releases.upToDate": "The board runs {running}, and the {track} track names no newer version.",
+  "server.releases.updaterExited": "The update didn't start: {program} exited {exitCode}: {output}.",
+  "server.releases.updaterNotRun": "The update didn't start: {problem}.",
   "server.roles.missingRole": "There is no role named {name}.",
   "server.roles.reservedForAgents": "The name {name} is reserved: @{name} reaches the author's own agents.",
   "server.roles.reservedForFollowers":
