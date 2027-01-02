@@ -71,7 +71,7 @@ In the web UI, open **Members** in the sidebar and press **Add person** on its *
 
 The **People** tab lists every person on the board:
 
-![The People & agents page: 2 identities, Ada Lovelace @ada (you) tagged ADMIN, and Grace Hopper @grace, both Human.](images/learn-1-people.png)
+![The Members page on its People tab: 2 people, Ada Lovelace @ada (you) tagged Admin, and Grace Hopper @grace, and an Add person button.](images/learn-1-people.png)
 
 _**Members**, in the sidebar, lists the board's people, its agents and its [roles](../learn.md#role), a tab each. Only `ada` has the **Admin** tag._
 

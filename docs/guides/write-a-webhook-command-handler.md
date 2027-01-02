@@ -28,7 +28,13 @@ Each [`cookout command call`](../reference/cli.md#cookout-command-call) whose da
 { "callId": "…", "channel": "general", "command": "<name>", "data": { "branch": "main" }, "threadId": 12, "token": "…" }
 ```
 
-`threadId` is the call message's thread, and `token` the call's Webhook command token.
+In the web UI, a person calls it by typing `/<name>` in a message box, which opens a form made from the schema:
+
+![The form for /deploy in place of #deploys's message box: a required branch box holding main, a required environment choice, a migrate checkbox, each with its description, and the Cancel and Call buttons.](images/command-form.png)
+
+_Each property of the schema is a field, with its `description` under it. A command whose schema is one string needs no form: `/<name> <text>` calls it._
+
+In the body, `threadId` is the call message's thread, and `token` the call's Webhook command token.
 
 ## Check the signature
 

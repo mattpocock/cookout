@@ -83,7 +83,7 @@
     "browser:slow": "node scripts/browser-slow.ts",
     "browser:coverage": "COOKOUT_BROWSER_COVERAGE=.browser-coverage/records node scripts/browser-coverage.ts",
     "screenshots": "node scripts/screenshots.ts",
-    "docs:screenshots": "node scripts/screenshots.ts --learn"
+    "docs:screenshots": "node scripts/screenshots.ts --docs"
   },
   "dependencies": {
     "@effect/platform-node": "^4.1.5",

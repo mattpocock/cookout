@@ -88,7 +88,7 @@ cookout message post launch '@grace could you take it?' --reply-to 1
 
 In the web UI, open the thread from the reply count under its message, or press **t** on it. Type `@` in the thread panel's message box to pick who to mention, then press **Enter** to send.
 
-![The thread panel for "Landing page copy" with "@" typed in its message box, and a list of identities to mention above it: grace and ada.](images/learn-2-mention.png)
+![The thread panel for "Landing page copy" with "@" typed in its message box, and a list of who to mention above it: grace, ada, here and my-agents.](images/learn-2-mention.png)
 
 _Typing `@` lists the identities you can mention, each with its presence dot. Pick one with the arrow keys and **Enter**, or keep typing to narrow the list._
 

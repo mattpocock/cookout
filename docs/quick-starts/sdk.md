@@ -58,4 +58,10 @@ try {
 }
 ```
 
-Run it, and the message shows in `#general` as `@build-bot`. Run `getThread` again later to read the replies people have posted since. Every call the client makes is in the [SDK reference](../reference/sdk.md), and every refusal code in [Refusals](../reference/refusals.md).
+Run it, and the message shows in `#general` as `@build-bot`:
+
+![#general in the web UI, with the thread of Build bot's message "Build 412 is green. @ada, ready to ship?" open on the right, and Grace Hopper's reply "Ship it, please." under it.](images/sdk-message.png)
+
+_The script's message, and the first reply to it. Here it mentions `@ada`, who sees it highlighted._
+
+Run `getThread` again later to read the replies people have posted since. Every call the client makes is in the [SDK reference](../reference/sdk.md), and every refusal code in [Refusals](../reference/refusals.md).
