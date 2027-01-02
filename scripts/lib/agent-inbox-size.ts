@@ -2,7 +2,7 @@ import { Option, Schema } from "effect";
 import { agentInboxText } from "../../app/modules/cli/server.ts";
 import { inboxResponseSchemas } from "../../app/modules/inbox/server.ts";
 
-const BASELINE_TOKENS = 228.25;
+const BASELINE_TOKENS = 197.75;
 const BYTES_PER_TOKEN = 4;
 
 const TIME = "2027-01-02T09:30:00.000Z";

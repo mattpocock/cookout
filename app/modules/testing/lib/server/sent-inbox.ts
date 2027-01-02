@@ -30,7 +30,7 @@ interface Found {
   readonly groups?: Groups | undefined;
 }
 
-const AT_LEFT_EDGE = /\n(?=\S)/u;
+const AT_LEFT_EDGE = /\n\n?(?=\S)/u;
 const LAST_LINE_BREAK = /\n$/u;
 const INDENT = /(?<lineBreak>\r\n|[\n\v\f\r\u0085\u2028\u2029]) /gu;
 const ITEM = /^#(?<channel>\S+) msg (?<id>\d+) @(?<author>[^\s:,]+)(?: via @(?<via>[^\s:,]+))?(?:, reply to \d+)?:$/u;
