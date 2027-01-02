@@ -10,17 +10,6 @@ The SDK's public surface: the built `dist/sdk.d.ts`, as consumers of the publish
  * its `schemaProblems` lists an `invalid_request`'s schema errors. `refusalOf` turns anything a call threw into a
  * code and message (`unreachable` unless a `CookoutError`).
  */
-/** What fills a slot of a `ServerText`; a list is joined the way the reader's language joins one. */
-type ServerTextValue = string | number | readonly string[];
-/**
- * Text the server sends for a person to read: its key and the values in its slots. On the wire the key is any string,
- * since a newer server may send one this client lacks; show the English sent beside it then.
- */
-interface ServerText {
-  readonly key: string;
-  readonly values: Readonly<Record<string, ServerTextValue>>;
-}
-type NudgeKind = "first" | "second";
 /**
  * A moment on the wire, shared by the server, the SDK and the web: the
  * `IsoTime` brand and its check. Every timestamp the protocol carries
@@ -207,6 +196,16 @@ interface AgentKeyCalls$1<Made, Listed, Revoked, Id> {
   readonly listAgentKeys: (agent: string) => Promise<Listed>;
   /** `DELETE /v1/identities/:name/agent-keys/:id` (the owner or an admin): revokes the key and what it made. */
   readonly revokeAgentKey: (agent: string, id: Id) => Promise<Revoked>;
+}
+/** What fills a slot of a `ServerText`; a list is joined the way the reader's language joins one. */
+type ServerTextValue = string | number | readonly string[];
+/**
+ * Text the server sends for a person to read: its key and the values in its slots. On the wire the key is any string,
+ * since a newer server may send one this client lacks; show the English sent beside it then.
+ */
+interface ServerText {
+  readonly key: string;
+  readonly values: Readonly<Record<string, ServerTextValue>>;
 }
 declare const brand$11: unique symbol;
 /** An avatar's ID: opaque and random, and new whenever an avatar is set, so its bytes never change under it. */
@@ -1029,6 +1028,7 @@ type InboxAlert = OfflineAlert | LoginAlert | UpdateAlert;
 interface OfflineAlertResponse {
   readonly alert: InboxAlert;
 }
+type NudgeKind = "first" | "second";
 declare const brand$4: unique symbol;
 /** A nudge's ID: a positive whole number, increasing in the order nudges are raised. */
 type NudgeId = number & {
