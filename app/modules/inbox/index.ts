@@ -17,6 +17,7 @@ import type {
 import type { InboxAlert, OfflineAlertId } from "../presence/index.ts";
 import type { Message, MessageId, Reaction, TopLevelMessage } from "../messages/index.ts";
 import type { IsoTime } from "../time/index.ts";
+import type { NudgeKind } from "./lib/nudge-kinds.ts";
 
 declare const brand: unique symbol;
 
@@ -34,23 +35,13 @@ export function isNudgeId(value: number): value is NudgeId {
   return Number.isSafeInteger(value) && value >= LOWEST_ID;
 }
 
-/** Which nudge of a quiet spell: the first, after `nudgeIntervals.first`, or the second, `nudgeIntervals.second` later. */
-export type NudgeKind = "first" | "second";
-
-/** Both nudge kinds, in the order they are raised. */
-export const nudgeKinds: readonly NudgeKind[] = ["first", "second"];
-
 /**
- * How long an open thread stays quiet before each nudge, in days: the first comes this long after the thread's last
- * activity, the second this long after the first. Fixed for now (mattpocock/cookout#211 makes them a setting).
+ * Which nudge of a quiet spell, `first` or `second`, both in the order they are raised, and how long an open thread stays
+ * quiet before each, in days: the first comes this long after its last activity, the second this long after the first.
+ * Fixed for now (mattpocock/cookout#211 makes them a setting). `nudgeTexts` is what each says, as a key and values.
  */
-export const nudgeIntervals = { first: 3, second: 7 } as const satisfies Readonly<Record<NudgeKind, number>>;
-
-/** What each nudge says, spelled once here. */
-export const nudgeTexts: Readonly<Record<NudgeKind, string>> = {
-  first: `Quiet for ${String(nudgeIntervals.first)} days: close it, or follow up?`,
-  second: `Quiet for ${String(nudgeIntervals.first + nudgeIntervals.second)} days: close it, or follow up?`,
-};
+export type { NudgeKind } from "./lib/nudge-kinds.ts";
+export { nudgeIntervals, nudgeKinds, nudgeTexts } from "./lib/nudge-kinds.ts";
 
 /**
  * A Nudge: a reminder in the Inbox of a thread's starter that the open thread has been quiet for a while. It is not
@@ -284,6 +275,7 @@ export type {
 export {
   deactivatedQuietAgentErrorCodes,
   deactivatedQuietAgentReadPath,
+  deactivatedQuietAgentText,
   deactivationOfferErrorCodes,
   deactivationOfferKeepPath,
   deactivationOfferText,
@@ -292,8 +284,9 @@ export {
   quietAgentDays,
 } from "./lib/notices.ts";
 
-/** A pending Agent join request in the Inbox of whoever may approve it (mattpocock/cookout#442). */
+/** A pending Agent join request in the Inbox of whoever may approve it (mattpocock/cookout#442), and what it says. */
 export type { InboxAgentJoinRequest } from "./lib/notices.ts";
+export { agentJoinRequestText } from "./lib/notices.ts";
 
 /** A Login alert (GLOSSARY.md); an `InboxAlert`, offline or Login (`isOfflineAlert`); the answer to marking one read. */
 export type { AdminAct, InboxAlert, LoginAlert, LoginAlertEvent, OfflineAlertResponse } from "../presence/index.ts";

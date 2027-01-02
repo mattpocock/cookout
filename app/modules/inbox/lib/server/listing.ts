@@ -13,6 +13,7 @@ import type {
   NudgeResponse,
 } from "../../index.ts";
 import type { Storage, StorageUnavailable, StoredNudge } from "../../../storage/server.ts";
+import { echoed, englishOf, serverText } from "../../../http/index.ts";
 import { isNudgeId, nudgeTexts } from "../../index.ts";
 import {
   itemsWithReactions,
@@ -28,7 +29,6 @@ import type { MessageId } from "../../../messages/index.ts";
 import type { OfflineAlerts } from "./offline-alerts.ts";
 import type { Refusal } from "../../../http/index.ts";
 import { agentJoinRequestsOn } from "./agent-join-requests.ts";
-import { echoed } from "../../../http/index.ts";
 import { pageSize } from "../../../messages/index.ts";
 import { unread } from "./offline-alerts.ts";
 
@@ -80,7 +80,11 @@ interface ListingCalls {
 const NOT_FOUND = 404;
 
 function nudgeNotFound(asked: string): Refusal {
-  return { code: "nudge_not_found", message: `You have no nudge ${echoed(asked)}.`, status: NOT_FOUND };
+  return {
+    code: "nudge_not_found",
+    messageText: serverText("server.inbox.nudgeNotFound", { asked: echoed(asked) }),
+    status: NOT_FOUND,
+  };
 }
 
 function withChannel<Item extends StoredItem>(
@@ -105,7 +109,7 @@ function historyNudgeIn(channels: readonly Channel[]): (stored: StoredNudge) => 
     Option.toArray(
       Option.map(
         Arr.findFirst(channels, (channel) => channel.name === parent.channel),
-        (channel) => ({ channel, id, kind, parent, raisedAt, read, text: nudgeTexts[kind] }),
+        (channel) => ({ channel, id, kind, parent, raisedAt, read, text: englishOf(nudgeTexts[kind]) }),
       ),
     );
 }

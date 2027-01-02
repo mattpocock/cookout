@@ -8,6 +8,7 @@ import {
   closeWithoutReplyTo,
   messageNotFound,
   replyInOtherChannel,
+  runMoved,
   seenWithoutReplyTo,
   threadDeleted,
   titleOnReply,
@@ -202,12 +203,6 @@ function postWith(posting: Posting): (author: Identity, message: PostMessage) =>
 type ScheduledRunParts = Omit<ScheduledRun, "message">;
 
 type RunResult = Effect.Success<ReturnType<Storage["Service"]["runScheduledMessage"]>>;
-
-const runMoved: Refusal = {
-  code: "scheduled_message_not_found",
-  message: "The Scheduled message changed before its run posted.",
-  status: 409,
-};
 
 function isAppendResult(result: RunResult): result is Appended {
   return result.status !== "run_moved" && result.status !== "skipped";

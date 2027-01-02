@@ -1,11 +1,12 @@
 import { FeedNoticeRow, RowButton } from "../../design-system/feed.tsx";
+import { serverTextOf, textOf } from "../../text/index.ts";
 import { useCallback, useSyncExternalStore } from "react";
 import type { AgentJoinRequests } from "../../unread/index.ts";
 import { Alert } from "../../design-system/content.tsx";
 import { ButtonRow } from "../../design-system/controls.tsx";
 import type { InboxAgentJoinRequest } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
-import { textOf } from "../../text/index.ts";
+import { agentJoinRequestText } from "../../inbox/index.ts";
 import { useAuthor } from "./use-author.ts";
 import { useTimeAgo } from "./use-time-ago.ts";
 
@@ -23,11 +24,13 @@ function refusalText(requests: ReturnType<AgentJoinRequests["snapshot"]>, userCo
 }
 
 function whyText(request: InboxAgentJoinRequest): string {
+  const { agent, host } = request;
+  const asks = serverTextOf(agentJoinRequestText({ agent: agent.name, host }));
   const live = request.liveSessionExpiresAt ?? null;
   if (live === null) {
-    return request.text;
+    return asks;
   }
-  return textOf("agentJoinRequestRow.live", { name: request.agent.name, request: request.text });
+  return textOf("agentJoinRequestRow.live", { name: agent.name, request: asks });
 }
 
 export function AgentJoinRequestRow(props: AgentJoinRequestRowProps): ReactNode {

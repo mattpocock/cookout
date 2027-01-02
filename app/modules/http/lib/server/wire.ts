@@ -2,6 +2,7 @@ import { Array as Arr, Predicate, Record as Rec, Schema } from "effect";
 import type { ErrorResponse, HealthResponse, SchemaProblems } from "../../index.ts";
 import { HttpServerResponse } from "effect/http";
 import { IsoTimeSchema } from "../../../time/server.ts";
+import { ServerTextSchema } from "../../../text/server.ts";
 import { matchesWire } from "../../index.ts";
 
 const SHORTEST_CODE = 1;
@@ -10,10 +11,15 @@ const ErrorBodySchema = Schema.Struct({
   code: ErrorCodeSchema,
   details: Schema.optionalKey(Schema.Unknown),
   message: Schema.String,
+  messageText: Schema.optionalKey(ServerTextSchema),
 });
 
 const PathPartSchema = Schema.Union([Schema.String, Schema.Finite]);
-const SchemaProblemSchema = Schema.Struct({ message: Schema.String, path: Schema.Array(PathPartSchema) });
+const SchemaProblemSchema = Schema.Struct({
+  message: Schema.String,
+  messageText: Schema.optionalKey(ServerTextSchema),
+  path: Schema.Array(PathPartSchema),
+});
 
 const ownDirectives = [
   "default-src 'none'",

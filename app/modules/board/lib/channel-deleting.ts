@@ -1,5 +1,5 @@
 import type { Channel, ChannelName, CookoutClient, Refusal } from "../../sdk/index.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type ChannelDeletingClient = Pick<CookoutClient, "deleteChannel">;
 

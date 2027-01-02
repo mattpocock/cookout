@@ -1,8 +1,8 @@
 import { Schema, SchemaTransformation } from "effect";
 import type { Section, SectionsEvent, SectionsResponse } from "../../../channels/index.ts";
 import { isSectionId, sectionNameLength } from "../../../channels/index.ts";
+import { matchesWire, ruleMessage } from "../../../http/index.ts";
 import { ChannelNameSchema } from "../../../channels/server.ts";
-import { matchesWire } from "../../../http/index.ts";
 
 const FIRST_POSITION = 0;
 
@@ -11,8 +11,10 @@ const PositionSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(FIRST_POSI
 const SectionIdSchema = Schema.Int.pipe(Schema.refine(isSectionId, { identifier: "SectionId" }));
 
 const SectionNameSchema = Schema.String.check(
-  Schema.isTrimmed({ message: "Use no space at either end." }),
-  Schema.isBetweenLength(sectionNameLength.minimum, sectionNameLength.maximum, { message: "Use 1-80 characters." }),
+  Schema.isTrimmed({ message: ruleMessage("server.rules.trimmed") }),
+  Schema.isBetweenLength(sectionNameLength.minimum, sectionNameLength.maximum, {
+    message: ruleMessage("server.rules.charactersName"),
+  }),
 );
 
 const SentSectionNameSchema = Schema.String.pipe(Schema.decodeTo(SectionNameSchema, SchemaTransformation.trim()));

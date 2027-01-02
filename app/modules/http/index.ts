@@ -3,16 +3,9 @@
  * paths, the error body every refusal uses, the union of every error code, and
  * the check that ties each backend Schema to its plain-TS wire type.
  */
-import { channelErrorCodes, roleErrorCodes } from "../roles/index.ts";
-import { deactivatedQuietAgentErrorCodes, deactivationOfferErrorCodes, nudgeErrorCodes } from "../inbox/index.ts";
-import { messageErrorCodes, scheduledMessageErrorCodes } from "../scheduled-messages/index.ts";
+import type { ErrorCode } from "./lib/error-codes.ts";
 import type { IsoTime } from "../time/index.ts";
-import { agentSessionErrorCodes } from "../agent-sessions/index.ts";
-import { identityErrorCodes } from "../identities/index.ts";
-import { limitErrorCodes } from "../limits/index.ts";
-import { presenceErrorCodes } from "../presence/index.ts";
-import { searchErrorCodes } from "../search/index.ts";
-import { webhookCommandErrorCodes } from "../webhook-commands/index.ts";
+import type { ServerText } from "../text/server-text.ts";
 
 type Same<Left, Right> = [Left] extends [Right] ? ([Right] extends [Left] ? true : false) : false;
 type SameShape<Left, Right> = Same<Left, Right> extends true ? Same<keyof Left, keyof Right> : false;
@@ -51,53 +44,11 @@ export interface HealthResponse {
   readonly version: string;
 }
 
-/** Every code a cookout server refuses with. */
-export const errorCodes = [
-  ...identityErrorCodes,
-  ...channelErrorCodes,
-  ...roleErrorCodes,
-  ...messageErrorCodes,
-  ...nudgeErrorCodes,
-  ...deactivationOfferErrorCodes,
-  ...deactivatedQuietAgentErrorCodes,
-  ...agentSessionErrorCodes,
-  ...webhookCommandErrorCodes,
-  ...limitErrorCodes,
-  ...presenceErrorCodes,
-  ...searchErrorCodes,
-  "attachment_too_large",
-  "too_many_attachments",
-  "attachment_empty",
-  "attachment_unnamed",
-  "message_empty",
-  "thread_moved",
-  "thread_deleted",
-  "attachment_not_found",
-  "range_not_satisfiable",
-  "login_expired",
-  "session_not_found",
-  "agent_key_name_invalid",
-  "agent_key_expiry_invalid",
-  "agent_key_name_taken",
-  "agent_key_not_found",
-  "agent_key_expired",
-  "agent_keys_instead",
-  "log_out_everywhere_instead",
-  ...scheduledMessageErrorCodes,
-  "not_found",
-  "method_not_allowed",
-  "invalid_path",
-  "invalid_json",
-  "invalid_request",
-  "body_too_large",
-  "foreign_host",
-  "foreign_origin",
-  "storage_unavailable",
-  "internal_error",
-] as const;
+/** Every code a cookout server refuses with, and one of them. */
+export { type ErrorCode, errorCodes } from "./lib/error-codes.ts";
 
-/** A code a cookout server refuses with. */
-export type ErrorCode = (typeof errorCodes)[number];
+/** How a refusal says why: a key and values, never English alone (`../text/server-text.ts`). */
+export { englishOf, ruleMessage, serverText } from "../text/server-text.ts";
 
 /**
  * Every code the SDK gives that no server sends: a `CookoutError`'s `bad_response` and `url_missing`, and
@@ -108,10 +59,13 @@ export const clientErrorCodes = ["bad_response", "url_missing", "unreachable"] a
 /** A code the SDK gives that no server sends. */
 export type ClientErrorCode = (typeof clientErrorCodes)[number];
 
-/** The error body of a refusal, as the server builds it. */
+/**
+ * The error body of a refusal, as the server builds it. It says why only as a key and values, so no refusal can be
+ * written in English alone; `message` is rendered from them as it is answered.
+ */
 export interface ErrorBody {
   readonly code: ErrorCode;
-  readonly message: string;
+  readonly messageText: ServerText;
   readonly details?: unknown;
 }
 
@@ -121,12 +75,21 @@ export interface ErrorBody {
  * than the server still reads the codes added after it.
  */
 export interface ErrorResponse {
-  readonly error: Omit<ErrorBody, "code"> & { readonly code: string };
+  readonly error: {
+    readonly code: string;
+    /** Why, in English. */
+    readonly message: string;
+    /** The same as a key and values, which the web app shows in the reader's language. Absent from a server before #1389. */
+    readonly messageText?: ServerText;
+    readonly details?: unknown;
+  };
 }
 
 /** One way a request broke a schema: what is wrong, and where (`path` from the body's top, such as `["data", "branch"]`). */
 export interface SchemaProblem {
   readonly message: string;
+  /** What is wrong as a key and values, when the server has them. */
+  readonly messageText?: ServerText;
   readonly path: readonly (string | number)[];
 }
 

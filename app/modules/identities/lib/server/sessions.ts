@@ -9,6 +9,7 @@ import {
   RevokeSessionResponseSchema,
 } from "./login-wire.ts";
 import type { LogOutEverywhereCounts, PublicId } from "../../../logins/index.ts";
+import { echoed, serverText } from "../../../http/index.ts";
 import {
   identitySessionPath,
   identitySessionsPath,
@@ -17,34 +18,33 @@ import {
   sessionByIdPath,
   sessionsPath,
 } from "../../../logins/index.ts";
+import { now, shownSession } from "./login-support.ts";
 import { HttpServerResponse } from "effect/http";
 import type { IdentityChanges } from "./auth.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import { Storage } from "../../../storage/server.ts";
-import { echoed } from "../../../http/index.ts";
 import { isIdentityName } from "../../index.ts";
-import { now } from "./login-support.ts";
 
 const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 
 const humanOnly: Refusal = {
   code: "human_only",
-  message: "Only a person has sessions: an agent has its agent session token.",
+  messageText: serverText("server.identities.sessionsHumanOnly"),
   status: FORBIDDEN,
 };
 
 const sessionNotFound: Refusal = {
   code: "session_not_found",
-  message: "You have no live session with that ID. List yours with GET /v1/sessions.",
+  messageText: serverText("server.identities.sessionNotFound"),
   status: NOT_FOUND,
 };
 
 function personSessionNotFound({ name }: Identity): Refusal {
   return {
     code: "session_not_found",
-    message: `${name} has no live session with that ID. List theirs with cookout identity sessions ${name}.`,
+    messageText: serverText("server.identities.personSessionNotFound", { name }),
     status: NOT_FOUND,
   };
 }
@@ -71,7 +71,9 @@ const listRoute: Route<Caller | Storage> = {
         identity: caller.name,
         now: at,
       });
-      return yield* HttpServerResponse.schemaJson(ListSessionsResponseSchema)({ sessions });
+      return yield* HttpServerResponse.schemaJson(ListSessionsResponseSchema)({
+        sessions: Arr.map(sessions, shownSession),
+      });
     }),
   method: "GET",
   path: sessionsPath,
@@ -143,13 +145,17 @@ function notAPerson(found: Identity): Refusal {
   return {
     code: "human_only",
     details: { kind: found.kind },
-    message: `${found.name} is an agent: it has agent keys and an agent session, not sessions.`,
+    messageText: serverText("server.identities.sessionsNotAPerson", { name: found.name }),
     status: FORBIDDEN,
   };
 }
 
 function identityNotFound(name: string): Refusal {
-  return { code: "identity_not_found", message: `There is no identity named ${echoed(name)}.`, status: NOT_FOUND };
+  return {
+    code: "identity_not_found",
+    messageText: serverText("server.identities.identityNotFound", { name: echoed(name) }),
+    status: NOT_FOUND,
+  };
 }
 
 function nameParam(params: Readonly<Record<string, string>>): Effect.Effect<IdentityName, Refusal> {
@@ -203,7 +209,9 @@ const listPersonRoute: Route<Caller | Storage> = {
         identity: person.name,
         now: at,
       });
-      return yield* HttpServerResponse.schemaJson(ListSessionsResponseSchema)({ sessions });
+      return yield* HttpServerResponse.schemaJson(ListSessionsResponseSchema)({
+        sessions: Arr.map(sessions, shownSession),
+      });
     }),
   method: "GET",
   path: identitySessionsPath,

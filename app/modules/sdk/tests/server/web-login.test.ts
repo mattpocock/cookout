@@ -104,6 +104,7 @@ const webSessionUnderTheLaptop = {
   madeAt: SOME_TEXT,
   madeBy: { kind: "cli", where: "ada-laptop" },
   where: "Firefox on macOS",
+  whereText: { key: "server.device.browserOn", values: { browser: "Firefox", system: "macOS" } },
 };
 
 it.effect(

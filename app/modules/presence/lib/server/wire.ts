@@ -3,6 +3,7 @@ import { offlineReasons, recoverySteps } from "../../index.ts";
 import { IdentityNameSchema } from "../../../identities/server.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
 import { Schema } from "effect";
+import { ServerTextSchema } from "../../../text/server.ts";
 import type { TriggerResult } from "../../../triggers/index.ts";
 import { matchesWire } from "../../../http/index.ts";
 import { triggerSkips } from "../../../triggers/index.ts";
@@ -18,6 +19,7 @@ const TriggerResultSchema = matchesWire<TriggerResult>()(
   Schema.Struct({
     at: IsoTimeSchema,
     error: Schema.optionalKey(Schema.String),
+    errorText: Schema.optionalKey(ServerTextSchema),
     ok: Schema.Boolean,
     skipped: Schema.optionalKey(TriggerSkipSchema),
     status: Schema.optionalKey(Schema.Int),

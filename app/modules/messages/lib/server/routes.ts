@@ -9,6 +9,7 @@ import type { NewAttachment } from "../../../attachments/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import { messagesPath } from "../../index.ts";
+import { serverText } from "../../../http/index.ts";
 
 const CREATED = 201;
 const MEBIBYTE = 1_048_576;
@@ -29,19 +30,19 @@ const multipartLimits = Multipart.limitsServices({
 
 const messagePartMissing: Refusal = {
   code: "invalid_request",
-  message: `A multipart post needs one \`${messagePartName}\` part holding the post's JSON body.`,
+  messageText: serverText("server.messages.messagePartMissing", { part: messagePartName }),
   status: BAD_REQUEST,
 };
 
 const postTooLarge: Refusal = {
   code: "body_too_large",
-  message: `A post with attachments can be at most ${String(attachmentLimits.maximumCount)} attachments of 10 MB each, plus a 1 MiB message.`,
+  messageText: serverText("server.messages.postTooLarge", { count: attachmentLimits.maximumCount }),
   status: TOO_LARGE,
 };
 
 const malformed: Refusal = {
   code: "invalid_request",
-  message: "The body is not valid multipart/form-data.",
+  messageText: serverText("server.messages.malformed"),
   status: BAD_REQUEST,
 };
 

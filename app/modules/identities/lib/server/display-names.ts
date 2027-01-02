@@ -9,6 +9,7 @@ import type { Route } from "../../../http/server.ts";
 import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
 import { identityDisplayNamePath } from "../../index.ts";
+import { serverText } from "../../../http/index.ts";
 
 const FORBIDDEN = 403;
 
@@ -29,7 +30,7 @@ class DisplayNames extends Context.Service<DisplayNames, DisplayNamesService>()(
 function notOwner(name: string): Refusal {
   return {
     code: "not_owner",
-    message: `Only ${name} itself, the human who owns it or an admin can set its display name.`,
+    messageText: serverText("server.identities.displayNameNotOwner", { name }),
     status: FORBIDDEN,
   };
 }

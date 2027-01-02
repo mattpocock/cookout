@@ -1,5 +1,5 @@
 import type { Refusal } from "../../sdk/index.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type RoleSending =
   | { readonly status: "idle" }

@@ -4,7 +4,7 @@ import { NO_LINK, loginLinkCalls } from "./login-link-calls.ts";
 import { agentSessions, sameSnapshot, selectedStore } from "../../board/index.ts";
 import type { IdentityList } from "./identity-list.ts";
 import { listenersOf } from "./listeners.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type IdentityAction = "deactivate" | "delete" | "makeNoReply" | "reactivate" | "revoke" | "transfer" | "removeNoReply";
 

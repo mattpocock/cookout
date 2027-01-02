@@ -154,7 +154,8 @@ function approvedWorker(cookout: TestCookoutService, chief: Client): Effect.Effe
   });
 }
 
-const WEB_BROWSER = { kind: "web", where: "web browser" } as const;
+const UNNAMED = { key: "server.device.unnamed", values: {} } as const;
+const WEB_BROWSER = { kind: "web", where: "web browser", whereText: UNNAMED } as const;
 
 const byWhere = Order.mapInput(Order.String, ({ where }: { readonly where: string }) => where);
 

@@ -2,6 +2,7 @@ import type { CountedKey, PlainTextKey } from "../../text/index.ts";
 import type { LogOutEverywhereCounts, SessionView } from "../../logins/index.ts";
 import type { SessionAsk, SessionColumn, SessionListState, SessionSort, SortDirection } from "../../board/index.ts";
 import { countedText, listText, textOf } from "../../text/index.ts";
+import { deviceName } from "./device-name.ts";
 import { timeOf } from "../../format/index.ts";
 
 const NONE = 0;
@@ -21,7 +22,7 @@ function approverOf(session: SessionView): string {
   if (UNKNOWN.has(where)) {
     return textOf(KINDS[madeBy.kind]);
   }
-  return where;
+  return deviceName({ where, whereText: madeBy.whereText });
 }
 
 function kindOf(session: SessionView): string {
@@ -36,7 +37,7 @@ function sessionLabel(session: SessionView): string {
   if (kind === "cli") {
     return textOf("sessionsWords.cliOn", { where });
   }
-  return where;
+  return deviceName(session);
 }
 
 function approvedByOf(session: SessionView): readonly string[] {
@@ -104,7 +105,7 @@ function questionOf(asked: SessionAsk): Question {
     return {
       body: textOf("sessionsWords.revokeBody"),
       confirm: textOf("sessionsWords.revoke"),
-      title: textOf("sessionsWords.revokeTitle", { where: asked.session.where }),
+      title: textOf("sessionsWords.revokeTitle", { where: deviceName(asked.session) }),
     };
   }
   return {

@@ -24,6 +24,8 @@ import { expect, it } from "@effect/vitest";
 import { TestClock } from "effect/testing";
 import { isOfflineAlert } from "../../../inbox/index.ts";
 
+const TIMED_OUT_TEXT = { key: "server.triggers.timedOut", values: { seconds: 10 } } as const;
+
 it.effect("a mention POSTs the message's link and text to the trigger URL with the token, and stores the result", () =>
   Effect.gen(function* callOnMention() {
     const on = yield* board;
@@ -111,7 +113,12 @@ it.effect("a trigger URL that doesn't answer is given up after 10 s, and never h
 
     expect([before, after]).toStrictEqual([
       { trigger: { url: URL_OF } },
-      { trigger: { lastResult: { at: AT, error: "no answer within 10 s", ok: false }, url: URL_OF } },
+      {
+        trigger: {
+          lastResult: { at: AT, error: "no answer within 10 s", errorText: TIMED_OUT_TEXT, ok: false },
+          url: URL_OF,
+        },
+      },
     ]);
   }).pipe(Effect.provide(testCookout({ triggers: "scripted" }))),
 );
