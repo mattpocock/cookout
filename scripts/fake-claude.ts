@@ -25,15 +25,26 @@ const NEXT = 1;
 const FAILED = 1;
 const LAST = -1;
 const JOB_ID_LENGTH = 8;
+const HEX = 16;
+const REST_OF_NEW_ID = "-0000-4000-8000-000000000000";
 const POLL_MILLIS = 10;
 const START_MILLIS = 50;
 const HELPER_SECONDS = ["301", "302", "303"] as const;
 const COPY = "0aad7dd5";
 
 const [folder = "", ...words] = process.argv.slice(FIRST_ARGUMENT);
-const isNew = words.includes("--session-id");
-const resumed = Math.max(...["--resume", "-r", "--session-id"].map((flag) => words.indexOf(flag))) + NEXT;
-const sessionId = words[resumed] ?? "";
+const SESSION_ID_FLAG = "--session-id";
+const resumed = Math.max(...["--resume", "-r"].map((flag) => words.indexOf(flag))) + NEXT;
+const isNew = resumed === NOTHING;
+
+function idOfSession(): string {
+  if (isNew) {
+    return `${process.pid.toString(HEX).padStart(JOB_ID_LENGTH, "0")}${REST_OF_NEW_ID}`;
+  }
+  return words[resumed] ?? "";
+}
+
+const sessionId = idOfSession();
 const flags = words.slice(resumed + NEXT);
 const job = path.join(folder, "jobs", sessionId.slice(NOTHING, JOB_ID_LENGTH));
 const sessions = path.join(folder, "sessions");
@@ -191,7 +202,10 @@ function goToBackground(): void {
   const started = spawn(process.execPath, session, { detached: true, stdio: "ignore" });
   appendFileSync(path.join(folder, "pids"), `${String(started.pid)}\n`);
   started.unref();
-  process.stdout.write(`backgrounded · ${sessionId}\n`);
+  if (isMarked("nameless")) {
+    return;
+  }
+  process.stdout.write(`backgrounded · ${sessionId.slice(NOTHING, JOB_ID_LENGTH)}\n`);
 }
 
 function isOpenElsewhere(kind: string): boolean {
@@ -223,7 +237,16 @@ function whyCopied(): readonly string[] {
   return reasons.filter(({ applies }: CopyReason) => applies).map(({ why }: CopyReason) => why);
 }
 
+function warnOfSessionId(): void {
+  if (words.includes(SESSION_ID_FLAG)) {
+    process.stderr.write(
+      "warning: --bg manages the session id; ignoring --session-id (use --resume <id> to continue an existing session)\n",
+    );
+  }
+}
+
 function startSession(): void {
+  warnOfSessionId();
   const prompt = readFileSync(STDIN, "utf8");
   log({ environment: execFileSync("env", { encoding: "utf8" }), event: "start", flags, isNew, prompt, sessionId });
   const [why = ""] = whyCopied();
