@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Predicate, Schema, String as Str } from "effect";
+import { Array as Arr, Effect, Predicate, Schema } from "effect";
 import type { DialectForms, SqlDatabase, SqlValue } from "./adapters/sql-database.ts";
 import type { SearchCursor, SearchPageRequest, SearchQuery, SearchSection, StoredSearchPage } from "./search.ts";
 import type { MessageReader } from "./inbox-sqlite.ts";
@@ -49,7 +49,6 @@ const AND = " AND ";
 const LIST_SEPARATOR = ", ";
 const PLACEHOLDER = "?";
 const NOTHING = "";
-const COMPOSED = "NFC";
 const LIVE: Condition = { params: [], sql: "deleted_at IS NULL" };
 
 const ClosedRow = Schema.Struct({ thread_closed: Schema.Literals([OPEN, CLOSED]) });
@@ -92,7 +91,7 @@ const WORD_MATCHING: DialectForms<WordMatching> = {
   sqlite: {
     match: (words) =>
       Arr.join(
-        Arr.map(words, (word) => `"${Str.normalize(COMPOSED)(word)}"*`),
+        Arr.map(words, (word) => `"${word}"*`),
         WORD_SEPARATOR,
       ),
     rank: "(SELECT bm25(message_search) FROM message_search WHERE message_search MATCH ? AND rowid = messages.id), ",
