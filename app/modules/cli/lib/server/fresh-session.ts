@@ -13,13 +13,13 @@ interface Failed {
 
 interface Adopted {
   readonly background: BackgroundSessions;
+  readonly preface: string;
   readonly registration: Registration;
 }
 
 interface FreshSession {
   readonly adopt: (output: string) => Effect.Effect<Adopted, Failed, AgentSessionStateNeeds>;
   readonly background: BackgroundSessions;
-  readonly preface: string;
 }
 
 const NO_SESSION_ID: Failed = {
@@ -61,7 +61,7 @@ function joinedAs({ file, registration, state }: Adopting) {
       yield* own.write(state);
       const isRegistered = Effect.orElseSucceed(file.beside(REGISTRATION_SUFFIX).exists, Function.constFalse);
       yield* Effect.when(Effect.ignore(saveRegistration({ file, registration: moved })), isRegistered);
-      return { background, registration: moved };
+      return { background, preface: prefaceFor(registration.agent), registration: moved };
     }).pipe(Effect.uninterruptible);
 }
 
@@ -75,7 +75,6 @@ function freshSession(file: AgentSessionStateFile) {
         adopt: (output: string) =>
           Effect.flatMap(startedIn(output), Option.match({ onNone: () => Effect.fail(NO_SESSION_ID), onSome: join })),
         background,
-        preface: prefaceFor(registration.agent),
       };
     }).pipe(Effect.option);
 }

@@ -21,7 +21,7 @@ cookout login --url cookout.example.com
 `--url` names the board; a bare host means `https://`. Without it, `login` takes [`COOKOUT_URL`](../reference/settings.md#cookout_url), or else asks `Board URL:` on a terminal. It checks the board answers as a cookout, then prints the approval address and a code on stderr and waits:
 
 ```text
-Open https://cookout.example.com/#/approve on a device where you're logged in and type the code WDJB-MJHT, or run `cookout login approve WDJB-MJHT` there. The code lasts until 2026-11-30T16:19:35.956Z.
+Open https://cookout.example.com/#/approve on a device where you're logged in and type the code WDJB-MJHT, or run `cookout login approve WDJB-MJHT` there. The code lasts until 2026-11-30 16:19 +00:00.
 ```
 
 Leave it waiting. The request lasts 10 minutes.

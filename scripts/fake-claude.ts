@@ -1,16 +1,9 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  readlinkSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { execFileSync, spawn } from "node:child_process";
+import { IDLE, detailFor, killJob, sessionWords, stopMark, writeJob } from "./lib/fake-claude-jobs.ts";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import path from "node:path";
+import { pidDomain } from "./lib/pid-domain.ts";
 import { setTimeout as sleep } from "node:timers/promises";
 
 interface Connection {
@@ -66,15 +59,6 @@ function isAlive(sessionFile: string): boolean {
     return names && process.kill(Number(path.basename(sessionFile, ".json")), NOTHING);
   } catch {
     return false;
-  }
-}
-
-function pidDomain(): string {
-  try {
-    const machine = readFileSync("/etc/machine-id", "utf8").trim();
-    return `linux:${machine}:${readlinkSync("/proc/self/ns/pid")}`;
-  } catch {
-    return "";
   }
 }
 
@@ -180,6 +164,11 @@ function startHelpers(): void {
 }
 
 async function runSession(): Promise<void> {
+  if (words.includes(IDLE)) {
+    listen().ref();
+    writeSession({ status: "idle" });
+    return;
+  }
   listen();
   if (isMarked("helpers")) {
     startHelpers();
@@ -195,17 +184,30 @@ function refuseFolder(): void {
   process.exitCode = FAILED;
 }
 
-function goToBackground(): void {
-  mkdirSync(job, { recursive: true });
-  writeFileSync(path.join(job, "state.json"), JSON.stringify({ sessionId }));
-  const session = [import.meta.filename, folder, "--session", "--resume", sessionId];
-  const started = spawn(process.execPath, session, { detached: true, stdio: "ignore" });
-  appendFileSync(path.join(folder, "pids"), `${String(started.pid)}\n`);
-  started.unref();
-  if (isMarked("nameless")) {
-    return;
+function runFirstCommand(): void {
+  const script = path.join(folder, "first-command");
+  if (existsSync(script)) {
+    const env = { CLAUDE_CODE_SESSION_ID: sessionId };
+    const { status, stderr, stdout } = spawnSync("/bin/sh", [script], { encoding: "utf8", env });
+    log({ event: "first-command", exitCode: status ?? FAILED, output: `${stdout}${stderr}`, sessionId });
   }
-  process.stdout.write(`backgrounded · ${sessionId.slice(NOTHING, JOB_ID_LENGTH)}\n`);
+}
+
+function goToBackground(prompt: string): void {
+  const detail = detailFor(prompt);
+  const started = spawn(process.execPath, [import.meta.filename, folder, ...sessionWords(prompt), sessionId], {
+    detached: true,
+    stdio: "ignore",
+  });
+  appendFileSync(path.join(folder, "pids"), `${String(started.pid)}\n`);
+  writeJob({ job, pid: String(started.pid), state: { detail, sessionId } });
+  started.unref();
+  if (prompt !== "") {
+    runFirstCommand();
+  }
+  if (!isMarked("nameless")) {
+    process.stdout.write(`backgrounded · ${sessionId.slice(NOTHING, JOB_ID_LENGTH)}${detail}\n`);
+  }
 }
 
 function isOpenElsewhere(kind: string): boolean {
@@ -256,30 +258,31 @@ function startSession(): void {
     );
     return;
   }
-  goToBackground();
+  goToBackground(prompt);
 }
 
 function stopSession(): void {
   log({ event: "stop", flags: words });
-  if (isMarked("unstoppable")) {
+  const stopping = path.join(folder, "jobs", words.at(LAST) ?? "");
+  if (isMarked(stopMark(stopping))) {
     process.exitCode = FAILED;
     return;
   }
-  const stopping = words.at(LAST) ?? "";
-  for (const name of readdirSync(sessions)) {
-    const file = path.join(sessions, name);
-    if (readFileSync(file, "utf8").includes(`"sessionId":"${stopping}`)) {
-      process.kill(Number(path.basename(name, ".json")), "SIGKILL");
-      rmSync(file, { force: true });
-    }
+  killJob({ job: stopping, sessions });
+}
+
+function resumeMark(): string {
+  if (existsSync(transcript)) {
+    return "unresumable";
   }
+  return "unpromptable";
 }
 
 if (words.includes("--session")) {
   await runSession();
 } else if (words.includes("stop")) {
   stopSession();
-} else if (isMarked("broken") || (isMarked("unresumable") && !isNew)) {
+} else if (isMarked("broken") || (!isNew && isMarked(resumeMark()))) {
   process.exitCode = FAILED;
 } else if (isMarked("untrusted")) {
   refuseFolder();
