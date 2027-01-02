@@ -4,6 +4,7 @@
  */
 import type { Identity, IdentityResponse, LoginLinkResponse, Token } from "../identities/index.ts";
 import type { IsoTime } from "../time/index.ts";
+import type { ServerText } from "../text/server-text.ts";
 
 interface StartLoginRequest {
   readonly host: string;
@@ -16,13 +17,15 @@ const publicIdPattern = /^[0-9a-f]{16}$/u;
 interface SessionMadeByView {
   readonly kind: "web" | "cli";
   readonly where?: string;
+  readonly whereText?: ServerText;
 }
 
-/** One of a person's live sessions, as `GET /v1/sessions` lists it. */
+/** One of a person's live sessions, as `GET /v1/sessions` lists it; `whereText` says a browser's `where` as a key and values (`device.ts`). */
 export interface SessionView {
   readonly id: PublicId;
   readonly kind: "web" | "cli";
   readonly where: string;
+  readonly whereText?: ServerText;
   readonly madeAt: IsoTime;
   readonly lastUsedAt: IsoTime;
   readonly expiresAt: IsoTime;
@@ -38,6 +41,7 @@ export interface ApprovalRequestDetails {
   readonly kind: ApprovalRequestKind;
   /** A browser's browser and OS, such as `Firefox on macOS`, or else the host the request named. */
   readonly where: string;
+  readonly whereText?: ServerText;
   /** The client's IP address when it started (`Fly-Client-IP` on Fly); missing on a request stored before #905. */
   readonly clientIp?: string;
   /** When it started, for its age. */
@@ -70,10 +74,7 @@ export const userCodePattern = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/u;
 /** How long a login request lasts before it is gone, approved or not. */
 export const loginRequestSeconds = 600;
 
-/**
- * How long a Login credential lasts unused: 90 days (Matt, 2026-11-27, board thread 7142, msg 7159). Each use moves
- * its expiry on to 90 days after it; an Identity token never expires.
- */
+/** How long a Login credential lasts unused, each use moving its expiry on: 90 days (Matt, 2026-11-27, msg 7159). */
 export const loginCredentialIdleSeconds = 7_776_000;
 
 /** The refusal code for a Login credential that ended after 90 days unused (proposed, awaiting Matt). */

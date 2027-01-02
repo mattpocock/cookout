@@ -1,5 +1,5 @@
 import type { CookoutClient, MessageId, Refusal, TopLevelMessage } from "../../sdk/index.ts";
-import { CookoutError, refusalOf } from "../../sdk/index.ts";
+import { refusalOf, schemaProblemsOf } from "../../text/refusals.ts";
 
 type TitlingClient = Pick<CookoutClient, "setThreadTitle">;
 
@@ -44,10 +44,7 @@ function createTitleAsking(changed: () => void): TitleAsking {
 
 function titleRefusal(error: unknown): Refusal {
   const refusal = refusalOf(error);
-  if (!(error instanceof CookoutError)) {
-    return refusal;
-  }
-  const [message = refusal.message] = error.schemaProblems.map((problem) => problem.message);
+  const [message = refusal.message] = schemaProblemsOf(error).map((problem) => problem.message);
   return { ...refusal, message };
 }
 

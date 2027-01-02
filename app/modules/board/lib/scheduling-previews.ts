@@ -7,7 +7,7 @@ import type {
   ScheduledMessageId,
 } from "../../scheduled-messages/index.ts";
 import type { Clock } from "../../format/index.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type ScheduleKind = "once" | "recurring";
 

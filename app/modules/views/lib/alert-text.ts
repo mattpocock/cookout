@@ -1,8 +1,9 @@
 import type { InboxAlert, LoginAlert, OfflineAlert, PublicId, TriggerFailure, UpdateAlert } from "../../sdk/index.ts";
+import { rowText, textOf } from "../../text/index.ts";
 import { adminActText } from "./admin-act.ts";
 import { answerTextOf } from "./trigger-answer.ts";
+import { deviceName } from "./device-name.ts";
 import { offlineReasonText } from "./offline-reason.ts";
-import { textOf } from "../../text/index.ts";
 import { timeOf } from "../../format/index.ts";
 
 const RECOVERED = {
@@ -58,14 +59,16 @@ function isUpdateAlert(alert: InboxAlert): alert is UpdateAlert {
   return "update" in alert;
 }
 
-function whereOf(kind: "web" | "cli", where: string): string {
-  if (kind === "cli") {
-    return textOf("alertText.cliOn", { where });
-  }
-  return where;
-}
-
 type LoginEvent = LoginAlert["login"];
+
+type NewSession = Extract<LoginEvent, { readonly kind: "new session" }>;
+
+function whereOf(login: NewSession): string {
+  if (login.sessionKind === "cli") {
+    return textOf("alertText.cliOn", { where: login.where });
+  }
+  return deviceName(login);
+}
 
 function actedText(login: Extract<LoginEvent, { readonly kind: "admin act" }>, at: string): string {
   const act = adminActText(login);
@@ -80,8 +83,8 @@ function loginTextOf({ login, raisedAt }: LoginAlert): string {
   if (login.kind === "admin act") {
     return actedText(login, at);
   }
-  const where = whereOf(login.sessionKind, login.where);
-  const details = [where, login.clientIp, at].filter(Boolean).join(", ");
+  const { clientIp = "" } = login;
+  const details = rowText([whereOf(login), clientIp, at].filter((detail) => detail !== ""));
   if (login.via === "login link") {
     return textOf("alertText.newLinkLogin", { details });
   }

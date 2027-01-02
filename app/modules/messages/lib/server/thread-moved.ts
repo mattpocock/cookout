@@ -3,6 +3,8 @@ import type { MessageId, Reply } from "../../index.ts";
 import type { Storage, StorageUnavailable, StoredThread } from "../../../storage/server.ts";
 import type { Identity } from "../../../identities/index.ts";
 import type { Refusal } from "../../../http/index.ts";
+import type { ServerText } from "../../../text/server-text.ts";
+import { serverText } from "../../../http/index.ts";
 import { withReactions } from "./reactions.ts";
 
 type Fails<Value> = Effect.Effect<Value, StorageUnavailable>;
@@ -53,11 +55,11 @@ function movedSince({ author, replyTo, seen, storage }: Moving): Fails<readonly 
   return Effect.map(liveThreadOf(storage, replyTo), (thread) => newerByOthers(thread, laterOf(replyTo, seen), author));
 }
 
-function movedMessage(count: number): string {
+function movedText(count: number): ServerText {
   if (count === ONE) {
-    return "The thread has 1 newer reply you haven't seen. Read it before you post again.";
+    return serverText("server.messages.threadMovedOne");
   }
-  return `The thread has ${String(count)} newer replies you haven't seen. Read them before you post again.`;
+  return serverText("server.messages.threadMoved", { count });
 }
 
 function refuseIfMoved(moving: Moving): Effect.Effect<void, Refusal | StorageUnavailable> {
@@ -69,7 +71,7 @@ function refuseIfMoved(moving: Moving): Effect.Effect<void, Refusal | StorageUna
       Effect.fail({
         code: "thread_moved",
         details: { replies },
-        message: movedMessage(replies.length),
+        messageText: movedText(replies.length),
         status: CONFLICT,
       }),
     );

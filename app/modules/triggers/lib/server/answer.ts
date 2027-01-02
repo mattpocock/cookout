@@ -33,4 +33,5 @@ function errorMessageOf(answered: Answered): Option.Option<string> {
   return Option.map(Option.liftPredicate(message, Str.isNonEmpty), startOf);
 }
 
+export { noAnswer, triggerTimeoutSeconds } from "../../no-answer.ts";
 export { type TriggerAnswer, errorMessageOf };

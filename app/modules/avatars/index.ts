@@ -7,6 +7,8 @@
  * that is exactly 256 by 256, judged by its signature and the width and height in its IHDR header, with no image
  * library. A CLI or SDK caller sends one already.
  */
+import type { ServerText } from "../text/server-text.ts";
+import { serverText } from "../text/server-text.ts";
 
 declare const brand: unique symbol;
 
@@ -58,25 +60,25 @@ export const avatarErrorCodes = [
 /** A refusal of an avatar's bytes: the code and wording the server answers, and the CLI and web show before sending. */
 export interface AvatarRefusal {
   readonly code: (typeof avatarErrorCodes)[number];
-  readonly message: string;
+  readonly messageText: ServerText;
 }
 
 /** The refusal of an avatar over `avatarLimits.maximumBytes`. */
 export const avatarTooLargeRefusal: AvatarRefusal = {
   code: "avatar_too_large",
-  message: `An avatar can be at most ${megabytes} (${String(MAXIMUM_BYTES)} bytes).`,
+  messageText: serverText("server.avatars.tooLarge", { maximumBytes: MAXIMUM_BYTES, megabytes }),
 };
 
 /** The refusal of an avatar whose content isn't a PNG, whatever its name or type says. */
 export const avatarNotPngRefusal: AvatarRefusal = {
   code: "avatar_not_png",
-  message: `An avatar must be a PNG of ${String(SIDE)} by ${String(SIDE)} pixels; this content isn't a PNG with a readable header.`,
+  messageText: serverText("server.avatars.notPng", { side: SIDE }),
 };
 
 /** The refusal of a PNG that isn't exactly `avatarLimits.side` pixels square. */
 export const avatarWrongSizeRefusal: AvatarRefusal = {
   code: "avatar_wrong_size",
-  message: `An avatar must be exactly ${String(SIDE)} by ${String(SIDE)} pixels: crop and resize it first.`,
+  messageText: serverText("server.avatars.wrongSize", { side: SIDE }),
 };
 
 /**

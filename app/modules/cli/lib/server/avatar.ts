@@ -5,6 +5,7 @@ import { printStillJsonLine, refused } from "./output.ts";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
 import type { CallFailure } from "./adapters/call-failure.ts";
 import { callServer } from "./adapters/sdk.ts";
+import { englishOf } from "../../../text/server-text.ts";
 
 type Local<Value> = Effect.Effect<Value, CallFailure, AgentSessionStateNeeds>;
 
@@ -19,7 +20,10 @@ function readAvatar(file: string): Local<Uint8Array> {
     const fs = yield* FileSystem.FileSystem;
     const info = yield* fs.stat(file).pipe(Effect.mapError(() => usage(`There is no file at ${file}.`)));
     if (Number(info.size) > avatarLimits.maximumBytes) {
-      return yield* Effect.fail({ ...avatarTooLargeRefusal, message: `${file}: ${avatarTooLargeRefusal.message}` });
+      return yield* Effect.fail({
+        code: avatarTooLargeRefusal.code,
+        message: `${file}: ${englishOf(avatarTooLargeRefusal.messageText)}`,
+      });
     }
     return yield* fs.readFile(file).pipe(Effect.mapError(() => usage(`${file} can't be read.`)));
   });

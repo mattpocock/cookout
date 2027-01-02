@@ -11,6 +11,7 @@ import { Storage } from "../../../storage/server.ts";
 import type { TransferAgentResult } from "../../../storage/server.ts";
 import { identityOwnerPath } from "../../index.ts";
 import { ownerNotHuman } from "./create.ts";
+import { serverText } from "../../../http/index.ts";
 
 const BAD_REQUEST = 400;
 const FORBIDDEN = 403;
@@ -25,7 +26,7 @@ interface Transfer {
 function onlyAgentsTransfer(name: IdentityName): Refusal {
   return {
     code: "identity_kind",
-    message: `${name} is a human identity; only an agent has an owner to transfer.`,
+    messageText: serverText("server.identities.onlyAgentsTransfer", { name }),
     status: FORBIDDEN,
   };
 }
@@ -33,7 +34,7 @@ function onlyAgentsTransfer(name: IdentityName): Refusal {
 function namespacedTransfer({ name, owner }: Transfer): Refusal {
   return {
     code: "name_not_owned",
-    message: `${name} is namespaced to its owner, so it can only move to ${owner} with a rename. Create a new agent for ${owner} instead.`,
+    messageText: serverText("server.identities.namespacedTransfer", { name, owner }),
     status: BAD_REQUEST,
   };
 }

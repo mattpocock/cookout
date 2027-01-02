@@ -2,6 +2,7 @@ import type { ApprovalRequestDetails, ApprovalRequestKind } from "../../logins/i
 import { Muted } from "../../design-system/content.tsx";
 import type { PlainTextKey } from "../../text/index.ts";
 import type { ReactNode } from "react";
+import { deviceName } from "./device-name.ts";
 import { textOf } from "../../text/index.ts";
 import { useTimeAgo } from "./use-time-ago.ts";
 
@@ -28,7 +29,7 @@ export function ApprovalRequestDetailsView(props: ApprovalRequestDetailsProps): 
   return (
     <>
       <Muted>{textOf(KINDS[details.kind])}</Muted>
-      <Muted>{textOf("approvalDetails.from", { where: details.where })}</Muted>
+      <Muted>{textOf("approvalDetails.from", { where: deviceName(details) })}</Muted>
       <Muted>{ipText(details.clientIp ?? null)}</Muted>
       <Muted>{textOf("approvalDetails.started", { ago: started })}</Muted>
     </>

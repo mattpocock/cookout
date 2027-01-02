@@ -5,6 +5,7 @@ import type { HttpMethod } from "../../client.ts";
 import type { Refusal } from "../../index.ts";
 import { HttpServerRequest as Request } from "effect/http";
 import { echoed } from "../../index.ts";
+import { serverText } from "../../../text/server-text.ts";
 
 type Params = Readonly<Record<string, string>>;
 
@@ -48,7 +49,7 @@ const SEPARATOR = "/";
 function invalidPath(path: string): Refusal {
   return {
     code: "invalid_path",
-    message: `The path ${echoed(path)} is not valid percent-encoding.`,
+    messageText: serverText("server.http.invalidPath", { path: echoed(path) }),
     status: BAD_REQUEST,
   };
 }

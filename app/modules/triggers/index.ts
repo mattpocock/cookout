@@ -7,6 +7,7 @@
 import type { IdentityName } from "../identities/index.ts";
 import type { IsoTime } from "../time/index.ts";
 import type { MessageId } from "../messages/index.ts";
+import type { ServerText } from "../text/server-text.ts";
 
 declare const brand: unique symbol;
 
@@ -35,6 +36,8 @@ export interface TriggerResult {
   readonly ok: boolean;
   readonly status?: number;
   readonly error?: string;
+  /** `error` as a key and values, when the URL answered nothing, so the board said why (`no-answer.ts`). */
+  readonly errorText?: ServerText;
   readonly skipped?: TriggerSkip;
 }
 
@@ -43,6 +46,8 @@ export interface TriggerFailure {
   readonly message: MessageId;
   readonly status?: number;
   readonly error?: string;
+  /** `error` as a key and values, as `TriggerResult` has it. */
+  readonly errorText?: ServerText;
 }
 
 /**

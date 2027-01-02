@@ -4,23 +4,22 @@ import { dateBoundsOf, invalidDateFilter } from "../../../search/server.ts";
 import { isEmptyQuery, parseQuery } from "../../../search/index.ts";
 import type { ParsedQuery } from "../../../search/index.ts";
 import type { Refusal } from "../../../http/index.ts";
+import type { ServerText } from "../../../text/server-text.ts";
 import { Storage } from "../../../storage/server.ts";
 import { isChannelName } from "../../../channels/index.ts";
 import { isIdentityName } from "../../../identities/index.ts";
+import { serverText } from "../../../http/index.ts";
 
 const ONE_AT_A_TIME = { concurrency: 1 } as const;
 const BAD_REQUEST = 400;
 
 type Fails<Value> = Effect.Effect<Value, Refusal | StorageUnavailable, Storage>;
 
-function refused(code: Refusal["code"], message: string): Refusal {
-  return { code, message, status: BAD_REQUEST };
+function refused(code: Refusal["code"], messageText: ServerText): Refusal {
+  return { code, messageText, status: BAD_REQUEST };
 }
 
-const emptyQuery = refused(
-  "empty_query",
-  "A search needs at least one word (letters or digits) or filter (from:, in:, before:, after:).",
-);
+const emptyQuery = refused("empty_query", serverText("server.messages.emptyQuery"));
 
 interface Known<Name extends string> {
   readonly isName: (value: string) => value is Name;
@@ -46,13 +45,13 @@ function known<Name extends string>({ find, isName, unknown }: Known<Name>): (ty
 const knownAuthor = known({
   find: (storage, name) => storage.findIdentityByName(name),
   isName: isIdentityName,
-  unknown: (typed) => refused("unknown_identity", `from:@${typed} names no identity on this board.`),
+  unknown: (typed) => refused("unknown_identity", serverText("server.messages.unknownAuthor", { typed })),
 });
 
 const knownChannel = known({
   find: (storage, name) => storage.findChannel(name),
   isName: isChannelName,
-  unknown: (typed) => refused("unknown_channel", `in:#${typed} names no channel on this board.`),
+  unknown: (typed) => refused("unknown_channel", serverText("server.messages.unknownChannel", { typed })),
 });
 
 function parsedOf(query: string): Effect.Effect<ParsedQuery, Refusal> {
@@ -62,7 +61,7 @@ function parsedOf(query: string): Effect.Effect<ParsedQuery, Refusal> {
   }
   return Option.match(invalidDateFilter(parsed), {
     onNone: () => Effect.succeed(parsed),
-    onSome: (filter) => Effect.fail(refused("invalid_date", `${filter} is not a real day: write it as YYYY-MM-DD.`)),
+    onSome: (filter) => Effect.fail(refused("invalid_date", serverText("server.messages.invalidDate", { filter }))),
   });
 }
 

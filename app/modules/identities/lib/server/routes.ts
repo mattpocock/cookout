@@ -19,12 +19,12 @@ import type {
   ListIdentitiesQuery,
 } from "../../index.ts";
 import type { IdentityChanges, Secrets } from "./auth.ts";
+import { echoed, serverText } from "../../../http/index.ts";
 import { identitiesPath, identityAdminPath, identityPath, identityTokenPath, isIdentityName } from "../../index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import type { SetAdminResult } from "../../../storage/server.ts";
 import { Storage } from "../../../storage/server.ts";
-import { echoed } from "../../../http/index.ts";
 import { requestOrigin } from "../../../http/server.ts";
 
 const CONFLICT = 409;
@@ -34,7 +34,11 @@ const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 
 function identityNotFound(name: string): Refusal {
-  return { code: "identity_not_found", message: `There is no identity named ${echoed(name)}.`, status: NOT_FOUND };
+  return {
+    code: "identity_not_found",
+    messageText: serverText("server.identities.identityNotFound", { name: echoed(name) }),
+    status: NOT_FOUND,
+  };
 }
 
 function nameParam(params: Readonly<Record<string, string>>): Effect.Effect<IdentityName, Refusal> {
@@ -66,7 +70,7 @@ const withoutToken = HttpServerResponse.schemaJson(IdentityResponseSchema);
 function agentKeysInstead(name: IdentityName): Refusal {
   return {
     code: "agent_keys_instead",
-    message: `${name} is an agent: it has agent keys, not a token to rotate. Make a new key with cookout agent-key create ${name} <key-name>, then revoke the old one.`,
+    messageText: serverText("server.identities.agentKeysInstead", { name }),
     status: CONFLICT,
   };
 }
@@ -74,7 +78,7 @@ function agentKeysInstead(name: IdentityName): Refusal {
 function logOutEverywhereInstead(name: IdentityName): Refusal {
   return {
     code: "log_out_everywhere_instead",
-    message: `${name} is a person: a person holds sessions, not a token to rotate. To end every session but this one, use Log out everywhere on your profile, or cookout logout --everywhere.`,
+    messageText: serverText("server.identities.logOutEverywhereInstead", { name }),
     status: CONFLICT,
   };
 }
@@ -160,13 +164,18 @@ const rotateRoute: Route<Storage> = {
 };
 
 function humanOnly({ kind }: Identity): Refusal {
-  return { code: "human_only", details: { kind }, message: "Only a human can be an admin.", status: FORBIDDEN };
+  return {
+    code: "human_only",
+    details: { kind },
+    messageText: serverText("server.identities.adminHumanOnly"),
+    status: FORBIDDEN,
+  };
 }
 
 function lastAdminKept(name: IdentityName): Refusal {
   return {
     code: "last_admin",
-    message: `${name} is the last admin. Make another admin before removing its admin.`,
+    messageText: serverText("server.identities.lastAdminKept", { name }),
     status: CONFLICT,
   };
 }

@@ -1,5 +1,5 @@
 import type { CookoutClient, Refusal } from "../../sdk/index.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type AgentJoinApprovalClient = Pick<CookoutClient, "approveAgentJoin" | "denyAgentJoin" | "getAgentJoinRequest">;
 

@@ -186,6 +186,8 @@ function guardRequest(
  * It listens on a free loopback port and closes with the scope.
  */
 export { cuttableRelay } from "./lib/server/cuttable-relay.ts";
+/** A refusal's body as it goes on the wire, for an answer that isn't sent by failing with the `Refusal`. */
+export { errorResponseOf } from "./lib/server/error-answers.ts";
 export { answerOnLocalSocket, askOnLocalSocket } from "./lib/server/local-socket.ts";
 export type { Gate, Route } from "./lib/server/router.ts";
 

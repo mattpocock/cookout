@@ -1,12 +1,14 @@
-import type { ApprovalRequestDetails, ApprovalRequestKind } from "../../../logins/index.ts";
+import type { ApprovalRequestDetails, ApprovalRequestKind, SessionView } from "../../../logins/index.ts";
 import { Context, DateTime, Duration, Effect, Predicate, String as Str } from "effect";
+import { loginCredentialIdleSeconds, loginLinkNotFound } from "../../../logins/index.ts";
 import { Caller } from "./auth.ts";
 import type { IsoTime } from "../../../time/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { RequestOrigin } from "../../../storage/server.ts";
 import { browserOn } from "./user-agent.ts";
 import { isoTimeOf } from "../../../time/server.ts";
-import { loginCredentialIdleSeconds } from "../../../logins/index.ts";
+import { serverText } from "../../../http/index.ts";
+import { withDeviceText } from "../../../logins/device.ts";
 
 const FORBIDDEN = 403;
 const NOT_FOUND = 404;
@@ -21,13 +23,13 @@ class AddressLimit extends Context.Service<AddressLimit, AddressLimitService>()(
 
 const loginRequestNotFound: Refusal = {
   code: "login_request_not_found",
-  message: "There is no such login request: it expired, was collected, or never existed. Run `cookout login` again.",
+  messageText: serverText("server.identities.loginRequestNotFound"),
   status: NOT_FOUND,
 };
 
 const humanOnly: Refusal = {
   code: "human_only",
-  message: "Only a human identity can approve a login.",
+  messageText: serverText("server.identities.approveHumanOnly"),
   status: FORBIDDEN,
 };
 
@@ -94,19 +96,36 @@ function loginRequestDetails(started: Started): ApprovalRequestDetails {
   if (Predicate.isString(clientIp)) {
     shown = { ...shown, clientIp };
   }
-  return shown;
+  return withDeviceText(shown);
 }
+
+function shownSession(session: SessionView): SessionView {
+  const { madeBy } = session;
+  const shown = withDeviceText(session);
+  if (Predicate.isUndefined(madeBy)) {
+    return shown;
+  }
+  return { ...shown, madeBy: withDeviceText(madeBy) };
+}
+
+const linkNotFound = {
+  code: loginLinkNotFound,
+  messageText: serverText("server.identities.linkNotFound"),
+  status: NOT_FOUND,
+};
 
 const loginCookieLifetime = { maxAge: Duration.seconds(loginCredentialIdleSeconds) } as const;
 
 export {
   AddressLimit,
   lifetimeOf,
+  linkNotFound,
   loginCookieLifetime,
   loginRequestDetails,
   loginRequestNotFound,
   now,
   requestOriginOf,
   requireHuman,
+  shownSession,
 };
 export { webSessionWhere } from "./user-agent.ts";

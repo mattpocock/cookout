@@ -14,7 +14,6 @@ import type {
   InboxItem,
   InboxResponse,
   LoginAlert,
-  LoginAlertEvent,
   MarkUnreadResponse,
   MovedBackReadPosition,
   Nudge,
@@ -28,25 +27,23 @@ import type {
 import { ChannelNameSchema, ChannelSchema } from "../../../channels/server.ts";
 import { IdentityNameSchema, IdentitySchema } from "../../../identities/server.ts";
 import {
+  LoginAlertEventSchema,
+  OfflineAlertIdSchema,
+  OfflineReasonSchema,
+  RunnerRecoverySchema,
+  TriggerFailureSchema,
+  UpdateAlertSchema,
+} from "./alert-wire.ts";
+import {
   MentionedRoleSchema,
   MessageIdSchema,
   MessageSchema,
   ReactionSchema,
   TopLevelMessageSchema,
 } from "../../../messages/server.ts";
-import { OfflineAlertIdSchema, OfflineReasonSchema, RunnerRecoverySchema, UpdateAlertSchema } from "./alert-wire.ts";
-import {
-  adminActs,
-  inboxReasons,
-  isDeactivatedQuietAgentId,
-  isDeactivationOfferId,
-  isNudgeId,
-  nudgeKinds,
-} from "../../index.ts";
+import { inboxReasons, isDeactivatedQuietAgentId, isDeactivationOfferId, isNudgeId, nudgeKinds } from "../../index.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
 import { Schema } from "effect";
-import type { TriggerFailure } from "../../../triggers/index.ts";
-import { isPublicId } from "../../../logins/index.ts";
 import { matchesWire } from "../../../http/index.ts";
 
 const InboxReasonSchema = Schema.Literals(inboxReasons);
@@ -132,14 +129,6 @@ const InboxHistoryItemSchema = matchesWire<InboxHistoryItem>()(
   Schema.Struct({ ...inboxItemFields, read: Schema.Boolean }),
 );
 
-const TriggerFailureSchema = matchesWire<TriggerFailure>()(
-  Schema.Struct({
-    error: Schema.optionalKey(Schema.String),
-    message: MessageIdSchema,
-    status: Schema.optionalKey(Schema.Int),
-  }),
-);
-
 const OfflineAlertSchema = matchesWire<OfflineAlert>()(
   Schema.Struct({
     agent: IdentityNameSchema,
@@ -152,28 +141,6 @@ const OfflineAlertSchema = matchesWire<OfflineAlert>()(
     trigger: Schema.optionalKey(TriggerFailureSchema),
   }),
 );
-
-const PublicIdSchema = Schema.String.pipe(Schema.refine(isPublicId, { identifier: "PublicId" }));
-
-const NewSessionSchema = Schema.Struct({
-  clientIp: Schema.optionalKey(Schema.String),
-  ended: Schema.Boolean,
-  kind: Schema.Literal("new session"),
-  session: PublicIdSchema,
-  sessionKind: Schema.Literals(["web", "cli"]),
-  via: Schema.optionalKey(Schema.Literal("login link")),
-  where: Schema.String,
-});
-
-const AdminActSchema = Schema.Struct({
-  act: Schema.Literals(adminActs),
-  admin: Schema.optionalKey(IdentityNameSchema),
-  agent: Schema.optionalKey(IdentityNameSchema),
-  credential: Schema.optionalKey(PublicIdSchema),
-  kind: Schema.Literal("admin act"),
-});
-
-const LoginAlertEventSchema = matchesWire<LoginAlertEvent>()(Schema.Union([NewSessionSchema, AdminActSchema]));
 
 const LoginAlertSchema = matchesWire<LoginAlert>()(
   Schema.Struct({

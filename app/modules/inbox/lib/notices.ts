@@ -1,5 +1,7 @@
 import type { Identity } from "../../identities/index.ts";
 import type { IsoTime } from "../../time/index.ts";
+import type { ServerText } from "../../text/server-text.ts";
+import { serverText } from "../../text/server-text.ts";
 
 declare const brand: unique symbol;
 
@@ -16,7 +18,7 @@ interface Asking {
   readonly host: string;
 }
 
-const pronouns = { agent: "it", human: "them" } as const;
+const offers = { agent: "server.inbox.offerAgent", human: "server.inbox.offerHuman" } as const;
 
 export type DeactivationOfferId = number & { readonly [brand]: "DeactivationOfferId" };
 
@@ -43,8 +45,8 @@ export function isDeactivationOfferId(value: number): value is DeactivationOffer
   return Number.isSafeInteger(value) && value >= LOWEST_ID;
 }
 
-export function deactivationOfferText({ identity, kind, quietDays }: QuietIdentity): string {
-  return `@${identity} has had no activity for ${String(quietDays)} days. Deactivate ${pronouns[kind]}?`;
+export function deactivationOfferText({ identity, kind, quietDays }: QuietIdentity): ServerText {
+  return serverText(offers[kind], { days: quietDays, name: identity });
 }
 
 export type DeactivatedQuietAgentId = number & { readonly [brand]: "DeactivatedQuietAgentId" };
@@ -69,8 +71,8 @@ export function isDeactivatedQuietAgentId(value: number): value is DeactivatedQu
   return Number.isSafeInteger(value) && value >= LOWEST_ID;
 }
 
-export function deactivatedQuietAgentText(agent: string): string {
-  return `@${agent} was deactivated after ${String(quietAgentDays.deactivation)} days with no activity.`;
+export function deactivatedQuietAgentText(agent: string): ServerText {
+  return serverText("server.inbox.deactivated", { days: quietAgentDays.deactivation, name: agent });
 }
 
 export interface InboxAgentJoinRequest {
@@ -83,6 +85,6 @@ export interface InboxAgentJoinRequest {
   readonly liveSessionExpiresAt?: IsoTime;
 }
 
-export function agentJoinRequestText({ agent, host }: Asking): string {
-  return `@${agent} asks to join from ${host}.`;
+export function agentJoinRequestText({ agent, host }: Asking): ServerText {
+  return serverText("server.inbox.joinRequest", { host, name: agent });
 }

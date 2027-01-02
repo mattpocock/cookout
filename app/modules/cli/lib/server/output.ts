@@ -6,6 +6,7 @@ import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
 import { callServer } from "./adapters/sdk.ts";
 import { harnessEnvironment } from "../../../config/server.ts";
 import { harnessSessionIn } from "../../../config/index.ts";
+import { withoutServerText } from "./without-server-text.ts";
 
 class CommandFailed extends Schema.TaggedError<CommandFailed>()("CommandFailed", {
   code: Schema.String,
@@ -133,7 +134,7 @@ function printErrorLine(line: Readonly<Record<string, unknown>>): Effect.Effect<
     const format = yield* ErrorFormat;
     const text = Option.filter(textOf(line), () => format === "text");
     return yield* Option.match(text, {
-      onNone: () => toLine(line).pipe(Effect.orDie, Effect.flatMap(Console.error)),
+      onNone: () => toLine(withoutServerText(line)).pipe(Effect.orDie, Effect.flatMap(Console.error)),
       onSome: Console.error,
     });
   });
@@ -181,7 +182,7 @@ function printAnswer<Value>({
   readonly text: TextForm<Value>;
   readonly value: Value;
 }): Effect.Effect<void> {
-  const json = toPretty(value).pipe(Effect.orDie, Effect.flatMap(Console.log));
+  const json = toPretty(withoutServerText(value)).pipe(Effect.orDie, Effect.flatMap(Console.log));
   return inResultFormat({ json, text, value });
 }
 

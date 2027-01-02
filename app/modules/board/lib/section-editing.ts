@@ -3,7 +3,7 @@ import { IDLE, SENDING, after, failed } from "./role-sending.ts";
 import type { RoleSending } from "./role-sending.ts";
 import type { SectionCalls } from "./section-calls.ts";
 import { createListeners } from "./listeners.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 import { sameSnapshot } from "./selected.ts";
 
 type SectionDialog =

@@ -892,6 +892,8 @@ docs/reference/sdk.md#search
 docs/reference/sdk.md#sections
 docs/reference/sdk.md#sections-1
 docs/reference/sdk.md#serversentevent
+docs/reference/sdk.md#servertext
+docs/reference/sdk.md#servertextvalue
 docs/reference/sdk.md#setavatar
 docs/reference/sdk.md#setdescription
 docs/reference/sdk.md#setdisplayname

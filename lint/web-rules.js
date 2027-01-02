@@ -1,6 +1,7 @@
 import { boardStoreOwner } from "./rules/board-store-owner.js";
 import { cliOutputOwner } from "./rules/cli-output-owner.js";
 import { keymapOwner } from "./rules/keymap-owner.js";
+import { noBareServerText } from "./rules/no-bare-server-text.js";
 import { noBareText } from "./rules/no-bare-text.js";
 import { pageFocusOwner } from "./rules/page-focus-owner.js";
 import { pageTitleOwner } from "./rules/page-title-owner.js";
@@ -11,6 +12,7 @@ const webRules = {
     "board-store-owner": boardStoreOwner,
     "cli-output-owner": cliOutputOwner,
     "keymap-owner": keymapOwner,
+    "no-bare-server-text": noBareServerText,
     "no-bare-text": noBareText,
     "page-focus-owner": pageFocusOwner,
     "page-title-owner": pageTitleOwner,
