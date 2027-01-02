@@ -5,6 +5,7 @@ import type { IdentityName } from "../../../identities/index.ts";
 import type { IsoTime } from "../../../time/index.ts";
 import { Predicate } from "effect";
 import type { Refusal } from "../../../http/index.ts";
+import { englishOf } from "../../../http/index.ts";
 import { linkText } from "./link-text.ts";
 
 interface Made {
@@ -21,8 +22,8 @@ function isRefusal(failure: object): failure is Refusal {
   return Predicate.hasProperty(failure, "status");
 }
 
-function refusedAs({ code, message }: Refusal): Effect.Effect<never, CommandFailed> {
-  const failure = { code, message };
+function refusedAs({ code, messageText }: Refusal): Effect.Effect<never, CommandFailed> {
+  const failure = { code, message: englishOf(messageText) };
   return refused(failure);
 }
 

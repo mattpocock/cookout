@@ -5,6 +5,7 @@ import type { StoredTrigger } from "../../../storage/server.ts";
 import type { TriggerEvent } from "../../../events/index.ts";
 import { TriggerResultSchema } from "../../../presence/server.ts";
 import { matchesWire } from "../../../http/index.ts";
+import { withErrorText } from "../../no-answer.ts";
 
 const HeaderNamesSchema = Schema.Array(Schema.String);
 
@@ -46,7 +47,7 @@ function shownTrigger(stored: StoredTrigger): Trigger {
   if (Predicate.isUndefined(stored.lastResult)) {
     return trigger;
   }
-  return { ...trigger, lastResult: stored.lastResult };
+  return { ...trigger, lastResult: withErrorText(stored.lastResult) };
 }
 
 function shown(stored: StoredTrigger | undefined): TriggerResponse {

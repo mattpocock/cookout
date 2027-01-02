@@ -1,11 +1,11 @@
 import { Array as Arr, Effect, Option, Predicate, Queue, Schedule, Schema, String as Str, Stream, pipe } from "effect";
 import type { ConnectedEvent, CookoutEvent } from "../../index.ts";
+import { errorResponseOf, httpResponseSchemas } from "../../../http/server.ts";
 import type { Identity } from "../../../identities/index.ts";
 import type { MessageId } from "../../../messages/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Scope } from "effect";
 import type { StorageUnavailable } from "../../../storage/server.ts";
-import { httpResponseSchemas } from "../../../http/server.ts";
 import { isMessageId } from "../../../messages/index.ts";
 import { refusalEvent } from "../../index.ts";
 
@@ -48,8 +48,9 @@ function sseEvent<Event extends CookoutEvent>(
 
 const encodeErrorResponse = Schema.encodeEffect(Schema.fromJsonString(httpResponseSchemas.ErrorResponse));
 
-function refusalSseEvent({ status: _status, ...error }: Refusal): Effect.Effect<SseEvent> {
-  return Effect.map(Effect.orDie(encodeErrorResponse({ error })), (data) => ({ data, event: refusalEvent }));
+function refusalSseEvent(refusal: Refusal): Effect.Effect<SseEvent> {
+  const encoded = encodeErrorResponse(errorResponseOf(refusal));
+  return Effect.map(Effect.orDie(encoded), (data) => ({ data, event: refusalEvent }));
 }
 
 function idLine(id: MessageId | undefined): string {

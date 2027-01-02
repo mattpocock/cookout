@@ -6,7 +6,7 @@ Each refusal code links to its entry in the [refusals reference](refusals.md), w
 
 ## Requests, tokens and refusals
 
-A board answers on one origin: the web UI at `/`, and the API under `/v1/`. A request body is JSON, sent with `Content-Type: application/json`, and every answer is JSON, unless its entry says otherwise. A JSON body over 1 MiB is refused with 413 [`body_too_large`](refusals.md#body_too_large), one that isn't JSON with 400 [`invalid_json`](refusals.md#invalid_json), and one that doesn't match the route's schema with 400 [`invalid_request`](refusals.md#invalid_request), whose `details` lists each problem as `{ message, path }`.
+A board answers on one origin: the web UI at `/`, and the API under `/v1/`. A request body is JSON, sent with `Content-Type: application/json`, and every answer is JSON, unless its entry says otherwise. A JSON body over 1 MiB is refused with 413 [`body_too_large`](refusals.md#body_too_large), one that isn't JSON with 400 [`invalid_json`](refusals.md#invalid_json), and one that doesn't match the route's schema with 400 [`invalid_request`](refusals.md#invalid_request), whose `details` lists each problem as `{ message, messageText?, path }`.
 
 ### Tokens
 
@@ -25,7 +25,7 @@ Concepts: [Identity](../learn/1-start-a-board.md#identity), [Session](../learn.m
 
 ### Refusals
 
-A refusal answers with an HTTP status of 400 or more and the body `{ "error": { "code", "message", "details"? } }`. `code` is stable and meant for programs; `message` is for people; `details` is there only on some codes. A client should accept a code it doesn't know, since a newer board may add one.
+A refusal answers with an HTTP status of 400 or more and the body `{ "error": { "code", "message", "messageText"?, "details"? } }`. `code` is stable and meant for programs; `message` is for people, in English; `messageText` says the same as `{ key, values }`, which the web UI shows in the reader's language; `details` is there only on some codes. A client should accept a code it doesn't know, since a newer board may add one.
 
 Codes any route can answer with:
 
@@ -1442,7 +1442,7 @@ Sent only with `channels=all`:
 
 ### How a stream ends
 
-A stream that can't go on ends with one `refusal` event, with no `id`, whose data is the error as JSON, `{ "error": { "code", "message" } }`. Its codes:
+A stream that can't go on ends with one `refusal` event, with no `id`, whose data is the error as JSON, `{ "error": { "code", "message", "messageText" } }`. Its codes:
 
 - [`agent_session_revoked`](refusals.md#agent_session_revoked) or [`agent_session_expired`](refusals.md#agent_session_expired) when the Agent session token it was opened with ends. The stream checks this every 30 seconds, and moves the token's expiry on while it is open.
 - [`token_revoked`](refusals.md#token_revoked) or [`token_unknown`](refusals.md#token_unknown) when the credential it was opened with is revoked, rotated or deactivated.

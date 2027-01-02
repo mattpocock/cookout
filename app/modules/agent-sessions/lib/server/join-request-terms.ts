@@ -10,6 +10,7 @@ import type { Refusal } from "../../../http/index.ts";
 import { defaultIdleExpiry } from "../../index.ts";
 import { idleExpiryTooLong } from "./refusals.ts";
 import { isoTimeOf } from "../../../time/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 type Fails<Value> = Effect.Effect<Value, Refusal | StorageUnavailable>;
 
@@ -53,8 +54,7 @@ function peopleShownJoinRequestAt({ agent, createdAt }: Requested): IsoTime {
 
 const agentJoinRequestNotFound: Refusal = {
   code: "agent_join_request_not_found",
-  message:
-    "There is no such agent join request: it expired, was collected, or never existed. Run `cookout join` again.",
+  messageText: serverText("server.agentSessions.agentJoinRequestNotFound"),
   status: NOT_FOUND,
 };
 
@@ -62,7 +62,7 @@ const FORBIDDEN = 403;
 
 const agentJoinRequestDenied: Refusal = {
   code: "agent_join_request_denied",
-  message: "This agent join request was dismissed by someone who could approve it. Ask them before joining again.",
+  messageText: serverText("server.agentSessions.agentJoinRequestDenied"),
   status: FORBIDDEN,
 };
 

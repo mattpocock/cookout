@@ -1,6 +1,8 @@
 import type { DeactivatedQuietAgent } from "../../sdk/index.ts";
 import { FeedNoticeRow } from "../../design-system/feed.tsx";
 import type { ReactNode } from "react";
+import { deactivatedQuietAgentText } from "../../inbox/index.ts";
+import { serverTextOf } from "../../text/index.ts";
 import { useAuthor } from "./use-author.ts";
 import { useTimeAgo } from "./use-time-ago.ts";
 
@@ -30,7 +32,7 @@ export function DeactivatedQuietAgentRow(props: DeactivatedQuietAgentRowProps): 
       note={note}
       presence={presence}
       time={time}
-      why={entry.text}
+      why={serverTextOf(deactivatedQuietAgentText(entry.identity.name))}
     >
       {props.children}
     </FeedNoticeRow>

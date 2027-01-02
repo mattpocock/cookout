@@ -103,11 +103,9 @@ interface Printed<Value> {
   readonly value: Value;
 }
 
-const stillJson: TextForm<unknown> = String;
-
 function inResultFormat<Value>({ json, text, value }: Printed<Value>): Effect.Effect<void> {
   return Effect.flatMap(ResultFormat, (format) => {
-    if (format === "text" && text !== stillJson) {
+    if (format === "text") {
       return printText(text(value));
     }
     return json;
@@ -235,7 +233,6 @@ export {
   printLines,
   printNote,
   printWarning,
-  stillJson,
   refused,
   usageFailed,
   withJsonPresenter,

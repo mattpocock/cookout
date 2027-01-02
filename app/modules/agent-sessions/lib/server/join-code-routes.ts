@@ -13,6 +13,7 @@ import { Effect } from "effect";
 import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import { clientAddress } from "../../../http/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 const ALL_ERRORS = { errors: "all" } as const;
 const CREATED = 201;
@@ -20,7 +21,7 @@ const FORBIDDEN = 403;
 
 const humanOnly: Refusal = {
   code: "human_only",
-  message: "Only a human identity can create an agent with a join code.",
+  messageText: serverText("server.agentSessions.joinCodeHumanOnly"),
   status: FORBIDDEN,
 };
 

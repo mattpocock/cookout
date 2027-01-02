@@ -1,11 +1,13 @@
 import { Context, Effect, Layer, Record, Schema, String as Str } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import type { ReleaseTrack } from "../../../presence/index.ts";
+import type { ServerText } from "../../../text/server-text.ts";
 import { npmRegistry } from "../../../config/server.ts";
 import { releasePackage } from "../../index.ts";
+import { serverText } from "../../../text/server-text.ts";
 
 interface ReleaseRegistryService {
-  readonly trackVersion: (track: ReleaseTrack) => Effect.Effect<string, string>;
+  readonly trackVersion: (track: ReleaseTrack) => Effect.Effect<string, ServerText>;
 }
 
 class ReleaseRegistry extends Context.Service<ReleaseRegistry, ReleaseRegistryService>()(
@@ -13,16 +15,15 @@ class ReleaseRegistry extends Context.Service<ReleaseRegistry, ReleaseRegistrySe
 ) {}
 
 const DIST_TAGS = `/-/package/${encodeURIComponent(releasePackage)}/dist-tags`;
-const UNREACHABLE = "the npm registry couldn't be reached";
+const UNREACHABLE = serverText("server.releases.registryUnreachable");
 const TRAILING_SLASH = /\/$/v;
 
 const DistTags = Schema.Record(Schema.String, Schema.String);
 
-function versionOn(track: ReleaseTrack): (tags: typeof DistTags.Type) => Effect.Effect<string, string> {
+function versionOn(track: ReleaseTrack): (tags: typeof DistTags.Type) => Effect.Effect<string, ServerText> {
   return (tags) =>
-    Effect.mapError(
-      Effect.fromOption(Record.get(tags, track)),
-      () => `the npm registry has no ${track} version of ${releasePackage}`,
+    Effect.mapError(Effect.fromOption(Record.get(tags, track)), () =>
+      serverText("server.releases.noVersion", { packageName: releasePackage, track }),
     );
 }
 

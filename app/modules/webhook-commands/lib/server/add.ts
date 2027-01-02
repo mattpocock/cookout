@@ -12,6 +12,7 @@ import type { WebhookCommandChanges } from "./changes.ts";
 import { announced } from "./changes.ts";
 import { isIdentityName } from "../../../identities/index.ts";
 import { isoTimeOf } from "../../../time/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 type NewWebhookCommand = typeof AddCommandRequestSchema.Type;
 
@@ -20,13 +21,17 @@ type AddNeeds = Storage | Secrets | WebhookCommandChanges;
 const CONFLICT = 409;
 
 function webhookCommandExists(name: string): Refusal {
-  return { code: "command_exists", message: `The command ${name} already exists.`, status: CONFLICT };
+  return {
+    code: "command_exists",
+    messageText: serverText("server.webhookCommands.webhookCommandExists", { name }),
+    status: CONFLICT,
+  };
 }
 
 function commandNameTaken(name: string): Refusal {
   return {
     code: "command_exists",
-    message: `${name} is a Command's name (/${name}), so no Webhook command can take it.`,
+    messageText: serverText("server.webhookCommands.commandNameTaken", { name }),
     status: CONFLICT,
   };
 }
@@ -41,7 +46,7 @@ function notCommandName(name: string): Effect.Effect<void, Refusal> {
 function handlerNotAgent(name: string): Refusal {
   return {
     code: "handler_not_agent",
-    message: `${name} is a human. A command's handler identity has the command's name and must be an agent.`,
+    messageText: serverText("server.webhookCommands.handlerNotAgent", { name }),
     status: CONFLICT,
   };
 }

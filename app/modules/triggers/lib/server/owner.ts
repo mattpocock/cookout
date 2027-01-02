@@ -4,6 +4,7 @@ import type { Identity, IdentityName } from "../../../identities/index.ts";
 import type { Refusal } from "../../../http/index.ts";
 import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
+import { serverText } from "../../../http/index.ts";
 import { triggerTokenMissing } from "../../index.ts";
 
 const BAD_REQUEST = 400;
@@ -11,14 +12,14 @@ const FORBIDDEN = 403;
 
 const tokenMissing: Refusal = {
   code: triggerTokenMissing,
-  message: "A trigger URL needs a token, which the board sends with each call.",
+  messageText: serverText("server.triggers.tokenMissing"),
   status: BAD_REQUEST,
 };
 
 function notOwner(name: IdentityName): Refusal {
   return {
     code: "not_owner",
-    message: `Only the human who owns ${name}, or the agent that brought it in, can set its trigger URL.`,
+    messageText: serverText("server.triggers.notOwner", { name }),
     status: FORBIDDEN,
   };
 }
@@ -26,7 +27,7 @@ function notOwner(name: IdentityName): Refusal {
 function humanHasNone(name: IdentityName): Refusal {
   return {
     code: "identity_kind",
-    message: `${name} is a human identity; only an agent has a trigger URL.`,
+    messageText: serverText("server.triggers.humanHasNone", { name }),
     status: FORBIDDEN,
   };
 }

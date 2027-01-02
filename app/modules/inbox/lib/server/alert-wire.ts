@@ -31,4 +31,5 @@ const UpdateAlertSchema = matchesWire<UpdateAlert>()(
   }),
 );
 
+export { LoginAlertEventSchema, TriggerFailureSchema } from "./alert-cause-wire.ts";
 export { OfflineAlertIdSchema, OfflineReasonSchema, RunnerRecoverySchema, UpdateAlertSchema };

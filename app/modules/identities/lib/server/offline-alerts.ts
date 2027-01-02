@@ -10,6 +10,7 @@ import type { Route } from "../../../http/server.ts";
 import type { SetOfflineAlertsResult } from "../../../storage/server.ts";
 import { Storage } from "../../../storage/server.ts";
 import { identityOfflineAlertsPath } from "../../offline-alerts.ts";
+import { serverText } from "../../../http/index.ts";
 
 const FORBIDDEN = 403;
 
@@ -20,7 +21,7 @@ function changedAlerts(name: string, result: SetOfflineAlertsResult): Effect.Eff
   if (result.status === "human") {
     return Effect.fail({
       code: "identity_kind",
-      message: `${name} is a human identity; only an agent has offline alerts.`,
+      messageText: serverText("server.identities.alertsNotAgent", { name }),
       status: FORBIDDEN,
     });
   }
@@ -34,7 +35,7 @@ function ownedByCaller(name: string, found: Identity | undefined): Effect.Effect
     }
     return Effect.fail({
       code: "not_owner",
-      message: `Only the human who owns ${name} can do this.`,
+      messageText: serverText("server.identities.ownedByCaller", { name }),
       status: FORBIDDEN,
     });
   });

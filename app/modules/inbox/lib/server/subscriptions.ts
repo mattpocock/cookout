@@ -11,6 +11,7 @@ import { isChannelName } from "../../../channels/index.ts";
 import { isMessageId } from "../../../messages/index.ts";
 import { messageNotFound } from "../../../messages/server.ts";
 import { orMessageNotFound } from "./acks.ts";
+import { serverText } from "../../../http/index.ts";
 
 const FORBIDDEN = 403;
 
@@ -32,7 +33,7 @@ interface SubscriptionChanging {
 function agentCantSubscribe(caller: Identity): Refusal {
   return {
     code: "identity_kind",
-    message: `${caller.name} is an agent; only people can subscribe to channels.`,
+    messageText: serverText("server.inbox.agentCantSubscribe", { name: caller.name }),
     status: FORBIDDEN,
   };
 }

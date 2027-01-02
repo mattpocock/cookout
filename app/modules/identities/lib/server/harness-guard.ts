@@ -4,6 +4,7 @@ import { harnessHeader, isHarness } from "../../index.ts";
 import type { Option } from "effect";
 import type { Refusal } from "../../../http/index.ts";
 import { agentSessionPath } from "../../../agent-sessions/index.ts";
+import { serverText } from "../../../http/index.ts";
 
 interface RequestTarget {
   readonly method: string;
@@ -18,7 +19,7 @@ interface HarnessRequest {
 
 const badHarness: Refusal = {
   code: "invalid_request",
-  message: `The ${harnessHeader} header must be 1-40 lowercase letters, digits or -, such as claude-code.`,
+  messageText: serverText("server.identities.badHarness", { header: harnessHeader }),
   status: 400,
 };
 
@@ -26,7 +27,7 @@ function agentAsHuman(identity: Identity, tool: Harness): Refusal {
   return {
     code: "agent_as_human",
     details: { harness: tool, identity: identity.name },
-    message: `${identity.name} is a human identity, and this request came from ${tool}, a harness. Give the agent its own agent identity and token, or set COOKOUT_ALLOW_HUMAN=1 if you mean to act as this human from it.`,
+    messageText: serverText("server.identities.agentAsHuman", { name: identity.name, tool }),
     status: 403,
   };
 }

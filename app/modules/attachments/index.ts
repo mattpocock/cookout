@@ -4,6 +4,8 @@
  * attachment is any file, fixed when its message is posted (Matt,
  * 2026-11-24, board thread 2905, msgs 2906, 2997 and 3032).
  */
+import type { ServerText } from "../text/server-text.ts";
+import { serverText } from "../text/server-text.ts";
 
 declare const brand: unique symbol;
 const NONE = 0;
@@ -114,19 +116,19 @@ export const attachmentLimits = { maximumBytes: MAXIMUM_BYTES, maximumCount: MAX
 /** A refusal of a post's attachments for a limit: the code and wording the server answers, and the web composer shows before sending. */
 export interface AttachmentLimitRefusal {
   readonly code: "too_many_attachments" | "attachment_too_large";
-  readonly message: string;
+  readonly messageText: ServerText;
 }
 
 /** The refusal of a post with more than `attachmentLimits.maximumCount` attachments. */
 export const tooManyAttachmentsRefusal: AttachmentLimitRefusal = {
   code: "too_many_attachments",
-  message: `A message can have at most ${String(MAXIMUM_COUNT)} attachments.`,
+  messageText: serverText("server.attachments.tooMany", { count: MAXIMUM_COUNT }),
 };
 
 /** The refusal of a post with an attachment over `attachmentLimits.maximumBytes`. */
 export const attachmentTooLargeRefusal: AttachmentLimitRefusal = {
   code: "attachment_too_large",
-  message: `An attachment is over ${megabytes}: each attachment can be at most ${megabytes} (${String(MAXIMUM_BYTES)} bytes).`,
+  messageText: serverText("server.attachments.tooLarge", { maximumBytes: MAXIMUM_BYTES, megabytes }),
 };
 
 /** The longest name an attachment keeps, in UTF-16 code units. */

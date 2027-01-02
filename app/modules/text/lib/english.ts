@@ -5,6 +5,8 @@ import { loginText } from "./english/login.ts";
 import { messagesText } from "./english/messages.ts";
 import { pageText } from "./english/page.ts";
 import { peopleText } from "./english/people.ts";
+import { serverAccessText } from "./english/server-access.ts";
+import { serverBoardText } from "./english/server-board.ts";
 
 export const english = {
   ...channelsText,
@@ -14,6 +16,8 @@ export const english = {
   ...messagesText,
   ...pageText,
   ...peopleText,
+  ...serverAccessText,
+  ...serverBoardText,
 } as const;
 
 export type TextKey = keyof typeof english;

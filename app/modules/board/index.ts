@@ -1,28 +1,25 @@
 /**
  * The `board` store: what the web knows of the board, loaded through the SDK.
  *
- * `createBoardStore` makes the one board store, the normalized cache the web's stores move into one slice at a time
+ * `createBoardStore` makes the one board store, the web's normalized cache, one slice for each kind of state
  * (ADR 0078, https://github.com/mattpocock/cookout-decisions/issues/41). It is an external store:
  * `subscribe` and `snapshot` (`BoardState`, a new object whenever a slice's part changes, the same one until then),
- * read through selectors such as `presences`, each returning the same object until what it reads changes. Nothing is
- * read up front: `subscribeShowing(slice)` subscribes a view that shows that slice, and the slice is read when its first
- * such reader arrives. The store is `live`'s one follower, which it becomes when a view first shows something: each
- * event on `live` is applied to every slice, in one place; an event heard while a slice is
- * being read is applied again on what the read brings, so the event wins, and an event heard twice changes nothing.
- * When the link comes back, each slice someone is showing is read again, and one nobody is showing
- * is read again when it is next shown, and the triggers called while the link was down are forgotten, as a fresh load
- * would have none. Inbox items, and the unacked reaction items, the server replays
+ * read through selectors such as `presences`, each the same object until what it reads changes. Nothing is
+ * read up front: `subscribeShowing(slice)` subscribes a view that shows that slice, which is read for its first reader. The store is `live`'s one follower, which it becomes when a view first shows something: each
+ * event on `live` is applied to every slice, in one place; an event heard during a slice's
+ * read is applied again on what it brings, so the event wins, and an event heard twice changes nothing.
+ * When the link comes back, each slice is read again, at once or when next shown, and the triggers called while the
+ * link was down are forgotten, as a fresh load would have none. Inbox items, and the unacked reaction items, the server replays
  * after `Last-Event-ID` (ADR 0071, https://github.com/mattpocock/cookout-decisions/issues/39) apply by message ID, so
  * one already held changes nothing. Everything else the server keeps no events for, so each slice reads its snapshot
- * again and compares (ADR 0068); the catch-up is one function (`catchUpOf`), the one place that becomes replaying events
- * if the server one day replays every kind. Its slices: `presence`, every identity's
+ * again and compares (ADR 0068), all in one function (`catchUpOf`).
+ * Its slices: `presence`, every identity's
  * presence, read with `GET /v1/presence`, changed by `presence` events and left by `identity-deleted`;
  * `roles` (`roleList`), read with `GET /v1/roles`, kept by its events and `roleCalls`;
  * `reactions`, read through
  * `reactionsOf(state, message)`: a message arrives with its reactions, the slice holds each `reaction` event's
  * reactions by message ID, and on a link back it reads again the thread of each message it holds and corrects it.
- * `toggle` leaves the reader's reaction on a message, or removes it if the reader has already left it (toggling is
- * the web's, Matt, 2026-11-23, mattpocock/cookout#199), one at a time in the order asked, keeping the server's
+ * `toggle` leaves the reader's reaction on a message, or removes one already left (toggling is the web's, Matt, 2026-11-23, mattpocock/cookout#199), one at a time in the order asked, keeping the server's
  * answer, or its refusal (`reactionRefusal`), until the next toggle;
  * `identities`, every identity, deactivated ones too, sorted by name (`identityList`), read with
  * `GET /v1/identities`, changed by `identity` events and left by `identity-deleted`, whose names
@@ -195,7 +192,19 @@ export type { SchemaProblem } from "../sdk/index.ts";
 export type { PostState } from "./lib/failure.ts";
 export type { Outgoing } from "./lib/outgoing.ts";
 export type { SubscriptionsState } from "./lib/subscriptions-slice.ts";
-export * from "./lib/role-editing.ts";
+export {
+  type MemberBoxSnapshot,
+  type RoleDialog,
+  type RoleDialogs,
+  type RoleEditing,
+  type RoleMemberBox,
+  type RoleSending,
+  type SectionDialog,
+  type SectionEditing,
+  type SectionEditingSnapshot,
+  createRoleEditing,
+  createSectionEditing,
+} from "./lib/role-editing.ts";
 export {
   type BoardStore,
   type IdentityCalls,

@@ -1,5 +1,6 @@
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 import { withLocalTimes } from "./local-time.ts";
+import { withoutServerText } from "./without-server-text.ts";
 
 interface Column<Row> {
   readonly header: string;
@@ -95,7 +96,8 @@ function nested(value: unknown): string {
 }
 
 function pairs(value: object): string {
-  return Str.slice(ONE, -ONE)(nested(withLocalTimes(value)));
+  const kept = withLocalTimes(withoutServerText(value));
+  return Str.slice(ONE, -ONE)(nested(kept));
 }
 
 export { timeText } from "./local-time.ts";

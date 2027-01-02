@@ -8,6 +8,7 @@ import {
 import type { ChannelName, Section, SectionId } from "../../../channels/index.ts";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import { channelSectionPath, isChannelName, isSectionId, sectionPath, sectionsPath } from "../../../channels/index.ts";
+import { echoed, serverText } from "../../../http/index.ts";
 import { Caller } from "../../../identities/server.ts";
 import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
@@ -15,7 +16,6 @@ import type { Scope } from "effect";
 import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
 import { channelNotFound } from "../../../channels/server.ts";
-import { echoed } from "../../../http/index.ts";
 
 const CREATED = 201;
 const FORBIDDEN = 403;
@@ -48,12 +48,16 @@ interface SectionsService {
 
 const humanOnly: Refusal = {
   code: "human_only",
-  message: "Only a human identity has Sections in its sidebar.",
+  messageText: serverText("server.sections.humanOnly"),
   status: FORBIDDEN,
 };
 
 function missingSection(asked: string): Refusal {
-  return { code: "section_not_found", message: `You have no Section with the ID ${echoed(asked)}.`, status: NOT_FOUND };
+  return {
+    code: "section_not_found",
+    messageText: serverText("server.sections.missingSection", { asked: echoed(asked) }),
+    status: NOT_FOUND,
+  };
 }
 
 function sectionsHolding(channel: ChannelName): (sections: readonly Section[]) => readonly Section[] {

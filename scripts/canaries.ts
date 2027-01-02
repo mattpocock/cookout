@@ -31,6 +31,7 @@ const otherPluginRules: ReadonlySet<string> = new Set([
   "cli-time-owner",
   "exact-locators",
   "keymap-owner",
+  "no-bare-server-text",
   "no-bare-text",
   "no-internal-tag",
   "own-clock",
@@ -73,6 +74,7 @@ const nativeRules: readonly (readonly [string, string])[] = [
   ["web-rules(cli-json-owner)", "cli-json-owner"],
   ["web-rules(cli-output-owner)", "cli-output-owner"],
   ["web-rules(cli-time-owner)", "cli-time-owner"],
+  ["web-rules(no-bare-server-text)", "no-bare-server-text"],
   ["web-rules(no-bare-text)", "no-bare-text"],
   ["export-rules(no-internal-tag)", "no-internal-tag"],
 ];
