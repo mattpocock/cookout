@@ -3,6 +3,8 @@ import type { Nudge } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
 import { firstLineOf } from "./first-line.ts";
 import { hrefOf } from "../../paths/index.ts";
+import { nudgeTexts } from "../../inbox/index.ts";
+import { serverTextOf } from "../../text/index.ts";
 import { useAuthor } from "./use-author.ts";
 import { useTimeAgo } from "./use-time-ago.ts";
 
@@ -50,7 +52,7 @@ export function NudgeRow(props: NudgeRowProps): ReactNode {
       note={note}
       presence={presence}
       time={time}
-      why={nudge.text}
+      why={serverTextOf(nudgeTexts[nudge.kind])}
     >
       <FeedText unread={props.unread}>{firstLineOf(parent.text)}</FeedText>
       {props.children}

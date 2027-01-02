@@ -14,6 +14,7 @@ import { isoTimeOf } from "../../../time/server.ts";
 import { joinCodesOn } from "./join-codes.ts";
 import { joinRequestsOn } from "./join-requests.ts";
 import { joiner } from "./join.ts";
+import { serverText } from "../../../http/index.ts";
 
 type Fails<Value> = Effect.Effect<Value, Refusal | StorageUnavailable>;
 
@@ -47,12 +48,12 @@ const UNAUTHORIZED = 401;
 const endedRefusals: Readonly<Record<"expired" | "revoked", Refusal>> = {
   expired: {
     code: agentSessionExpired,
-    message: "This session's agent session token expired. Join again.",
+    messageText: serverText("server.agentSessions.sessionExpired"),
     status: UNAUTHORIZED,
   },
   revoked: {
     code: agentSessionRevoked,
-    message: "This session's agent session token was revoked. Join again.",
+    messageText: serverText("server.agentSessions.sessionRevoked"),
     status: UNAUTHORIZED,
   },
 };

@@ -7,13 +7,14 @@ import type { Refusal } from "../../../http/index.ts";
 import type { Route } from "../../../http/server.ts";
 import { isLiveConnectionId } from "../../../presence/index.ts";
 import { liveConnectionPath } from "../../index.ts";
+import { serverText } from "../../../http/index.ts";
 
 const NOT_FOUND = 404;
 
 function noLiveConnection(connection: string): Refusal {
   return {
     code: "not_found",
-    message: `You hold no live connection ${connection}, so there is nothing to close cleanly.`,
+    messageText: serverText("server.events.noLiveConnection", { connection }),
     status: NOT_FOUND,
   };
 }

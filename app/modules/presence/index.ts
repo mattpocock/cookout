@@ -9,6 +9,7 @@ import type { TriggerFailure, TriggerResult } from "../triggers/index.ts";
 import type { IdentityName } from "../identities/index.ts";
 import type { IsoTime } from "../time/index.ts";
 import type { PublicId } from "../logins/index.ts";
+import type { ServerText } from "../text/server-text.ts";
 import { triggerErrorCodes } from "../triggers/index.ts";
 
 declare const brand: unique symbol;
@@ -200,6 +201,8 @@ export type LoginAlertEvent =
       readonly session: PublicId;
       readonly sessionKind: "web" | "cli";
       readonly where: string;
+      /** `where` as a key and values, for a browser the board named. */
+      readonly whereText?: ServerText;
       readonly clientIp?: string;
       readonly via?: "login link";
       readonly ended: boolean;

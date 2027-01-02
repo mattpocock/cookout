@@ -1,8 +1,8 @@
-import { Array as Arr, Effect, Predicate } from "effect";
+import { Effect, Predicate } from "effect";
+import { echoed, serverText } from "../../../http/index.ts";
 import { isMessageId, reactionNames } from "../../index.ts";
 import type { MessageId } from "../../index.ts";
 import type { Refusal } from "../../../http/index.ts";
-import { echoed } from "../../../http/index.ts";
 
 interface MisplacedReply {
   readonly channel: string;
@@ -20,7 +20,11 @@ const NOT_FOUND = 404;
 const CONFLICT = 409;
 
 function messageNotFound(asked: string): Refusal {
-  return { code: "message_not_found", message: `There is no message ${echoed(asked)}.`, status: NOT_FOUND };
+  return {
+    code: "message_not_found",
+    messageText: serverText("server.messages.messageNotFound", { asked: echoed(asked) }),
+    status: NOT_FOUND,
+  };
 }
 
 function threadIdOf(asked: string): Effect.Effect<MessageId, Refusal> {
@@ -34,15 +38,17 @@ function threadIdOf(asked: string): Effect.Effect<MessageId, Refusal> {
 function replyInOtherChannel({ channel, replyTo }: MisplacedReply): Refusal {
   return {
     code: "reply_in_other_channel",
-    message: `Message ${String(replyTo)} is not in ${channel}. Reply in the message's own channel.`,
+    messageText: serverText("server.messages.replyInOtherChannel", { channel, replyTo: String(replyTo) }),
     status: BAD_REQUEST,
   };
 }
 
+const [one = "", other = ""] = reactionNames;
+
 function reactionNotFound(asked: string): Refusal {
   return {
     code: "reaction_not_found",
-    message: `There is no reaction ${echoed(asked)}. Use ${Arr.join(reactionNames, " or ")}.`,
+    messageText: serverText("server.messages.reactionNotFound", { asked: echoed(asked), one, other }),
     status: NOT_FOUND,
   };
 }
@@ -51,46 +57,52 @@ function threadDeleted({ replyTo, seen }: ReplyReading): Refusal {
   if (Predicate.isNotUndefined(replyTo) && Predicate.isNotUndefined(seen) && seen > replyTo) {
     return {
       code: "thread_deleted",
-      message: "The thread was deleted since you read it. Nothing was posted.",
+      messageText: serverText("server.messages.threadDeletedSinceRead"),
       status: CONFLICT,
     };
   }
-  return { code: "thread_deleted", message: "The thread was deleted.", status: CONFLICT };
+  return { code: "thread_deleted", messageText: serverText("server.messages.threadDeleted"), status: CONFLICT };
 }
 
 const replyOutsideWebhookCommandThread: Refusal = {
   code: "outside_command_thread",
-  message: "A command token can only reply in its call's thread, in that thread's channel.",
+  messageText: serverText("server.messages.replyOutsideWebhookCommandThread"),
   status: FORBIDDEN,
 };
 
 const closeWithoutReplyTo: Refusal = {
   code: "invalid_request",
-  message: "Only a reply can close its thread: send close with replyTo.",
+  messageText: serverText("server.messages.closeWithoutReplyTo"),
   status: BAD_REQUEST,
 };
 
 const titleOnReply: Refusal = {
   code: "invalid_request",
-  message: "Only a top-level message can have a title: send title without replyTo.",
+  messageText: serverText("server.messages.titleOnReply"),
   status: BAD_REQUEST,
 };
 
 const seenWithoutReplyTo: Refusal = {
   code: "invalid_request",
-  message: "seen says how far you have read a thread: send it with replyTo.",
+  messageText: serverText("server.messages.seenWithoutReplyTo"),
   status: BAD_REQUEST,
+};
+
+const runMoved: Refusal = {
+  code: "scheduled_message_not_found",
+  messageText: serverText("server.messages.runMoved"),
+  status: 409,
 };
 
 const notOwnMessage: Refusal = {
   code: "not_owner",
-  message: "Only a message's author or an admin can delete it, and an agent only its own.",
+  messageText: serverText("server.messages.notOwnMessage"),
   status: FORBIDDEN,
 };
 
 const closeWithWebhookCommandToken: Refusal = {
   code: "outside_command_thread",
-  message: "A command token can only reply in its call's thread, not close it.",
+  messageText: serverText("server.messages.closeWithWebhookCommandToken"),
   status: FORBIDDEN,
 };
 
@@ -103,6 +115,7 @@ export {
   reactionNotFound,
   replyInOtherChannel,
   replyOutsideWebhookCommandThread,
+  runMoved,
   seenWithoutReplyTo,
   threadDeleted,
   threadIdOf,

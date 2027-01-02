@@ -2,6 +2,7 @@ import { Array as Arr, Effect, Predicate, Result } from "effect";
 import type { CallCommandResponse, JsonSchema, WebhookCommand, WebhookCommandName } from "../../index.ts";
 import type { DataCheck, DataError } from "./data-schema.ts";
 import type { StorageUnavailable, StoredWebhookCommand } from "../../../storage/server.ts";
+import { echoed, serverText } from "../../../http/index.ts";
 import type { CallCommandRequestSchema } from "./wire.ts";
 import { Deliveries } from "./delivery.ts";
 import type { Identity } from "../../../identities/index.ts";
@@ -9,7 +10,6 @@ import { Messages } from "../../../messages/server.ts";
 import type { Refusal } from "../../../http/index.ts";
 import { Storage } from "../../../storage/server.ts";
 import { compileDataSchema } from "./data-schema.ts";
-import { echoed } from "../../../http/index.ts";
 import { isWebhookCommandName } from "../../index.ts";
 import { sentHarness } from "../../../identities/server.ts";
 
@@ -28,14 +28,18 @@ const INTERNAL_ERROR = 500;
 const MESSAGE = 1;
 
 function webhookCommandNotFound(name: string): Refusal {
-  return { code: "command_not_found", message: `There is no command ${echoed(name)}.`, status: NOT_FOUND };
+  return {
+    code: "command_not_found",
+    messageText: serverText("server.webhookCommands.webhookCommandNotFound", { name: echoed(name) }),
+    status: NOT_FOUND,
+  };
 }
 
 function dataRefused(name: WebhookCommandName, errors: readonly DataError[]): Refusal {
   return {
     code: "invalid_request",
-    details: Arr.map(errors, ({ message, path }) => ({ message, path: ["data", ...path] })),
-    message: `The data doesn't follow the schema of the command ${name}.`,
+    details: Arr.map(errors, ({ path, ...error }) => ({ ...error, path: ["data", ...path] })),
+    messageText: serverText("server.webhookCommands.dataRefused", { name }),
     status: BAD_REQUEST,
   };
 }
@@ -44,7 +48,7 @@ function schemaRefused(message: string): Refusal {
   return {
     code: "invalid_request",
     details: [{ message, path: ["schema"] }],
-    message: "The schema is not a JSON Schema the server can check data with.",
+    messageText: serverText("server.webhookCommands.schemaRefused"),
     status: BAD_REQUEST,
   };
 }
@@ -61,7 +65,7 @@ function storedCheck({ name, schema }: WebhookCommand): Effect.Effect<DataCheck,
     onFailure: (message) =>
       Effect.fail({
         code: "internal_error",
-        message: `The stored schema of the command ${name} doesn't compile: ${message}`,
+        messageText: serverText("server.webhookCommands.storedCheck", { name, problem: message }),
         status: INTERNAL_ERROR,
       }),
     onSuccess: Effect.succeed,

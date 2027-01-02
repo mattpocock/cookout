@@ -8,6 +8,7 @@ import type { On } from "./join.ts";
 import type { Refusal } from "../../../http/index.ts";
 import { isoTimeOf } from "../../../time/server.ts";
 import { joinCodeLifetimeMinutes } from "../../join-codes.ts";
+import { serverText } from "../../../http/index.ts";
 import { termsAsked } from "./join-request-terms.ts";
 import { token } from "../../../identities/index.ts";
 
@@ -31,27 +32,25 @@ const CONFLICT = 409;
 
 const joinCodeNotFound: Refusal = {
   code: "join_code_not_found",
-  message:
-    "This join code was used, expired, or never issued: each one joins once, within " +
-    `${joinCodeLifetimeMinutes} minutes of being made. Ask the agent's owner for a new one.`,
+  messageText: serverText("server.agentSessions.joinCodeNotFound", { minutes: joinCodeLifetimeMinutes }),
   status: NOT_FOUND,
 };
 
 function displayNameRequired(name: IdentityName): Refusal {
   return {
     code: "display_name_required",
-    message: `${name} would be a new agent, and a new agent needs a display name: send displayName.`,
+    messageText: serverText("server.agentSessions.joinCodeDisplayName", { name }),
     status: BAD_REQUEST,
   };
 }
 
 function createRefusal(result: "name_taken" | "name_not_owned" | "owner_not_human", name: IdentityName): Refusal {
   if (result === "name_taken") {
-    return { code: "identity_exists", message: `The name ${name} is taken.`, status: CONFLICT };
+    return { code: "identity_exists", messageText: serverText("server.identities.taken", { name }), status: CONFLICT };
   }
   return {
     code: "name_not_owned",
-    message: `${name} is namespaced: only an agent owned by the human named before its '/' can have it.`,
+    messageText: serverText("server.identities.namespaced", { name }),
     status: BAD_REQUEST,
   };
 }

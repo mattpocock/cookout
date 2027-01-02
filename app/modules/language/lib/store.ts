@@ -5,7 +5,7 @@ import type { Language } from "../../text/index.ts";
 import type { Refusal } from "../../sdk/index.ts";
 import { firstMatching } from "./match.ts";
 import { isLanguageTag } from "../index.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 import { storageKeys } from "../../browser-storage/index.ts";
 
 interface LanguageState {

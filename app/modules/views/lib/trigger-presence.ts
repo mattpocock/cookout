@@ -1,12 +1,12 @@
 import type { Presence, TriggerResult } from "../../sdk/index.ts";
-import { textOf } from "../../text/index.ts";
+import { sentTextOf, textOf } from "../../text/index.ts";
 import { timeAgo } from "../../format/index.ts";
 
-function outcomeOf({ error, status }: TriggerResult): string {
+function outcomeOf({ error, errorText: text, status }: TriggerResult): string {
   if (typeof status === "number") {
     return textOf("presence.http", { status });
   }
-  return error ?? textOf("presence.unreachable");
+  return sentTextOf({ english: error ?? textOf("presence.unreachable"), text });
 }
 
 function unreachableText(result: TriggerResult): string {

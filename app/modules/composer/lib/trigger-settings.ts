@@ -2,7 +2,7 @@ import type { BoardStore, IdentityCalls } from "../../board/index.ts";
 import type { IdentityName, Refusal, Trigger, TriggerHeader } from "../../sdk/index.ts";
 import { calledTrigger } from "../../board/index.ts";
 import { listenersOf } from "./listeners.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type Loaded = { readonly status: "loading" } | { readonly status: "loaded"; readonly trigger: Trigger | null };
 

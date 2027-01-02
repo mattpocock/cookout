@@ -2,7 +2,7 @@ import type { IdentityName, Refusal } from "../../sdk/index.ts";
 import type { IdentityActions } from "./identity-actions.ts";
 import type { IdentityList } from "./identity-list.ts";
 import { listenersOf } from "./listeners.ts";
-import { refusalOf } from "../../sdk/index.ts";
+import { refusalOf } from "../../text/refusals.ts";
 
 type AddState = { readonly status: "idle" | "adding" } | (Refusal & { readonly status: "failed" });
 

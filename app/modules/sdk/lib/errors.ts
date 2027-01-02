@@ -1,4 +1,5 @@
 import type { ClientErrorCode, ErrorCode, SchemaProblem } from "../../http/index.ts";
+import type { ServerText } from "../../text/server-text.ts";
 import { isSchemaProblems } from "./generated/validators.js";
 
 declare const brand: unique symbol;
@@ -11,6 +12,7 @@ interface CookoutErrorOptions {
   readonly code: CookoutErrorCode;
   readonly details?: unknown;
   readonly message: string;
+  readonly messageText?: ServerText;
   readonly status: number;
 }
 
@@ -32,6 +34,7 @@ class CookoutError extends Error {
   public readonly status: number;
   public readonly code: CookoutErrorCode;
   public readonly details: unknown;
+  public readonly messageText?: ServerText;
   public readonly schemaProblems: readonly SchemaProblem[];
 
   public constructor(options: CookoutErrorOptions) {
@@ -39,6 +42,9 @@ class CookoutError extends Error {
     this.status = options.status;
     this.code = options.code;
     this.details = options.details;
+    if (typeof options.messageText === "object") {
+      this.messageText = options.messageText;
+    }
     this.schemaProblems = schemaProblemsIn(options);
   }
 }

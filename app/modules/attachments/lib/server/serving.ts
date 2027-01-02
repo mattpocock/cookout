@@ -3,6 +3,8 @@ import { Predicate, String as Str, pipe } from "effect";
 import type { Attachment } from "../../index.ts";
 import type { ByteRange } from "../../../storage/server.ts";
 import { byteLength } from "./byte-range.ts";
+import { errorResponseOf } from "../../../http/server.ts";
+import { serverText } from "../../../http/index.ts";
 
 const OK = 200;
 const PARTIAL_CONTENT = 206;
@@ -17,7 +19,7 @@ const serving = {
 function rangeNotSatisfiable(size: number): Refusal {
   return {
     code: "range_not_satisfiable",
-    message: `The attachment has no bytes in that range: it holds ${String(size)}.`,
+    messageText: serverText("server.attachments.rangeNotSatisfiable", { size }),
     status: RANGE_NOT_SATISFIABLE,
   };
 }
@@ -91,9 +93,9 @@ function servedAs({ attachment, range }: Serving): ServedAs {
 }
 
 function unsatisfiable(size: number): Unsatisfiable {
-  const { status, ...error } = rangeNotSatisfiable(size);
+  const refused = rangeNotSatisfiable(size);
   const headers = { ...serving, "accept-ranges": "bytes", "content-range": `bytes */${String(size)}` };
-  return { body: { error }, headers, status };
+  return { body: errorResponseOf(refused), headers, status: refused.status };
 }
 
 export { servedAs, serving, unsatisfiable };

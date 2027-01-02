@@ -5,6 +5,8 @@ import { loginText } from "./chinese/login.ts";
 import { messagesText } from "./chinese/messages.ts";
 import { pageText } from "./chinese/page.ts";
 import { peopleText } from "./chinese/people.ts";
+import { serverAccessText } from "./chinese/server-access.ts";
+import { serverBoardText } from "./chinese/server-board.ts";
 
 export const chinese = {
   ...channelsText,
@@ -14,4 +16,6 @@ export const chinese = {
   ...messagesText,
   ...pageText,
   ...peopleText,
+  ...serverAccessText,
+  ...serverBoardText,
 } as const;
