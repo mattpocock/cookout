@@ -100,6 +100,8 @@ it.effect("cookout watch prints a line for a deactivation offer as it is raised"
 it.effect("cookout watch says it is watching only once it has read its start-up unread count", () =>
   Effect.gen(function* watchCountsBeforeSaying() {
     const { cookout, env } = yield* adaOwnsAQuietAgent;
+    yield* answer(() => cookout.client.createChannel({ name: "grill" }));
+    yield* answer(() => cookout.client.createMessage({ channel: "grill", text: "morning" }));
     const link = yield* cuttableLink(cookout.url);
     yield* link.delayNext(inboxPath, SLOW_START_UP_COUNT_MILLIS);
     const { stdoutLines } = yield* watchCookout({
