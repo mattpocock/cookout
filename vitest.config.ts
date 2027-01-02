@@ -113,5 +113,6 @@ export default defineConfig({
         },
       },
     ],
+    setupFiles: ["./scripts/equality-test-setup.ts"],
   },
 });
