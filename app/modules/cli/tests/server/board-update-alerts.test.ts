@@ -26,6 +26,7 @@ interface InstalledBoard {
 const NEWER = "99.0.0";
 const FAILED = { failed: "rolled back", version: NEWER } as const;
 const EXECUTABLE = 0o755;
+const NOT_EXECUTABLE = 0o644;
 const RECORDS: SystemdRunStub = {
   mode: EXECUTABLE,
   script: String.raw`#!/bin/sh
@@ -148,26 +149,39 @@ it.effect(
     }).pipe(Effect.scoped, Effect.provide([NodeServices.layer, secretsLive, webhookFake])),
 );
 
-it.effect("an Update press whose updater can't be started is refused, and the board keeps running", () =>
-  Effect.gen(function* updaterFails() {
-    const registry = yield* WebhookFake;
-    yield* registry.answerWith({ latest: NEWER });
-    const systemdRun = yield* stubSystemdRun({
-      mode: EXECUTABLE,
-      script: "#!/bin/sh\necho 'Failed to start' >&2\nexit 1\n",
-    });
-    const path = `${systemdRun.bin}:/usr/bin:/bin`;
-    const { database, env } = yield* installedBoard({ NPM_CONFIG_REGISTRY: registry.url, PATH: path });
-    const server = yield* startServe({ database, env });
-    const admin = testClient({ env: {}, token: server.adminSession, url: server.url });
-    const refused = yield* refusal(() => admin.updateBoard());
-    const health = yield* answer(admin.health);
+const UPDATER_FAILURES = [
+  {
+    key: "server.releases.updaterExited",
+    said: "The update didn't start: systemd-run exited 1: Failed to start.",
+    stub: { mode: EXECUTABLE, script: "#!/bin/sh\necho 'Failed to start' >&2\nexit 1\n" },
+    why: "fails",
+  },
+  {
+    key: "server.releases.updaterNotRun",
+    said: "The update didn't start: ",
+    stub: { mode: NOT_EXECUTABLE, script: "" },
+    why: "can't be run",
+  },
+] as const;
 
-    expect({ refused, status: health.status }).toMatchObject({
-      refused: { code: "update_not_started", status: 503 },
-      status: "ok",
-    });
-  }).pipe(Effect.scoped, Effect.provide([NodeServices.layer, secretsLive, webhookFake])),
+it.effect.each(UPDATER_FAILURES)(
+  "an Update press whose updater $why is refused saying why, and the board keeps running",
+  ({ key, said, stub }) =>
+    Effect.gen(function* updaterFails() {
+      const registry = yield* Effect.tap(WebhookFake, (fake) => fake.answerWith({ latest: NEWER }));
+      const systemdRun = yield* stubSystemdRun(stub);
+      const { database, env } = yield* installedBoard({ NPM_CONFIG_REGISTRY: registry.url, PATH: systemdRun.bin });
+      const server = yield* startServe({ database, env });
+      const admin = testClient({ env: {}, token: server.adminSession, url: server.url });
+      const refused = yield* refusal(() => admin.updateBoard());
+      const health = yield* answer(admin.health);
+
+      expect({ refused, status: health.status }).toMatchObject({
+        refused: { code: "update_not_started", messageText: { key }, status: 503 },
+        status: "ok",
+      });
+      expect(refused.message).toContain(said);
+    }).pipe(Effect.scoped, Effect.provide([NodeServices.layer, secretsLive, webhookFake])),
 );
 
 it.effect("on macOS, an Update press starts cookout board update detached from the board's process", () =>

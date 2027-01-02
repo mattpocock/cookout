@@ -171,6 +171,7 @@ export const loginText = {
     "cookout {version} didn't come up, so the board went back to {running} and its data from before the update",
   "updateAlertButtons.update": "Update",
   "updateAlertButtons.whatsNew": "What's new",
+  "updateAlertRow.couldntUpdate": "Couldn't update the board ({code}): {message}",
   "updateAlertRow.update": "Update with {command}",
   "webLoginExpired.again": "Start again",
   "webLoginExpired.back": "Back",

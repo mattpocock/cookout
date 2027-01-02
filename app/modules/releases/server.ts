@@ -17,9 +17,15 @@ export { updateCheckLayer } from "./lib/server/update-check.ts";
 /**
  * Updating a board in place (mattpocock/cookout#1264): `boardUpdateRoutes` serves `POST /v1/board/update`, which
  * starts the updater through `BoardUpdates`. `BoardUpdates.start` starts the updater on a version, outside the board's
- * service, failing with why it didn't; `takeFailure` hands the board, once, the `FailedUpdate` the last updater left,
+ * service, failing with why it didn't as a key and values (`updaterExited`, `updaterNotRun`); `takeFailure` hands the board, once, the `FailedUpdate` the last updater left,
  * the version it tried and how it failed. `BoardUpdates` starts the updater and hands the board the failure the last update left; its default, for a board not installed
  * with `cookout board install`, starts nothing.
  */
-export { BoardUpdates, type FailedUpdate } from "./lib/server/board-updates.ts";
+export {
+  BoardUpdates,
+  type FailedUpdate,
+  type StartUpdate,
+  updaterExited,
+  updaterNotRun,
+} from "./lib/server/board-updates.ts";
 export { boardUpdateRoutes } from "./lib/server/update-route.ts";

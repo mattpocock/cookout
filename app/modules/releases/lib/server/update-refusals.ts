@@ -11,12 +11,8 @@ import { serverText } from "../../../http/index.ts";
 const CONFLICT = 409;
 const UNAVAILABLE = 503;
 
-function refusedStart(messageText: ServerText): Refusal {
+function notStarted(messageText: ServerText): Refusal {
   return { code: "update_not_started", messageText, status: UNAVAILABLE };
-}
-
-function notStarted(reason: string): Refusal {
-  return refusedStart(serverText("server.releases.notStarted", { reason }));
 }
 
 const installedOrRefuse: Effect.Effect<void, Refusal> = Effect.flatMap(Effect.orDie(boardInstalled), (installed) => {
@@ -35,7 +31,7 @@ const newerOrRefuse: Effect.Effect<BoardUpdateResponse, Refusal, ReleaseRegistry
     const registry = yield* ReleaseRegistry;
     const track = yield* Effect.orDie(releaseTrack);
     const running = yield* RunningVersion;
-    const version = yield* Effect.mapError(registry.trackVersion(track), refusedStart);
+    const version = yield* Effect.mapError(registry.trackVersion(track), notStarted);
     if (!isNewerVersion({ candidate: version, current: running })) {
       return yield* Effect.fail<Refusal>({
         code: "up_to_date",

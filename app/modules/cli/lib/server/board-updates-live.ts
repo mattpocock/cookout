@@ -1,9 +1,10 @@
 import { Array as Arr, Config, Effect, FileSystem, Function as Fn, Layer, Option, Path } from "effect";
-import { BoardUpdates } from "../../../releases/server.ts";
+import { BoardUpdates, updaterExited, updaterNotRun } from "../../../releases/server.ts";
 import { ChildProcessSpawner } from "effect/process";
 import { RunnerHost as Host } from "./host.ts";
 import { HttpServer } from "effect/http";
 import type { RunnerHost } from "./host.ts";
+import type { StartUpdate } from "../../../releases/server.ts";
 import { boardInstalled } from "../../../config/server.ts";
 import { dataFolder } from "./board-service.ts";
 import { finished } from "./service-steps.ts";
@@ -71,16 +72,18 @@ function servedPort(given: number): Effect.Effect<number> {
   );
 }
 
-function startedOn(listening: Listening, spawner: ChildProcessSpawner.ChildProcessSpawner["Service"]) {
-  return (version: string): Effect.Effect<void, string> =>
+function startedOn(listening: Listening, spawner: ChildProcessSpawner.ChildProcessSpawner["Service"]): StartUpdate {
+  return (version) =>
     Effect.gen(function* startUpdater() {
       const host = yield* Host;
       const port = yield* servedPort(listening.port);
       const argv = yield* launched(host, updaterArgv(host, { ...listening, port }, version));
-      const { exitCode, stderr } = yield* Effect.mapError(finished(argv), ({ message }) => message);
+      const { exitCode, stderr: output } = yield* Effect.mapError(finished(argv), ({ message }) =>
+        updaterNotRun(message),
+      );
       if (exitCode !== EXIT_SUCCESS) {
         const [program] = argv;
-        return yield* Effect.fail(`${program} exited ${String(exitCode)}: ${stderr}`);
+        return yield* Effect.fail(updaterExited({ exitCode, output, program }));
       }
       return yield* Effect.void;
     }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner));

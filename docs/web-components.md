@@ -53,10 +53,11 @@ Every string a person sees or hears lives in `app/modules/text`, under a typed k
 Text the server sends is never shown as it came. The server says it as a `ServerText`, a key and values, with the strings in `app/modules/text/lib/english/server-*.ts` ([text/server-text.ts](../app/modules/text/server-text.ts)), and sends their English beside them for the CLI and older clients:
 
 - `refusalOf(error)` and `schemaProblemsOf(error)` from [text/refusals.ts](../app/modules/text/refusals.ts), never the SDK's `refusalOf`, for why a call was refused.
+- `refusalOf` also covers what the browser threw, such as "Failed to fetch", and `schemaProblemsOf` a schema library's own message, such as "Expected string". Neither has a key, so in a language other than English they are a general sentence (`unkeyedTextOf`).
 - `sentTextOf({ english, text })` for a field with its key beside it, such as a session's `where` and `whereText`.
 - `serverTextOf(nudgeTexts[nudge.kind])` for a string the web app can make from typed values it already has.
 
-A server refusal has no English `message` to write, only `messageText: serverText("server.…", { … })`, and the no-bare-server-text lint rule ([lint/rules/no-bare-server-text.js](../lint/rules/no-bare-server-text.js)) fails English in any other field a person reads.
+A server refusal has no English `message` to write, only `messageText: serverText("server.…", { … })`, and the no-bare-server-text lint rule ([lint/rules/no-bare-server-text.js](../lint/rules/no-bare-server-text.js)) fails English in any other field a person reads. An error the SDK makes itself says why the same way, with `sdkText("sdk.…", { … })` ([text/sdk-text.ts](../app/modules/text/sdk-text.ts)), and the no-bare-error-text lint rule ([lint/rules/no-bare-error-text.js](../lint/rules/no-bare-error-text.js)) fails a web module that reads a thrown error's own message.
 
 Call them while drawing or handling an event, not at a module's top level, where the text would be fixed when the file loads. A table of labels there holds keys (`PlainTextKey`) instead.
 
