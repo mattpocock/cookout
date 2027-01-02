@@ -599,6 +599,7 @@
         "app/modules/storage/**",
         "app/modules/testing/**",
         "app/modules/text/refusals.ts",
+        "app/modules/webhook-commands/lib/server/failure-reply.ts",
         "app/modules/webhook-fake/**"
       ],
       "rules": {
