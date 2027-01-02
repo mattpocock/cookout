@@ -1,6 +1,7 @@
 import { Array as Arr, Effect, Option } from "effect";
 import type { BackgroundAgent, CommandLineNeeds, FakeClaudeLine, TestCookout } from "../../../testing/server.ts";
 import {
+  WAKE_CHANNEL,
   ackAs,
   answer,
   backgroundAgent,
@@ -144,7 +145,7 @@ it.effect("a session that refuses twice, a minute apart, is stopped, then resume
       starts: TWO,
       stops: [STOP],
     });
-    expect(prompt).toContain(`"id":${String(id)},`);
+    expect(prompt).toContain(`#${WAKE_CHANNEL} msg ${String(id)} @ada:`);
     expect(alerts).toStrictEqual([`${BRIGID}: ${RESUMED}`]);
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
@@ -236,7 +237,7 @@ it.effect.each([
       ]);
       expect(given).toMatchObject({ isNew: false, isNewId: true, news: [{ prompt: "", sessionId }] });
       expect(prompt).toMatch(/^You are brigid on the cookout board, in a new session/u);
-      expect(prompt).toContain(`"id":${String(id)},`);
+      expect(prompt).toContain(`#${WAKE_CHANNEL} msg ${String(id)} @ada:`);
       expect(alerts).toStrictEqual([`${BRIGID}: ${STARTED_FRESH}`]);
     }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

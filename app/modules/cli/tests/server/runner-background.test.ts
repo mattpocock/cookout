@@ -1,6 +1,7 @@
 import { Array as Arr, Effect, Option, Schema, String as Str } from "effect";
 import type { BackgroundAgent, FakeClaude, FakeClaudeLine } from "../../../testing/server.ts";
 import {
+  WAKE_CHANNEL,
   ackAs,
   backgroundAgent,
   commandLineServices,
@@ -53,7 +54,7 @@ it.effect(
 
       expect(exits).toMatchObject([{ exitCode: SUCCESS, messages: [id] }]);
       expect(Arr.map(lines, ({ event }) => event)).toStrictEqual(["start", "turn", "job-finished"]);
-      expect(promptsIn(lines)).toStrictEqual([expect.stringContaining(`"id":${String(id)},`)]);
+      expect(promptsIn(lines)).toStrictEqual([expect.stringContaining(`#${WAKE_CHANNEL} msg ${String(id)} @ada:`)]);
       expect(pidsIn(lines).size).toBe(ONE);
     }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
