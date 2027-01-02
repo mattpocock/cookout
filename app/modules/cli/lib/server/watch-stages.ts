@@ -43,10 +43,10 @@ function unreadUpTo(opened: ClientWithAgentSessionState, latest: MessageId | nul
   }
   return Effect.map(
     whileUnavailable(callClient((client) => client.inbox())(opened)),
-    ({ agentJoinRequests, deactivatedQuietAgents, deactivationOffers, items, nudges }) => {
+    ({ agentJoinRequests, deactivatedQuietAgents, deactivationOffers, items }) => {
       const unread = Arr.filter(items, ({ message }) => message.id <= latest);
       const mentioned = Arr.some(unread, ({ reasons }) => reasons.includes("mention"));
-      const asking = [...nudges, ...deactivationOffers, ...deactivatedQuietAgents, ...agentJoinRequests];
+      const asking = [...deactivationOffers, ...deactivatedQuietAgents, ...agentJoinRequests];
       return { count: unread.length + asking.length, mentioned: mentioned || Arr.isReadonlyArrayNonEmpty(asking) };
     },
   );

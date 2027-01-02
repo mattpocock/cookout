@@ -2,7 +2,7 @@ import { Option, Schema } from "effect";
 import { agentInboxText } from "../../app/modules/cli/server.ts";
 import { inboxResponseSchemas } from "../../app/modules/inbox/server.ts";
 
-const BASELINE_TOKENS = 197.75;
+const BASELINE_TOKENS = 145.5;
 const BYTES_PER_TOKEN = 4;
 
 const TIME = "2027-01-02T09:30:00.000Z";
@@ -55,21 +55,8 @@ const reply = {
   text: "@larch two things:\n\n- keep `cookout inbox` as it is\n- put the before & after numbers in the PR",
 };
 
-const quietThread = { ...mention, id: 16_700, mentions: [], text: "Shall we rename the deploy job?" };
-
-const larch = { admin: false, createdAt: TIME, displayName: "Larch", kind: "agent", name: "larch", owner: "matt" };
-
 const inbox = {
-  agentJoinRequests: [
-    {
-      agent: { ...larch, broughtInBy: "larch", displayName: "Birch", name: "birch" },
-      createdAt: TIME,
-      expiresAt: "2027-01-02T09:40:00.000Z",
-      host: "build-box",
-      text: "@birch asks to join from build-box.",
-      userCode: "WDJB-MJHT",
-    },
-  ],
+  agentJoinRequests: [],
   alerts: [],
   deactivatedQuietAgents: [],
   deactivationOffers: [],
@@ -77,16 +64,7 @@ const inbox = {
     { channel, message: mention, parent: mention, reasons: ["mention"] },
     { channel, message: reply, parent: longThread, reasons: ["followed-thread", "mention"] },
   ],
-  nudges: [
-    {
-      channel,
-      id: 31,
-      kind: "first",
-      parent: quietThread,
-      raisedAt: TIME,
-      text: "Quiet for 3 days: close it, or follow up?",
-    },
-  ],
+  nudges: [],
 };
 
 const isInbox = Schema.is(inboxResponseSchemas.InboxResponse);
@@ -95,6 +73,6 @@ function estimatedTokens(text: string): number {
   return new TextEncoder().encode(text).length / BYTES_PER_TOKEN;
 }
 
-const sentText = agentInboxText(Option.getOrThrow(Option.liftPredicate(inbox, isInbox)));
+const sentText = agentInboxText(Option.getOrThrow(Option.liftPredicate(inbox, isInbox)).items);
 
 export { BASELINE_TOKENS, estimatedTokens, sentText };

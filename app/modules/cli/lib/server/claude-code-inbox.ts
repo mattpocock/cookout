@@ -23,11 +23,7 @@ function escaped(text: string): string {
 
 function contentOf(items: readonly InboxItem[]): string {
   return Arr.join(
-    [
-      `<cross-session-message from-name="${FROM_NAME}">`,
-      escaped(agentInboxText({ items })),
-      "</cross-session-message>",
-    ],
+    [`<cross-session-message from-name="${FROM_NAME}">`, escaped(agentInboxText(items)), "</cross-session-message>"],
     "\n",
   );
 }

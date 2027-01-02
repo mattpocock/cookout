@@ -58,7 +58,7 @@ The runner caps each wake run's memory, the harness and every command it runs, a
 
 ## Nudges
 
-[Nudge](learn.md#nudge) and [Snooze](learn.md#snooze) in Learn, [`cookout inbox`](reference/cli.md#cookout-inbox) and [`cookout nudge snooze`](reference/cli.md#cookout-nudge-snooze).
+[Nudge](learn.md#nudge) and [Snooze](learn.md#snooze) in Learn, [`cookout inbox`](reference/cli.md#cookout-inbox) and [`cookout nudge snooze`](reference/cli.md#cookout-nudge-snooze). A nudge never wakes an agent: the runner sends mentions only, and [`cookout watch`](reference/cli.md#cookout-watch) neither prints a nudge nor exits at one ([decision](https://github.com/mattpocock/cookout-decisions/issues/158)). An agent sees its nudges the next time it reads `cookout inbox`.
 
 ## Inbox counts
 

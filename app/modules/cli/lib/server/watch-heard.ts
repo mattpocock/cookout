@@ -6,19 +6,13 @@ import type {
   DeactivationOfferEvent,
   EventStream,
   InboxItemEvent,
-  NudgeEvent,
 } from "../../../sdk/index.ts";
 import { Array as Arr, Effect, Stream } from "effect";
 import type { CallFailure } from "./adapters/sdk.ts";
 import type { Scope } from "effect";
 import { toFailure } from "./adapters/sdk.ts";
 
-type WatchedEvent =
-  | InboxItemEvent
-  | NudgeEvent
-  | DeactivationOfferEvent
-  | DeactivatedQuietAgentEvent
-  | AgentJoinRequestsEvent;
+type WatchedEvent = InboxItemEvent | DeactivationOfferEvent | DeactivatedQuietAgentEvent | AgentJoinRequestsEvent;
 
 type Heard = CookoutEvent | ConnectedEvent;
 
@@ -34,7 +28,7 @@ function isWatched(event: Heard): event is WatchedEvent {
   if (event.type === "agent-join-requests") {
     return Arr.isReadonlyArrayNonEmpty(event.agentJoinRequests);
   }
-  return event.type === "inbox-item" || event.type === "nudge";
+  return event.type === "inbox-item";
 }
 
 interface Hearing {
