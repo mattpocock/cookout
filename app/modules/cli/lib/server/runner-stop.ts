@@ -139,6 +139,11 @@ function stoppedText({ now, runner, runs }: Stopped): string {
   return Arr.join([...Arr.map(runs, runLine(now)), outcomeLines[runner]], "\n");
 }
 
+function restartedText({ runner, stoppedAtDeadline, waitedFor }: Restarted): string {
+  const runs = [...Arr.map(waitedFor, runLine(false)), ...Arr.map(stoppedAtDeadline, runLine(true))];
+  return Arr.join([...runs, outcomeLines[runner]], "\n");
+}
+
 const nowFlag = Flag.Boolean("now").pipe(
   Flag.withDefault(false),
   Flag.withDescription(
@@ -174,4 +179,4 @@ const restartCommand = Command.make("restart", { now: nowFlag }, ({ now }) =>
   ),
 );
 
-export { drainingRestart, restartCommand, stopCommand };
+export { type Restarted, drainingRestart, restartCommand, restartedText, stopCommand };

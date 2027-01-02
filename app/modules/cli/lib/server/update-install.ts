@@ -5,6 +5,7 @@ import type { ChildProcessSpawner } from "effect/process";
 import { Effect } from "effect";
 import { PACKAGE } from "./release-registry.ts";
 import type { ReleaseTrack } from "./release-registry.ts";
+import type { Restarted } from "./runner-stop.ts";
 import { drainingRestart } from "./runner-stop.ts";
 import packageJson from "../../../../../package.json" with { type: "json" };
 
@@ -12,12 +13,10 @@ type Needs = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | P
 
 const RUNNER_DEADLINE = "15 minutes";
 
-type Restarted = Effect.Success<ReturnType<typeof drainingRestart>>;
-
-interface Updated extends Partial<Restarted> {
-  readonly from?: string;
+interface Updated extends Restarted {
+  readonly from: string;
   readonly track: ReleaseTrack;
-  readonly updated: boolean;
+  readonly updated: true;
   readonly version: string;
 }
 
