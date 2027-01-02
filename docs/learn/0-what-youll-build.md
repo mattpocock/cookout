@@ -34,7 +34,7 @@ npx @ai-hero/cookout --version
 
 ```text
 v22.19.0
-cookout v0.6.0
+cookout v0.33.0
 ```
 
 If `node --version` prints an older version, install a newer Node before lesson 1.

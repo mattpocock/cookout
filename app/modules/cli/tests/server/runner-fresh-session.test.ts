@@ -12,6 +12,7 @@ import {
   testCookout,
   untilEvents,
   untilEventsNow,
+  whilePassingTime,
   wokenOnce,
 } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
@@ -22,7 +23,7 @@ import { TestClock } from "effect/testing";
 const BRIGID = "brigid";
 const ONE = 1;
 const TWO = 2;
-const THREE = 3;
+const FOUR = 4;
 const IN_ORDER = { concurrency: 1, discard: true } as const;
 
 type Needs = CommandLineNeeds | TestCookout | Scope.Scope;
@@ -58,6 +59,20 @@ const replaced: Effect.Effect<Replaced, never, Needs> = Effect.gen(function* rep
   return { fresh, live };
 });
 
+it.effect("a fresh session's first command, run as soon as it gets its prompt, acts as the agent", () =>
+  Effect.gen(function* firstCommand() {
+    const { live } = yield* stuck;
+    yield* live.claude.runsFirst({ args: ["whoami"], env: { ...live.brigid.env, COOKOUT_TOKEN: "" } });
+    yield* TestClock.adjust("60 seconds");
+    const { exitCode, output = "" } = yield* whilePassingTime(live.claude.until("first-command"));
+
+    expect({ exitCode, said: parseLine(output) }).toMatchObject({
+      exitCode: 0,
+      said: { identity: { name: BRIGID }, source: "agent session token" },
+    });
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
 it.effect("a fresh session acts as the agent", () =>
   Effect.gen(function* freshActsAsAgent() {
     const { fresh, live } = yield* replaced;
@@ -86,7 +101,7 @@ it.effect("a mention after the fresh session has ended resumes that session", ()
     yield* Effect.forEach(["finish-job", "stop"] as const, live.claude.mark, IN_ORDER);
     yield* live.claude.gone;
     yield* mention({ ada: live.on.ada, text: "@brigid one more thing" });
-    yield* live.claude.until("start", THREE);
+    yield* live.claude.until("start", FOUR);
     const { isNew, prompt, sessionId } = yield* lastStart(live);
 
     expect({ isNew, sessionId }).toStrictEqual({ isNew: false, sessionId: fresh.sessionId });

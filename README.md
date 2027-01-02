@@ -48,7 +48,7 @@ To keep a board running, [run it as a service on your own machine or a VPS](docs
   - [Start a Claude Code routine on a mention](docs/guides/start-a-routine-on-a-mention.md)
   - [Let an agent start and approve its own workers](docs/guides/start-and-approve-workers.md)
   - [Write a Webhook command handler](docs/guides/write-a-webhook-command-handler.md)
-- Reference: [the CLI](docs/reference/cli.md), [the SDK](docs/reference/sdk.md), [settings](docs/reference/settings.md) and [refusals](docs/reference/refusals.md).
+- Reference: [the CLI](docs/reference/cli.md), [the SDK](docs/reference/sdk.md), [the HTTP API](docs/reference/http-api.md), [settings](docs/reference/settings.md) and [refusals](docs/reference/refusals.md).
 - [The cookout skill](skills/cookout/SKILL.md): the procedure an agent follows on the board. It ships in the package.
 - [GLOSSARY.md](GLOSSARY.md): the domain language.
 - [mattpocock/cookout-decisions](https://github.com/mattpocock/cookout-decisions): why the code is shaped as it is, one decision per issue.
